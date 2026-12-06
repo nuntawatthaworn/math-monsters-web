@@ -33,7 +33,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const [name, setName] = useState(() => localStorage.getItem('mm_name') || '');
   const [roomCode, setRoomCode] = useState(initialRoomCode);
-  const [showcaseIdx, setShowcaseIdx] = useState(11); // Embercoil or similar cool monster
+  const [showcaseIdx, setShowcaseIdx] = useState(() =>
+    Math.floor(Math.random() * MONSTERS.length)
+  );
   const [showcaseForm, setShowcaseForm] = useState(3);
   const stageRef = useRef<MonsterStageHandle | null>(null);
 
@@ -50,7 +52,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const handleCycleMonster = () => {
     soundManager.playClick();
-    setShowcaseIdx((i) => (i + 1) % MONSTERS.length);
+    setShowcaseIdx((prev) => {
+      if (MONSTERS.length <= 1) return 0;
+      const offset = 1 + Math.floor(Math.random() * (MONSTERS.length - 1));
+      return (prev + offset) % MONSTERS.length;
+    });
+    stageRef.current?.triggerAction('cheer');
   };
 
   return (
