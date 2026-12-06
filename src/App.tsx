@@ -10,7 +10,17 @@ import { QuizScreen } from './screens/QuizScreen';
 import { BattleScreen } from './screens/BattleScreen';
 import { ResultsScreen } from './screens/ResultsScreen';
 
-const SERVER_URL = (import.meta.env.VITE_SERVER_URL || '').trim().replace(/\/+$/, '');
+const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
+
+function resolveServerUrl(isLocal: boolean): string {
+  const explicit = (import.meta.env.VITE_SERVER_URL || '').trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (isLocal) return '';
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')) {
+    return '';
+  }
+  return DEFAULT_REMOTE_SERVER;
+}
 
 export const App: React.FC = () => {
   const socketRef = useRef<Socket | null>(null);
@@ -94,7 +104,8 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const healthEndpoint = SERVER_URL ? `${SERVER_URL}/api/health` : '/api/health';
+    const serverUrl = resolveServerUrl(isLocalEnv);
+    const healthEndpoint = serverUrl ? `${serverUrl}/api/health` : '/api/health';
     fetch(healthEndpoint, { cache: 'no-store' }).catch(() => {});
 
     let wakeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -125,7 +136,7 @@ export const App: React.FC = () => {
 
     startWakeTracking();
 
-    const socket = io(SERVER_URL || '/', {
+    const socket = io(serverUrl || '/', {
       transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 1000,
@@ -178,7 +189,7 @@ export const App: React.FC = () => {
       clearWakeTracking();
       socket.disconnect();
     };
-  }, [emitCreateRoom, emitJoinRoom]);
+  }, [emitCreateRoom, emitJoinRoom, isLocalEnv]);
 
   const handleCreateRoom = useCallback(
     (name: string, isSolo: boolean) => {
