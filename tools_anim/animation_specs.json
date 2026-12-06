@@ -1,0 +1,1323 @@
+{
+  "Abyss_Stage2": {
+    "theme": "anglerfish lizard bobbing glowing lure and snapping jaws",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Crouched alertly on webbed feet, glowing angler lure dangling forward, tail curved right.",
+      "Lure swings up brightly illuminating its face, mouth opens wide with tiny dark sparks, tail swishes left.",
+      "Quick playful snap forward with glowing lure flaring and dark mist puffing from jaws.",
+      "Settles smoothly back to stance as lure bobs softly down toward Frame 1."
+    ]
+  },
+  "Abyss_Stage3": {
+    "theme": "heavy frog-dragon stomping with dark abyssal ripple",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Braced heavy stance on webbed feet, throat puffing in deeply, tail poised.",
+      "Raises front webbed claws and opens jaws wide with purple abyssal glow building inside.",
+      "Slams front claws down cracking dark stone dust and unleashing a deep roar with shadow mist.",
+      "Exhales dark wisps while shifting heavy weight back to balanced stance."
+    ]
+  },
+  "Abyss_Stage4": {
+    "theme": "abyssal sea serpent sweeping huge fins and roaring dark tide",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Coiled sea serpent with huge glowing fins raised high, head poised, dark bubbles drifting.",
+      "Sweeps massive fins forward while lunging head with jaws wide open roaring.",
+      "Full abyssal surge: fins swept wide, glowing dark energy and swirling water mist streaming from jaws.",
+      "Fins lift smoothly upward as coils undulate back into Frame 1 pose."
+    ]
+  },
+  "Bastion_Stage2": {
+    "theme": "stone calf pawing hoof and shaking pebble dust",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Stands perkily on hooves, ears lifted, tail swaying right.",
+      "Lifts front hoof energetically and tilts horned head down playfully.",
+      "Stamps hoof down kicking up a crisp little puff of dust and tiny pebbles.",
+      "Perks head back up with tail flicking back to ready stance."
+    ]
+  },
+  "Bastion_Stage3": {
+    "theme": "armored stone bull stomping and cracking the ground",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Braced armored stance, stone shoulder plates steady, snorting lightly.",
+      "Lifts heavy front leg high and lowers horned head with a puff of steam from nostrils.",
+      "Heavy hoof stomp shattering small cracks on the ground with flying rock shards and dust.",
+      "Shifts weight back steadily as pebble dust settles around hooves."
+    ]
+  },
+  "Bastion_Stage4": {
+    "theme": "mountain-backed titan roaring and triggering tectonic cracks",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Massive mountain-backed beast braced firmly, rocky back glowing faintly.",
+      "Heaves massive chest upward, raising a giant foreleg while roaring loudly.",
+      "Crushes foreleg down splitting glowing amber cracks across the ground with floating rocks.",
+      "Settles massive weight back smoothly as dust clouds dissipate."
+    ]
+  },
+  "Bloodthorn_Stage2": {
+    "theme": "leafy thorn imp waving thorny arms and rattling petals",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Standing lively on tiny feet, thorny leafy arms raised slightly, grinning.",
+      "Swings thorny arms outward with crimson petals fluttering off its crest.",
+      "Playful forward lunge with thorn claws extended and dark crimson aura sparks.",
+      "Pulls arms back smoothly into ready stance."
+    ]
+  },
+  "Bloodthorn_Stage3": {
+    "theme": "spider-mantis clicking scythe limbs and rustling thorns",
+    "fps": 4.2,
+    "keyMode": "magenta",
+    "frames": [
+      "Poised on spider legs, bladed thorn forelimbs held ready.",
+      "Raises twin thorn scythe limbs high and opens mandibles fiercely.",
+      "Slashes both thorn blades downward in a crisp crimson energy arc.",
+      "Retracts scythe limbs smoothly while legs resettle."
+    ]
+  },
+  "Bloodthorn_Stage4": {
+    "theme": "rooted thorn tree swaying branches and whipping crimson vines",
+    "fps": 3.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Towering rooted thorn tree with thorny boughs poised, glowing eyes steady.",
+      "Heavy thorny branches lift and curl back while crimson vines rise around base.",
+      "Whips thorny branches forward unleashing a swirl of crimson thorns and dark spores.",
+      "Branches sway smoothly back to upright ancient stance."
+    ]
+  },
+  "Bramblejaw_Stage2": {
+    "theme": "bramble piglet hopping and snorting leaves",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Perky stance on short hooves, leafy tail curled up.",
+      "Springs upward slightly with ears flopping and snout lifted.",
+      "Lands firmly kicking up tiny green leaves and snorting excitedly.",
+      "Settles smoothly back onto hooves with tail wagging."
+    ]
+  },
+  "Bramblejaw_Stage3": {
+    "theme": "crouched bramble boar snorting and scraping hooves",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Crouched muscular boar stance, bristled back tense.",
+      "Scrapes front hoof backward throwing dirt and leaves, tusks lowered.",
+      "Snorts fiercely with twin puffs of white vapor and rustling bramble spikes.",
+      "Lifts head slightly back into crouched ready stance."
+    ]
+  },
+  "Bramblejaw_Stage4": {
+    "theme": "root-armored boar roaring and erupting thorny roots",
+    "fps": 4.0,
+    "keyMode": "magenta",
+    "frames": [
+      "Massive root-armored boar planted firmly, tusks gleaming.",
+      "Throws head back roaring while root armor bristles upward.",
+      "Stomps heavily causing thorny vines and leaves to burst upward around hooves.",
+      "Lowers tusks smoothly back into imposing stance."
+    ]
+  },
+  "Bubble_Stage2": {
+    "theme": "baby bubble whale swimming and blowing shimmering bubbles",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Floating happily with side fins lifted and tail fluke tilted down.",
+      "Sweeps side fins downward while puffing cheeks full of water.",
+      "Blows a cheerful stream of shimmering translucent bubbles upward, tail fluke flicking high.",
+      "Glides smoothly back with fins lifting toward Frame 1."
+    ]
+  },
+  "Bubble_Stage3": {
+    "theme": "manta gliding with graceful wing-fin flaps and water trails",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Manta wing-fins raised high in graceful upstroke, water droplets trailing.",
+      "Sweeps broad wing-fins downward pushing a crisp crescent of flowing water.",
+      "Wing-fins at low downstroke with swirling bubbles and tail streaming cleanly.",
+      "Lifts wing-fins smoothly back upward into gliding arc."
+    ]
+  },
+  "Bubble_Stage4": {
+    "theme": "majestic giant manta beating wide wings with flowing ocean currents",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Giant manta wings arched majestically high, water ribbons curling around tips.",
+      "Powerful sweeping downstroke generating bright cyan water currents and foam.",
+      "Full wide downstroke with glowing bubble vortex swirling beneath its belly.",
+      "Majestic smooth recovery lifting wings back high."
+    ]
+  },
+  "Choco_Stage2": {
+    "theme": "chocolate bear cub waving paws and wiggling ears",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Standing cheerfully on broad paws, ears perked up.",
+      "Lifts right paw happily in a playful swipe, head tilted.",
+      "Drops paw with a cute energetic hop and chocolate-crumb sparkles.",
+      "Settles smoothly back onto both paws smiling."
+    ]
+  },
+  "Choco_Stage3": {
+    "theme": "shaggy bear lifting chest and swiping heavy claw",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Sturdy bear stance, deep breath lifting shaggy chest.",
+      "Rises slightly raising front paw high and opening mouth in a bear growl.",
+      "Swipes heavy paw forward with a warm earthy shockwave puff.",
+      "Lowers paw smoothly back to balanced stance."
+    ]
+  },
+  "Choco_Stage4": {
+    "theme": "wafer-armored bear roaring and slamming armored paw",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Imposing wafer-armored bear braced with armored paw poised.",
+      "Rears chest up roaring loudly, raising armored gauntlet paw high.",
+      "Slams armored paw downward cracking ground dust and glowing amber crumbs.",
+      "Rises smoothly back into proud guardian stance."
+    ]
+  },
+  "Cloud_Stage2": {
+    "theme": "fluffy cloud lamb hopping with drifting wool puffs",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Fluffy lamb standing softly, cloud wool round and cozy.",
+      "Springs lightly upward with little hooves tucked and ears flapping.",
+      "Lands softly puffing out cute mini cloud wisps around hooves.",
+      "Settles fluffily back into idle stance."
+    ]
+  },
+  "Cloud_Stage3": {
+    "theme": "cloud ram bracing on rock and summoning swirling wind",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Proud ram standing on rock, wind gently ruffling its cloud fleece.",
+      "Lowers curled horns and inhales deeply as breeze ribbons gather.",
+      "Tosses horns upward unleashing a crisp swirl of wind gusts around its fleece.",
+      "Stands tall again as wind trails fade smoothly."
+    ]
+  },
+  "Cloud_Stage4": {
+    "theme": "storm cloud ram drifting with crackling wind and thunder arcs",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Drifting storm cloud ram with fleece billowing smoothly.",
+      "Cloud mane swells upward as bright cyan wind gusts and tiny sparks gather.",
+      "Roars forward sending swirling storm gusts and glowing static arcs around horns.",
+      "Billowing storm fleece settles smoothly back into drifting loop."
+    ]
+  },
+  "Cobalt_Stage2": {
+    "theme": "frost grub wriggling segments and puffing frosty breath",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Segmented frost grub curled slightly, antennae perked.",
+      "Arches middle segments forward in a lively crawl wave.",
+      "Lifts head puffing a tiny chilly mist of ice crystals.",
+      "Relaxes segments smoothly back to Frame 1."
+    ]
+  },
+  "Cobalt_Stage3": {
+    "theme": "plated frost beetle clacking mandibles with icy shimmer",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Armored beetle braced on pointed legs, frost carapace gleaming.",
+      "Tilts head up spreading icy mandibles and shimmering frost aura.",
+      "Snaps mandibles forward releasing a crisp burst of snowflakes and frost vapor.",
+      "Lowers armored head smoothly back into braced stance."
+    ]
+  },
+  "Cobalt_Stage4": {
+    "theme": "heavy cobalt stag beetle thrusting giant frost horns",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Heavy stag beetle planted firmly beneath its giant crystalline horns.",
+      "Lowers massive horns aggressively as frosty mist swirls around its legs.",
+      "Thrusts giant horns upward unleashing sharp ice shards and frosty shockwave.",
+      "Settles heavy plated body smoothly back to poised stance."
+    ]
+  },
+  "Coraline_Stage2": {
+    "theme": "coral seahorse bobbing upright and fluttering dorsal fin",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Floating upright gracefully, curled tail tucked, dorsal fin poised.",
+      "Dorsal fin flutters briskly lifting seahorse slightly while tiny bubbles rise.",
+      "Puffs a sparkling stream of pink-cyan water bubbles from snout, tail uncurling slightly.",
+      "Glides smoothly down with tail curling back to Frame 1."
+    ]
+  },
+  "Coraline_Stage3": {
+    "theme": "coral sea dragon undulating tail and swirling reef water",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Graceful coral sea dragon coiled mid-swim, leafy fins raised.",
+      "Sweeps coral fins and curves body into a flowing S-wave.",
+      "Lifts head releasing shimmering water ribbons and pearl bubbles.",
+      "Glides smoothly back into balanced swimming poise."
+    ]
+  },
+  "Coraline_Stage4": {
+    "theme": "majestic floating sea stag raising coral antlers with water vortex",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic sea stag hovering serenely, flowing water mane drifting.",
+      "Tosses coral antlers upward as glowing water streams spiral around legs.",
+      "Antlers shimmer brightly sending sparkling ocean currents and bubbles outward.",
+      "Settles gracefully back into regal floating stance."
+    ]
+  },
+  "Cyber_Stage2": {
+    "theme": "robot hatchling chirping with blinking visor and sparking antennae",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Perky robot hatchling balanced on toes, visor glowing steady.",
+      "Hops lightly tilting head as antennae emit bright yellow electric sparks.",
+      "Flaps stubby mechanical arms happily with a crisp cyan energy pulse.",
+      "Lands smoothly back on toes with visor gleaming."
+    ]
+  },
+  "Cyber_Stage3": {
+    "theme": "armored cyber raptor charging claws with lightning arcs",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Armored raptor braced on rock, mechanical tail balanced.",
+      "Crouches slightly as electric arcs crackle across its visor and claws.",
+      "Slashes energized claws forward with jagged yellow-cyan lightning sparks.",
+      "Recovers smoothly to alert combat stance."
+    ]
+  },
+  "Cyber_Stage4": {
+    "theme": "floating cyber mech orbiting detached energy blades with lightning",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Floating mech hovering steadily, detached energy blades aligned symmetrically.",
+      "Detached blades fan outward spinning slightly while chest core charges brightly.",
+      "Blades thrust forward crackling with intense yellow-cyan electric arcs.",
+      "Blades glide smoothly back into hovering formation."
+    ]
+  },
+  "Dewdrop_Stage2": {
+    "theme": "tiny water serpent swishing watery tail and splashing droplets",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Tiny water serpent coiled playfully, droplets gleaming on crest.",
+      "Rises upward swishing translucent tail fin and flicking droplets.",
+      "Chirps happily spraying a neat arc of sparkling water drops.",
+      "Coils smoothly back into ready pose."
+    ]
+  },
+  "Dewdrop_Stage3": {
+    "theme": "water dragon coiling and surging flowing water mane",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Water dragon coiled gracefully, flowing liquid mane rippling.",
+      "Lifts head high while watery fins spread wide and currents swirl.",
+      "Surges forward roaring a ribbon of glistening flowing water and spray.",
+      "Glides smoothly back as water mane flows calmly."
+    ]
+  },
+  "Dewdrop_Stage4": {
+    "theme": "waterfall dragon commanding cascading streams and mist",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Regal waterfall dragon poised with cascading water ribbons flowing continuously.",
+      "Lifts majestic head and spreads watery fins as waterfall streams surge higher.",
+      "Unleashes a sweeping tidal mist and luminous water arcs around its coils.",
+      "Settles calmly back while waterfall streams cascade smoothly."
+    ]
+  },
+  "Embercoil_Stage2": {
+    "theme": "baby fire snake flicking tongue, wagging flame tail, and puffing embers",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coiled alertly, mouth closed in a cute smile, flame tail swaying right.",
+      "Head leaning forward excitedly, mouth open with forked tongue flicking out, flame tail glowing brighter.",
+      "Cute puff of tiny orange fire sparks and a small dark smoke cloud from open mouth, flame tail raised high.",
+      "Settling back smoothly, mouth closing with a tiny wisp of smoke rising, flame tail swaying back."
+    ]
+  },
+  "Embercoil_Stage3": {
+    "theme": "fierce magma fire viper lunging and roaring flames",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Coiled tight with head pulled slightly back, fiery dorsal spikes raised, forked tongue flicking out.",
+      "Head lunging forward aggressively, jaws wide open roaring and spitting a bright burst of flame and sparks.",
+      "Peak fire-breath burst with vivid flame and dark smoke billowing from mouth, dorsal flame crest blazing intensely.",
+      "Head pulling smoothly back into coiled stance, wisps of smoke curling from fangs, crest flames settling."
+    ]
+  },
+  "Embercoil_Stage4": {
+    "theme": "wingless magma cobra rearing from heavy coils and breathing fire",
+    "reference": "Embercoil_Stage4_cobra.png",
+    "fps": 4.5,
+    "keyMode": "magenta",
+    "frames": [
+      "A mature, limbless fire cobra rises from thick coils, displaying molten scales and a compact hood. No wings or separate fins in any pose.",
+      "Head draws back and rises slightly while the tail tightens and the lower coils stay planted.",
+      "The cobra breathes a large round fireball with a white-hot core, keeping the hood and coiled body consistent.",
+      "The head settles over the coils and small embers arc away as the tail relaxes."
+    ]
+  },
+  "Fire_Stage2": {
+    "theme": "young flame fox with charcoal shoulder plates and magma markings, facing right throughout a playful tail-sweep and ember yip",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Confident alert stance on all four paws, head facing right and flaming tail extended behind the body to the left.",
+      "Leans forward and lifts one forepaw as the flaming tail sweeps up.",
+      "Lowers its shoulders and yips with three small sparks by its mouth as the tail flame brightens.",
+      "Lands the forepaw and closes its mouth as its ears and tail ease back toward the alert stance."
+    ]
+  },
+  "Fire_Stage3": {
+    "theme": "lava wolf snarling with blazing mane and magma embers",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Fierce lava wolf braced on all fours, fiery mane flickering.",
+      "Lowers shoulders into prowling snarl as lava cracks glow bright.",
+      "Throws head forward howling a burst of fire and dark smoke with blazing mane.",
+      "Returns smoothly to proud prowling stance as embers drift."
+    ]
+  },
+  "Fire_Stage4": {
+    "theme": "flame-winged beast flapping fiery wings and breathing inferno",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Fierce flame-winged beast with blazing wings raised high behind shoulders.",
+      "Beats fiery wings forward while jaws open wide roaring flames.",
+      "Full downstroke blasting fire, sparks, and smoke outward with blazing mane.",
+      "Lifts fiery wings smoothly back up as smoke trails dissipate."
+    ]
+  },
+  "Frost_Stage2": {
+    "theme": "fluffy frost duckling flapping tiny wings and puffing snow",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Fluffy duckling standing on tiny webbed feet, downy wings tucked.",
+      "Flaps little wings excitedly lifting slightly off the ground.",
+      "Chirps happily puffing tiny sparkling snowflakes upward.",
+      "Lands softly tucking wings back smoothly."
+    ]
+  },
+  "Frost_Stage3": {
+    "theme": "frost wading bird spreading frosted feathers and breathing chill mist",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Graceful wading bird poised tall, long frosted crest feathers steady.",
+      "Spreads frost-tipped wings halfway and tilts beak gracefully.",
+      "Exhales a shimmering ribbon of icy mist and drifting snowflakes.",
+      "Folds wings smoothly back into regal poised stance."
+    ]
+  },
+  "Frost_Stage4": {
+    "theme": "iridescent frost bird beating broad crystal wings with blizzard shimmer",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Broad iridescent crystal wings lifted high above frost crest.",
+      "Sweeps wide wings powerfully downward scattering bright frost crystals.",
+      "Full downstroke releasing a sparkling blizzard gust and icy feathers glow.",
+      "Graceful smooth upstroke lifting wings back high."
+    ]
+  },
+  "Galaxy_Stage2": {
+    "theme": "floating star fox cub twirling starry tail with sparkles",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Floating star fox cub curled gently, starry tail curved down.",
+      "Swishes glowing starry tail upward scattering tiny golden stars.",
+      "Tilts head playfully with cosmic sparkles orbiting ears and tail.",
+      "Glides smoothly back into calm floating loop."
+    ]
+  },
+  "Galaxy_Stage3": {
+    "theme": "elegant starry stag raising cosmic antlers with starlight glow",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Elegant starry stag standing tall, constellation coat gleaming.",
+      "Lifts head proudly as glowing starlight gathers between antlers.",
+      "Antlers radiate a bright golden-violet burst of drifting stardust.",
+      "Lowers head gracefully back to serene stance."
+    ]
+  },
+  "Galaxy_Stage4": {
+    "theme": "cosmic guardian orbiting rings and radiating celestial light",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Majestic cosmic being hovering with orbital rings aligned.",
+      "Orbital rings tilt and spin while celestial mane flares brightly.",
+      "Peak starlight pulse sending luminous stars and nebula ribbons outward.",
+      "Orbital rings glide smoothly back into harmonious alignment."
+    ]
+  },
+  "Honey_Stage2": {
+    "theme": "honey grub bobbing springy antennae and dripping golden honey",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Cute honey grub resting brightly, springy antennae curved back.",
+      "Bobs head forward bouncing antennae cheerfully with golden sheen.",
+      "Wiggles happily tossing tiny sparkling honey droplets upward.",
+      "Settles smoothly back with antennae swaying gently."
+    ]
+  },
+  "Honey_Stage3": {
+    "theme": "honeycomb armored beetle flexing legs and gleaming golden armor",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Sturdy honeycomb-armored creature braced on planted legs.",
+      "Shifts armored shoulders upward as golden honey glows along seams.",
+      "Stamps front legs releasing warm golden sparkles and honey shimmer.",
+      "Settles weight steadily back into armored stance."
+    ]
+  },
+  "Honey_Stage4": {
+    "theme": "winged honeycomb guardian humming wings with golden pollen burst",
+    "fps": 5.2,
+    "keyMode": "green",
+    "frames": [
+      "Honeycomb wings raised high humming in mid-flight.",
+      "Fast downstroke of translucent golden wings scattering bright pollen sparkles.",
+      "Wings swept low hovering powerfully with glowing golden aura.",
+      "Brisk upstroke lifting wings smoothly back to Frame 1."
+    ]
+  },
+  "Iron_Stage2": {
+    "theme": "small steam turtle chugging puffs of white steam from shell",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Sturdy small steam turtle planted on feet, brass pipes steady.",
+      "Shell vents glow warm orange as pressure builds inside.",
+      "Puffs crisp white steam clouds out of shell pipes while stomping front foot.",
+      "Steam wisps drift upward as turtle settles back calmly."
+    ]
+  },
+  "Iron_Stage3": {
+    "theme": "furnace turtle venting fiery steam and stomping iron feet",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Heavy furnace turtle braced solidly, furnace grate glowing ember-orange.",
+      "Opens furnace vents wider as firelight flares and smoke rises.",
+      "Stomps heavy iron foot down blasting twin jets of hot steam and sparks.",
+      "Settles heavy shell back as steam trails fade."
+    ]
+  },
+  "Iron_Stage4": {
+    "theme": "giant factory tortoise belching smokestacks and shaking ground",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Colossal factory tortoise standing fortress-like, smokestacks poised.",
+      "Smokestacks ignite with warm furnace glow and rising steam pressure.",
+      "Heavy titan stomp cracking ground dust while chimneys blast billowing steam and embers.",
+      "Slow, mighty recovery as smoke plumes drift away."
+    ]
+  },
+  "Jadeleaf_Stage2": {
+    "theme": "tiny leaf insect fluttering leaf-crest and tapping fine legs",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Delicate leaf insect poised lightly on fine legs, antennae curved.",
+      "Tips leaf crest forward and shifts legs in a lively rustle.",
+      "Flutters tiny leaf buds scattering two fresh green sparkles.",
+      "Returns smoothly to dainty poised stance."
+    ]
+  },
+  "Jadeleaf_Stage3": {
+    "theme": "leaf mantis swishing bladed leaf forearms",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Poised leaf mantis holding bladed leaf forearms at guard.",
+      "Raises both leaf-blade arms high as veined collar fans out.",
+      "Crisp twin slash forward releasing swirling emerald leaf petals.",
+      "Glides forearms smoothly back into guard stance."
+    ]
+  },
+  "Jadeleaf_Stage4": {
+    "theme": "veined-wing leaf spirit fluttering broad emerald wings",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Broad veined emerald wings lifted high in graceful posture.",
+      "Sweeps leaf wings downward releasing drifting emerald leaves and light.",
+      "Wings spread low in full shimmer with nature sparkles swirling.",
+      "Lifts veined wings smoothly back up into floating loop."
+    ]
+  },
+  "Lantern_Stage2": {
+    "theme": "baby lantern bat flapping wings with glowing ember belly",
+    "fps": 5.0,
+    "keyMode": "green",
+    "frames": [
+      "Cute baby bat hovering with pointed wings lifted high.",
+      "Sweeps wings downward while lantern glow brightens warmly.",
+      "Wings at bottom of flap with tiny glowing fire sparks drifting.",
+      "Lifts wings smoothly back upward into flight cycle."
+    ]
+  },
+  "Lantern_Stage3": {
+    "theme": "lantern bat spreading fiery wings and breathing warm sparks",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Lantern bat hovering with wide fiery wings arched upward.",
+      "Powerfully sweeps wings forward while mouth opens releasing warm ember sparks.",
+      "Wings swept low illuminating dark air with bright orange lantern glow.",
+      "Smooth recovery lifting wings back high."
+    ]
+  },
+  "Lantern_Stage4": {
+    "theme": "giant lantern bat beating huge wings with swirling flame wisps",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Giant lantern bat towering in air with huge wings raised wide.",
+      "Mighty downstroke pushing swirling orange-gold flame wisps outward.",
+      "Wings fully swept down as fierce lantern core blazes with rising smoke.",
+      "Majestic smooth upstroke lifting giant wings back to Frame 1."
+    ]
+  },
+  "Lullaby_Stage2": {
+    "theme": "cute owlet ruffling feathers and blinking sleepily",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Fluffy owlet perched on tucked feet, big eyes bright.",
+      "Fluffs tiny wing tufts outward and tilts head curiously.",
+      "Soft happy hoot with tiny pastel wind notes drifting upward.",
+      "Settles feathers smoothly back into cozy stance."
+    ]
+  },
+  "Lullaby_Stage3": {
+    "theme": "wind owl lifting with spread wings and drifting feathers",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Graceful owl with broad wings raised high ready to glide.",
+      "Sweeps wings downward sending soft teal wind swirls and feathers.",
+      "Wings low in smooth hover with glowing wind ribbons trailing.",
+      "Lifts wings smoothly upward back to poised glide."
+    ]
+  },
+  "Lullaby_Stage4": {
+    "theme": "harp-winged owl floating and strumming luminous wind chords",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic harp-winged owl floating serenely, trailing feathers flowing.",
+      "Spreads harp-like wings wide as luminous cyan wind strings shimmer.",
+      "Sweeps wings gracefully releasing glowing musical wind waves and feathers.",
+      "Glides smoothly back into tranquil floating poise."
+    ]
+  },
+  "Maple_Stage2": {
+    "theme": "autumn squirrel flicking leafy tail and hopping cheerfully",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Perky squirrel perched on hind paws, maple-leaf tail curled high.",
+      "Springs lightly forward with bushy tail swishing wide and scattering two autumn leaves.",
+      "Chirps happily holding tiny paws up as warm amber-red leaves flutter.",
+      "Lands smoothly back into alert perched stance."
+    ]
+  },
+  "Maple_Stage3": {
+    "theme": "flying maple squirrel gliding with spread leaf membranes",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Gliding flying squirrel with wing membranes lifted high.",
+      "Sweeps gliding flaps downward catching an autumn breeze with swirling maple leaves.",
+      "Glides smoothly with tail streaming and crimson leaves orbiting.",
+      "Lifts membranes back upward into buoyant glide loop."
+    ]
+  },
+  "Maple_Stage4": {
+    "theme": "maple-leaf wing glider beating broad autumn wings with leaf storm",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Broad maple-leaf wings arched high, glowing golden-red veins bright.",
+      "Sweeps huge autumn wings downward releasing a whirlwind of maple leaves.",
+      "Full downstroke with shimmering autumn wind trails and swirling leaves.",
+      "Graceful smooth upstroke lifting maple wings back high."
+    ]
+  },
+  "Mirage_Stage2": {
+    "theme": "desert fox kit wagging sandy tail and perking big ears",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Bright-eyed desert fox kit poised on paws, big ears perked up.",
+      "Hops playfully tilting head as tail swishes a little swirl of sand.",
+      "Yips cheerfully with shimmering turquoise wind wisps around ears.",
+      "Lands smoothly back onto paws smiling."
+    ]
+  },
+  "Mirage_Stage3": {
+    "theme": "running desert fox striding with swirling mirage winds",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Sleek fox braced mid-stride, flowing desert scarf/tail trailing.",
+      "Surges forward kicking up shimmering sand-wind ribbons.",
+      "Leaps lightly with glowing mirage breeze swirling around paws.",
+      "Settles smoothly back into agile running poise."
+    ]
+  },
+  "Mirage_Stage4": {
+    "theme": "mystic mirage fox waving long ribbon tails with wind illusion",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Regal mirage fox standing serenely, long ribbon tails curving high.",
+      "Sweeps flowing ribbon tails outward summoning shimmering teal wind arcs.",
+      "Head lifted proudly as illusion sparkles and breeze ribbons dance around body.",
+      "Ribbon tails undulate smoothly back into Frame 1."
+    ]
+  },
+  "Mochi_Stage2": {
+    "theme": "soft mochi bunny hopping with floppy ears and sparkles",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Round cute mochi bunny seated softly, ears perked.",
+      "Hops upward joyfully with floppy ears streaming back.",
+      "Lands with a soft puffy bounce releasing tiny golden starlight sparkles.",
+      "Settles happily back into round cozy pose."
+    ]
+  },
+  "Mochi_Stage3": {
+    "theme": "leaping festival bunny twirling ribbons with golden glow",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Festival bunny poised lightly on toes, festive ribbons fluttering.",
+      "Springs upward twirling glowing golden ribbons in a joyful arc.",
+      "Peak festive pose with bright sparkles and soft pastel glow.",
+      "Glides smoothly down back into poised stance."
+    ]
+  },
+  "Mochi_Stage4": {
+    "theme": "floating moon mochi bunny drifting with luminous halo and ribbons",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Serene moon bunny floating gently with golden halo glowing.",
+      "Flowing celestial ribbons rise and curl while starlight gathers.",
+      "Radiates a warm golden pulse with drifting stars and moon sparkles.",
+      "Settles peacefully back into graceful floating loop."
+    ]
+  },
+  "Moon_Stage2": {
+    "theme": "moon hare twitching long ears and giving a crisp hop",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Seated moon hare gazing softly, crescent mark gleaming.",
+      "Perks long ears high and springs lightly forward.",
+      "Mid-hop with soft silver-gold moon sparkles trailing paws.",
+      "Lands neatly back into seated poise."
+    ]
+  },
+  "Moon_Stage3": {
+    "theme": "long-eared moon hare bounding with silver crescent trail",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Agile long-eared hare coiled ready to bound.",
+      "Stretches into a graceful leap with ears swept back and silver trail.",
+      "Peak mid-air stretch radiating bright lunar sparkles.",
+      "Touches down smoothly coiling back to Frame 1."
+    ]
+  },
+  "Moon_Stage4": {
+    "theme": "celestial moon hare drifting with glowing crescent and trailing ribbons",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Floating celestial hare framed by glowing moon crescent and ribbons.",
+      "Trailing ribbons billow gracefully as moon crescent brightens.",
+      "Unleashes a serene ring of silver-gold starlight and lunar mist.",
+      "Drifts smoothly back into tranquil lunar harmony."
+    ]
+  },
+  "Obsidian_Stage2": {
+    "theme": "armored pangolin rattling dark scales and curling claws",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Small obsidian pangolin braced on claws, armored tail curled.",
+      "Rattles dark obsidian scales as purple-red embers glint between plates.",
+      "Stamps front claws down kicking up dark rock sparks.",
+      "Relaxes smoothly back into guarded stance."
+    ]
+  },
+  "Obsidian_Stage3": {
+    "theme": "lava armadillo stomping with glowing magma cracks",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Armored lava armadillo standing sturdy, glowing fissures dim.",
+      "Hunches armored shell as molten cracks flare bright crimson-violet.",
+      "Heavy claw stomp sending dark shockwave sparks and floating shards.",
+      "Shell cools slightly while settling back to Frame 1."
+    ]
+  },
+  "Obsidian_Stage4": {
+    "theme": "colossal obsidian beast roaring and shattering volcanic ground",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Massive obsidian titan braced heavily, dark crystal spines gleaming.",
+      "Throws horned head up roaring loudly as dark purple-lava energy surges.",
+      "Slams colossal fists down cracking glowing volcanic fissures across the floor.",
+      "Rises steadily back as dark embers and smoke drift upward."
+    ]
+  },
+  "Opaline_Stage2": {
+    "theme": "opal snail swaying eyestalks with pearlescent shimmer",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Cute opal snail gliding gently, eyestalks perked.",
+      "Sways eyestalks forward curiously as opal shell shimmers pastel.",
+      "Shell emits a soft rainbow-gold pearl sparkle puff.",
+      "Settles calmly back into smooth gliding pose."
+    ]
+  },
+  "Opaline_Stage3": {
+    "theme": "broad-shelled opal snail pulsing iridescent light",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Snail gliding smoothly beneath broad iridescent shell.",
+      "Eyestalks tilt gracefully while prismatic sheen sweeps across shell.",
+      "Radiates shimmering pastel light motes around shell rim.",
+      "Settles smoothly back into serene sway."
+    ]
+  },
+  "Opaline_Stage4": {
+    "theme": "faceted opal guardian pulsing rainbow prism beams",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Majestic faceted opal shell gleaming with calm crystalline light.",
+      "Faceted crystal edges brighten intensely in rainbow pastel hues.",
+      "Emits a crisp burst of prismatic sparkles and floating light shards.",
+      "Glow softens smoothly back into tranquil crystal pulse."
+    ]
+  },
+  "Peachbud_Stage2": {
+    "theme": "flower hamster wiggling cheeks and blooming head blossom",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Cute peach hamster standing happily, blossom bud perched on head.",
+      "Wiggles round cheeks and raises tiny paws excitedly.",
+      "Head flower opens brightly puffing soft pink petals upward.",
+      "Settles adorably back with flower swaying gently."
+    ]
+  },
+  "Peachbud_Stage3": {
+    "theme": "blossom squirrel scampering with trailing pink petals",
+    "fps": 4.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Lively blossom squirrel poised mid-scamper, fluffy tail high.",
+      "Springs forward swishing petal-tipped tail with swirling pink blossoms.",
+      "Playful mid-bound pose surrounded by floating peach petals.",
+      "Lands lightly back into energetic stance."
+    ]
+  },
+  "Peachbud_Stage4": {
+    "theme": "gliding blossom squirrel floating on petal winds",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Graceful blossom squirrel hovering with petal cape spread wide.",
+      "Flutters blossom wings sending a shower of glowing peach petals.",
+      "Glides brightly with swirling spring wind ribbons and flowers.",
+      "Settles smoothly back into buoyant floating pose."
+    ]
+  },
+  "Petal_Stage2": {
+    "theme": "sprout creature nodding flower buds and tapping little feet",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Tiny sprout creature standing cheerfully, twin flower buds upright.",
+      "Bounces lightly nodding flower buds forward with happy expression.",
+      "Buds shimmer releasing tiny pink-green pollen sparkles.",
+      "Returns smoothly to cheerful upright stance."
+    ]
+  },
+  "Petal_Stage3": {
+    "theme": "flower mantis guarding and slashing petal blades",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Graceful flower mantis holding petal-bladed arms in guard stance.",
+      "Lifts petal forearms high as floral collar opens wide.",
+      "Sweeps twin petal blades forward scattering glowing pink petals.",
+      "Glides arms smoothly back into poised guard."
+    ]
+  },
+  "Petal_Stage4": {
+    "theme": "flower monarch swaying broad petals with blooming aura",
+    "fps": 4.0,
+    "keyMode": "magenta",
+    "frames": [
+      "Regal flower monarch standing grounded beneath broad layered petals.",
+      "Broad petals open outward gracefully as golden pollen glows.",
+      "Releases a majestic swirl of blooming petals and soft nature light.",
+      "Petals fold smoothly back into serene royal stance."
+    ]
+  },
+  "Plumveil_Stage2": {
+    "theme": "fuzzy plum caterpillar inching forward with glowing tufts",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Fuzzy purple caterpillar resting calmly, antennae drooped softly.",
+      "Arches middle body upward in a cute inching motion.",
+      "Lifts head puffing tiny violet shadow spores upward.",
+      "Stretches smoothly back down into Frame 1."
+    ]
+  },
+  "Plumveil_Stage3": {
+    "theme": "plum moth fluttering velvety dark wings with shadow dust",
+    "fps": 5.0,
+    "keyMode": "green",
+    "frames": [
+      "Velvety purple moth hovering with wings lifted high.",
+      "Sweeps patterned wings downward shaking off shimmering violet dust.",
+      "Wings swept low with dark-pink mystical sparkles swirling.",
+      "Lifts wings smoothly back up into flutter loop."
+    ]
+  },
+  "Plumveil_Stage4": {
+    "theme": "veiled twilight moth gliding with graceful wing beats and shadow veil",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Regal veiled moth hovering with wide twilight wings raised high.",
+      "Graceful downstroke billowing its sheer violet wing veils outward.",
+      "Full majestic wing sweep scattering luminous violet-pink shadow motes.",
+      "Smooth elegant upstroke returning to poised hover."
+    ]
+  },
+  "Prism_Stage2": {
+    "theme": "crystal hatchling chirping with sparkling prism crest",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Crystal hatchling perched perkily on toes, prism crest gleaming.",
+      "Hops slightly tilting head as pastel crystal shards sparkle.",
+      "Chirps brightly emitting a crisp mini rainbow flash from crest.",
+      "Lands neatly back into alert stance."
+    ]
+  },
+  "Prism_Stage3": {
+    "theme": "prism lizard whipping curled crystal tail with light arcs",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Agile prism lizard poised low, curled crystal tail raised.",
+      "Lunges slightly forward whipping crystal tail in a bright arc.",
+      "Tail tip flashes with prismatic sparkles and light ribbons.",
+      "Coils smoothly back into agile ready pose."
+    ]
+  },
+  "Prism_Stage4": {
+    "theme": "faceted prism dragon flaring crystal crest and rainbow aura",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic prism dragon standing proud, faceted crest and tail gleaming.",
+      "Lifts head roaring silently as crystal spikes flare with white-gold light.",
+      "Radiates shimmering prismatic beams and floating crystal stars.",
+      "Settles gracefully back as rainbow sheen softens."
+    ]
+  },
+  "Riptide_Stage2": {
+    "theme": "twitchy shrimp flicking antennae and snapping tail fan",
+    "fps": 5.2,
+    "keyMode": "green",
+    "frames": [
+      "Lively red-blue shrimp poised with long antennae swept back.",
+      "Twitches antennae briskly and snaps tail fan creating tiny water splashes.",
+      "Darts slightly forward clicking little claws with crisp bubbles.",
+      "Springs neatly back into twitchy ready stance."
+    ]
+  },
+  "Riptide_Stage3": {
+    "theme": "clawed lobster clacking heavy pincers with water spray",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Armored lobster braced on legs, twin pincers held ready.",
+      "Raises heavy pincers high snapping them open with water droplets.",
+      "Slams pincers shut blasting a crisp jet of water foam and bubbles.",
+      "Lowers pincers smoothly back into combat guard."
+    ]
+  },
+  "Riptide_Stage4": {
+    "theme": "giant coral lobster smashing colossal claws with crashing tide",
+    "fps": 4.0,
+    "keyMode": "green",
+    "frames": [
+      "Colossal coral lobster braced fortress-like, giant claws gleaming.",
+      "Hoists massive coral claws overhead as swirling ocean currents rise.",
+      "Smashes claws forward unleashing a crashing wave splash and foam bursts.",
+      "Shifts massive armored body smoothly back to Frame 1."
+    ]
+  },
+  "Skull_Stage2": {
+    "theme": "tiny bell ghost drifting and ringing its spectral bell",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Cute tiny skull ghost drifting lightly, little bell hanging still.",
+      "Tilts sideways ringing its spectral bell with a soft violet chime wave.",
+      "Ghostly tail billows upward as tiny purple wisps float out.",
+      "Drifts smoothly back into calm floating loop."
+    ]
+  },
+  "Skull_Stage3": {
+    "theme": "bone cage wraith bobbing over trailing spectral cloth",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Bone cage wraith hovering eerily, tattered cloth drifting.",
+      "Cage lifts slightly as glowing purple soul-fire flares inside.",
+      "Trailing cloth whips outward unleashing spectral rings and dark wisps.",
+      "Settles smoothly back into ominous hover."
+    ]
+  },
+  "Skull_Stage4": {
+    "theme": "bell wraith floating beneath twin scythes and slashing shadow arcs",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Grand bell wraith hovering menacingly beneath twin spectral scythes.",
+      "Twin scythes draw back wide as ghostly bell tolls with purple shockwave.",
+      "Sweeps both scythes downward releasing glowing violet-pink shadow slashes.",
+      "Scythes glide smoothly back overhead into floating stance."
+    ]
+  },
+  "Snowbell_Stage2": {
+    "theme": "frosty goat kid hopping with jingling ice bell",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Cute frosty goat kid standing brightly, icy bellflower gleaming.",
+      "Springs cheerfully upward on little hooves, ears flopping.",
+      "Lands lightly shaking out tiny sparkling snowflakes from its bell.",
+      "Settles happily back onto hooves."
+    ]
+  },
+  "Snowbell_Stage3": {
+    "theme": "bellflower frost goat leaping with icy chime sparkles",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Graceful bellflower goat poised with frosty horns gleaming.",
+      "Leaps lightly forward ringing icy bellflowers with frost mist.",
+      "Mid-leap surrounded by crisp drifting snowflakes and cyan shimmer.",
+      "Lands gracefully back into poised stance."
+    ]
+  },
+  "Snowbell_Stage4": {
+    "theme": "rearing frost goat shaking blooming ice-vine with blizzard shimmer",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Noble frost goat standing tall, icy bellflower vines draped gracefully.",
+      "Rears front hooves upward tossing frosted horns high.",
+      "Bellflower vines chime brightly unleashing swirling snow crystals and frost aura.",
+      "Lowers front hooves smoothly back to regal stance."
+    ]
+  },
+  "Starberry_Stage2": {
+    "theme": "round berry songbird hopping and fluttering tiny wings",
+    "fps": 5.0,
+    "keyMode": "green",
+    "frames": [
+      "Chubby starberry songbird perched on tiny feet, feathers fluffy.",
+      "Hops briskly fluttering little wings with a cheerful chirp.",
+      "Releases tiny golden star notes upward while puffing berry chest.",
+      "Lands neatly back on feet smiling."
+    ]
+  },
+  "Starberry_Stage3": {
+    "theme": "long-legged starbird prancing and fanning tail feathers",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Graceful long-legged starbird poised lightly on one foot.",
+      "Prances forward spreading starry wingtips and lifting crest.",
+      "Fans glowing tail feathers scattering golden sparkles.",
+      "Steps smoothly back into poised stance."
+    ]
+  },
+  "Starberry_Stage4": {
+    "theme": "grand starberry display bird fanning radiant starry plumes",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic display bird standing proudly, starry tail plumes poised.",
+      "Fans huge starry tail plumes wide overhead like a golden halo.",
+      "Plumes shimmer brilliantly releasing floating golden stars and light.",
+      "Folds display plumes slightly back into proud stance."
+    ]
+  },
+  "Sundial_Stage2": {
+    "theme": "small gear cobra swaying hood and ticking golden cogs",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Small golden gear cobra coiled neatly, tiny clockwork hood steady.",
+      "Sways hood left as small golden gears spin with warm light.",
+      "Hisses softly emitting crisp golden light sparks from hood dial.",
+      "Sways smoothly back to upright coiled pose."
+    ]
+  },
+  "Sundial_Stage3": {
+    "theme": "clockwork cobra expanding golden hood and spinning sun gears",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Clockwork cobra raised high, ornate golden gears aligned.",
+      "Expands clockwork hood wide as golden cogs turn and shine.",
+      "Lunges head slightly radiating a bright pulse of solar gold light.",
+      "Hood narrows smoothly back into regal coiled stance."
+    ]
+  },
+  "Sundial_Stage4": {
+    "theme": "sun-crowned cobra radiating solar halo and spinning celestial dial",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic sun-crowned cobra towering with radiant golden sundial halo.",
+      "Sundial crown spins brightly while golden coils lift powerfully.",
+      "Unleashes a brilliant solar flare ring and golden sparkles around hood.",
+      "Settles smoothly back as solar halo glows steadily."
+    ]
+  },
+  "Teacup_Stage2": {
+    "theme": "tea otter bobbing happily and splashing warm tea drops",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Cute tea otter seated on haunches, little leaf tail perked.",
+      "Bobs cheerfully lifting tiny paws and wiggling whiskers.",
+      "Playful splash sending tiny warm amber droplets and steam wisps.",
+      "Settles adorably back into cozy seated pose."
+    ]
+  },
+  "Teacup_Stage3": {
+    "theme": "leaf-boat otter paddling through splashing tea waves",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Otter riding its green leaf boat smoothly over gentle ripples.",
+      "Dips paddle/paws forward rocking the leaf boat with crisp water splashes.",
+      "Boat crests a lively wave scattering droplets and fragrant steam.",
+      "Rocks smoothly back into steady floating balance."
+    ]
+  },
+  "Teacup_Stage4": {
+    "theme": "grand tea bearer swaying gracefully with swirling fragrant steam",
+    "fps": 4.0,
+    "keyMode": "magenta",
+    "frames": [
+      "Serene tea bearer standing poised holding a steaming ornate teacup.",
+      "Tilts teacup gently as swirling white steam ribbons rise gracefully.",
+      "Steam curls into glowing golden-green tea leaf sparkles around bearer.",
+      "Returns smoothly to tranquil balanced stance."
+    ]
+  },
+  "Tempest_Stage2": {
+    "theme": "storm chick hopping and crackling tiny wing sparks",
+    "fps": 5.0,
+    "keyMode": "green",
+    "frames": [
+      "Fluffy storm chick perched brightly, tuft feathers spiked.",
+      "Hops energetically flapping tiny wings with yellow static sparks.",
+      "Chirps boldly popping a cute crackling lightning arc above head.",
+      "Lands neatly back on feet."
+    ]
+  },
+  "Tempest_Stage3": {
+    "theme": "storm eagle soaring with beating wings and lightning trails",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Fierce storm eagle hovering with sharp wings lifted high.",
+      "Powerfully sweeps wings downward crackling with bright yellow lightning.",
+      "Wings swept low screeching forward with electric arcs trailing feathers.",
+      "Lifts wings smoothly back up into soaring loop."
+    ]
+  },
+  "Tempest_Stage4": {
+    "theme": "thunderbird beating huge storm wings with blazing lightning bolts",
+    "fps": 4.5,
+    "keyMode": "green",
+    "frames": [
+      "Colossal thunderbird hovering with massive lightning-lined wings raised wide.",
+      "Mighty downstroke discharging jagged golden-cyan lightning bolts.",
+      "Full roaring storm flare with crackling thunder arcs framing wings.",
+      "Majestic smooth upstroke lifting giant wings back high."
+    ]
+  },
+  "Thunder_Stage2": {
+    "theme": "thunder calf kicking hooves with crackling yellow sparks",
+    "fps": 4.8,
+    "keyMode": "green",
+    "frames": [
+      "Bright-eyed thunder calf standing perkily, spiky tail lifted.",
+      "Springs upward kicking hooves with lively yellow electric sparks.",
+      "Snorts playfully popping tiny lightning crackles between stubby horns.",
+      "Lands briskly back onto hooves."
+    ]
+  },
+  "Thunder_Stage3": {
+    "theme": "charging thunder bull pawing dusty ground with electric arcs",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Muscular thunder bull braced low, electric mane bristling.",
+      "Scrapes front hoof heavily kicking up dust and bright sparks.",
+      "Lowers horned head snorting steam while lightning crackles across horns.",
+      "Shifts weight smoothly back into charging stance."
+    ]
+  },
+  "Thunder_Stage4": {
+    "theme": "storm-antlered titan roaring with blazing lightning crown",
+    "fps": 4.4,
+    "keyMode": "green",
+    "frames": [
+      "Mighty storm beast standing tall, wide antlers crackling softly.",
+      "Throws antlered head back roaring as intense yellow-blue lightning gathers.",
+      "Antlers erupt with jagged lightning arcs and a ground-shaking electric stomp.",
+      "Settles powerfully back as residual sparks dance along antlers."
+    ]
+  },
+  "Venom_Stage2": {
+    "theme": "baby orchid scorpion snapping tiny pincers and curling stinger",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Cute orchid scorpion poised low, curved stinger tail held up.",
+      "Snaps tiny pincers briskly while stinger tip glows bright purple.",
+      "Flicks stinger forward puffing tiny violet venom droplets.",
+      "Relaxes tail and pincers smoothly back to Frame 1."
+    ]
+  },
+  "Venom_Stage3": {
+    "theme": "armored venom scorpion clacking claws and dripping toxic mist",
+    "fps": 4.4,
+    "keyMode": "magenta",
+    "frames": [
+      "Fierce scorpion braced on legs, barbed stinger poised overhead.",
+      "Raises heavy claws wide while purple venom glistens on stinger tip.",
+      "Strikes stinger forward unleashing dark violet venom mist and droplets.",
+      "Retracts stinger smoothly back into guarded posture."
+    ]
+  },
+  "Venom_Stage4": {
+    "theme": "giant twin-tail scorpion striking twin stingers with dark venom burst",
+    "fps": 4.2,
+    "keyMode": "magenta",
+    "frames": [
+      "Colossal twin-tail scorpion braced heavily, both barbed tails arched high.",
+      "Spreads giant pincers wide as twin stingers flare with glowing violet toxin.",
+      "Whips twin stingers forward blasting swirling dark purple-green venom clouds.",
+      "Draws twin tails smoothly back overhead into imposing stance."
+    ]
+  },
+  "Void_Stage2": {
+    "theme": "gliding void creature flapping shadow membranes",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Small void glider hovering with dark wing membranes lifted.",
+      "Sweeps membranes downward trailing dark purple shadow wisps.",
+      "Glides smoothly with glowing pink-violet eyes flaring bright.",
+      "Lifts membranes smoothly back up into floating loop."
+    ]
+  },
+  "Void_Stage3": {
+    "theme": "crouched void predator snarling with swirling shadow claws",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Crouched void predator breathing low over planted shadow paws.",
+      "Arches back slightly as dark purple aura ignites along spine and claws.",
+      "Lunges slightly forward snarling with a crisp swipe of shadow mist.",
+      "Sinks smoothly back into stealthy crouched stance."
+    ]
+  },
+  "Void_Stage4": {
+    "theme": "eclipse void beast floating among orbiting dark crystal shards",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Majestic eclipse beast floating eerily, dark shards orbiting steadily.",
+      "Floating shards pull outward spinning faster as eclipse core flares.",
+      "Unleashes a sweeping violet-magenta void pulse and swirling shadow rings.",
+      "Shards glide smoothly back into eerie orbital balance."
+    ]
+  }
+}

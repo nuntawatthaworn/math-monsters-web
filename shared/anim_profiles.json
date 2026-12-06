@@ -1,0 +1,1043 @@
+{
+ "Abyss": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "purple jelly, lively"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.1,
+   "speed": 1.2,
+   "note": "small anglerfish lizard, lure bobs"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.9,
+   "speed": 0.9,
+   "note": "heavy frog-dragon on webbed feet"
+  },
+  {
+   "move": "slither",
+   "amp": 1.1,
+   "speed": 0.9,
+   "note": "sea serpent with big fins"
+  }
+ ],
+ "Bastion": [
+  {
+   "move": "jelly",
+   "amp": 0.85,
+   "speed": 1.1,
+   "note": "Low slime settles softly"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.85,
+   "speed": 1.18,
+   "note": "Calf perks up on its hooves"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.95,
+   "speed": 0.89,
+   "note": "Stone plates ride a braced stance"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.22,
+   "speed": 0.76,
+   "note": "Mountain-backed beast shifts its weight"
+  }
+ ],
+ "Bloodthorn": [
+  {
+   "move": "jelly",
+   "amp": 1.1,
+   "speed": 1.0,
+   "note": "red pear jelly"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.2,
+   "speed": 1.3,
+   "note": "small leafy thorn imp"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.9,
+   "speed": 0.9,
+   "note": "spider-mantis stands still, slow breath"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.7,
+   "speed": 0.6,
+   "note": "rooted thorn tree, slow sway"
+  }
+ ],
+ "Bramblejaw": [
+  {
+   "move": "jelly",
+   "amp": 0.72,
+   "speed": 0.96,
+   "note": "Sleepy slime gently sags"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.05,
+   "speed": 1.28,
+   "note": "Piglet springs on short hooves"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.95,
+   "speed": 0.97,
+   "note": "Crouched boar snorts under its bristles"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.18,
+   "speed": 0.81,
+   "note": "Root-armored boar rocks on planted hooves"
+  }
+ ],
+ "Bubble": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "blue jelly"
+  },
+  {
+   "move": "wobble",
+   "amp": 1.0,
+   "speed": 1.1,
+   "note": "baby bubble whale swimming"
+  },
+  {
+   "move": "flap",
+   "amp": 1.0,
+   "speed": 0.8,
+   "note": "manta glides with fin flaps"
+  },
+  {
+   "move": "flap",
+   "amp": 1.1,
+   "speed": 0.7,
+   "note": "large manta, slow wing beats"
+  }
+ ],
+ "Choco": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "Round slime gives a perky jiggle"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.92,
+   "speed": 1.23,
+   "note": "Bear cub bobs on broad paws"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.08,
+   "speed": 0.9,
+   "note": "Shaggy bear lifts its chest"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.24,
+   "speed": 0.82,
+   "note": "Wafer-armored bear shifts under its raised paw"
+  }
+ ],
+ "Cloud": [
+  {
+   "move": "jelly",
+   "amp": 0.8,
+   "speed": 0.8,
+   "note": "sleepy soft jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.9,
+   "speed": 1.0,
+   "note": "fluffy lamb hops"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "ram standing on rock"
+  },
+  {
+   "move": "wobble",
+   "amp": 1.2,
+   "speed": 0.8,
+   "note": "storm cloud ram drifting"
+  }
+ ],
+ "Cobalt": [
+  {
+   "move": "jelly",
+   "amp": 0.98,
+   "speed": 1.18,
+   "note": "Tall droplet squashes at the base"
+  },
+  {
+   "move": "slither",
+   "amp": 0.68,
+   "speed": 1.16,
+   "note": "Segmented grub wriggles close to ground"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.84,
+   "speed": 0.96,
+   "note": "Plated beetle rocks on pointed legs"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.14,
+   "speed": 0.85,
+   "note": "Heavy stag beetle shifts beneath its horns"
+  }
+ ],
+ "Coraline": [
+  {
+   "move": "jelly",
+   "amp": 1.2,
+   "speed": 0.8,
+   "note": "shy pink jelly"
+  },
+  {
+   "move": "hover",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "seahorse floats upright"
+  },
+  {
+   "move": "slither",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "coral sea dragon swims"
+  },
+  {
+   "move": "hover",
+   "amp": 1.1,
+   "speed": 0.9,
+   "note": "majestic floating sea stag"
+  }
+ ],
+ "Cyber": [
+  {
+   "move": "jelly",
+   "amp": 1.13,
+   "speed": 1.31,
+   "note": "Leaning teal blob springs upright"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.91,
+   "speed": 1.32,
+   "note": "Robot hatchling perks up on its toes"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.88,
+   "speed": 0.94,
+   "note": "Armored raptor braces on rock"
+  },
+  {
+   "move": "hover",
+   "amp": 1.18,
+   "speed": 0.97,
+   "note": "Floating mech steadies its detached blades"
+  }
+ ],
+ "Dewdrop": [
+  {
+   "move": "jelly",
+   "amp": 1.3,
+   "speed": 1.1,
+   "note": "happy teal jelly"
+  },
+  {
+   "move": "slither",
+   "amp": 1.1,
+   "speed": 1.3,
+   "note": "tiny water serpent"
+  },
+  {
+   "move": "slither",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "water dragon coils"
+  },
+  {
+   "move": "slither",
+   "amp": 0.9,
+   "speed": 0.8,
+   "note": "waterfall dragon, calm flow"
+  }
+ ],
+ "Embercoil": [
+  {
+   "move": "jelly",
+   "amp": 1.18,
+   "speed": 1.34,
+   "note": "Fiery slime springs from a broad base"
+  },
+  {
+   "move": "slither",
+   "amp": 0.89,
+   "speed": 1.22,
+   "note": "Hatchling sways above tight coils"
+  },
+  {
+   "move": "slither",
+   "amp": 1.15,
+   "speed": 0.87,
+   "note": "Cobra sways over broad coils"
+  },
+  {
+   "move": "flicker",
+   "amp": 1.24,
+   "speed": 1.04,
+   "fireballRadius": 50,
+   "note": "Flame plumes ripple around the serpent"
+  }
+ ],
+ "Fire": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "orange flame-drop jelly"
+  },
+  {
+   "move": "flicker",
+   "amp": 0.8,
+   "speed": 1.2,
+   "note": "fox pup with flame tail"
+  },
+  {
+   "move": "flicker",
+   "amp": 0.9,
+   "speed": 1.0,
+   "note": "lava wolf"
+  },
+  {
+   "move": "flicker",
+   "amp": 1.1,
+   "speed": 1.0,
+   "note": "flame-winged beast, fierce"
+  }
+ ],
+ "Frost": [
+  {
+   "move": "jelly",
+   "amp": 0.65,
+   "speed": 0.91,
+   "note": "Sleeping frost slime barely jiggles"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.9,
+   "speed": 1.16,
+   "note": "Fluffy duckling hops on ice"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.85,
+   "speed": 0.91,
+   "note": "Wading bird dips toward the ice"
+  },
+  {
+   "move": "flap",
+   "amp": 1.19,
+   "speed": 0.87,
+   "note": "Broad iridescent wings beat above ice"
+  }
+ ],
+ "Galaxy": [
+  {
+   "move": "jelly",
+   "amp": 0.9,
+   "speed": 0.9,
+   "note": "purple star jelly"
+  },
+  {
+   "move": "hover",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "floating star fox cub"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "elegant starry stag"
+  },
+  {
+   "move": "pulse",
+   "amp": 1.2,
+   "speed": 0.8,
+   "note": "cosmic orbit glow"
+  }
+ ],
+ "Honey": [
+  {
+   "move": "jelly",
+   "amp": 1.04,
+   "speed": 1.26,
+   "note": "Winking honey blob jiggles brightly"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.08,
+   "speed": 1.35,
+   "note": "Grub bobs under springy antennae"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.82,
+   "speed": 0.96,
+   "note": "Honeycomb armor weighs down planted legs"
+  },
+  {
+   "move": "flap",
+   "amp": 1.03,
+   "speed": 1.12,
+   "note": "Honeycomb wings hum in flight"
+  }
+ ],
+ "Iron": [
+  {
+   "move": "jelly",
+   "amp": 0.7,
+   "speed": 0.7,
+   "note": "heavy smug amber jelly"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.8,
+   "speed": 1.0,
+   "note": "small steam turtle"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.0,
+   "speed": 0.8,
+   "note": "furnace turtle"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.2,
+   "speed": 0.7,
+   "note": "huge factory tortoise, slow"
+  }
+ ],
+ "Jadeleaf": [
+  {
+   "move": "jelly",
+   "amp": 0.9,
+   "speed": 1.24,
+   "note": "Leaf-green droplet flexes at its tip"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.97,
+   "speed": 1.36,
+   "note": "Tiny leaf insect springs on fine legs"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.63,
+   "speed": 1.04,
+   "note": "Leaf mantis rocks on long legs"
+  },
+  {
+   "move": "flap",
+   "amp": 0.99,
+   "speed": 0.99,
+   "note": "Broad veined wings flutter lightly"
+  }
+ ],
+ "Lantern": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 0.8,
+   "note": "gloomy orange jelly"
+  },
+  {
+   "move": "flap",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "baby bat flutters"
+  },
+  {
+   "move": "flap",
+   "amp": 1.2,
+   "speed": 0.9,
+   "note": "bat wings spread"
+  },
+  {
+   "move": "flap",
+   "amp": 1.3,
+   "speed": 0.8,
+   "note": "giant bat, wide wing beats"
+  }
+ ],
+ "Lullaby": [
+  {
+   "move": "jelly",
+   "amp": 0.95,
+   "speed": 1.11,
+   "note": "Tilted slime settles into a soft bounce"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.78,
+   "speed": 1.13,
+   "note": "Owlet bobs on tucked feet"
+  },
+  {
+   "move": "flap",
+   "amp": 1.1,
+   "speed": 1.04,
+   "note": "Owl lifts with spread wings"
+  },
+  {
+   "move": "hover",
+   "amp": 1.06,
+   "speed": 0.8,
+   "note": "Harp-winged owl floats with trailing feathers"
+  }
+ ],
+ "Maple": [
+  {
+   "move": "jelly",
+   "amp": 1.1,
+   "speed": 1.2,
+   "note": "happy amber jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.2,
+   "speed": 1.2,
+   "note": "squirrel hops"
+  },
+  {
+   "move": "flap",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "gliding flying squirrel"
+  },
+  {
+   "move": "flap",
+   "amp": 1.1,
+   "speed": 0.8,
+   "note": "maple-leaf wing glider"
+  }
+ ],
+ "Mirage": [
+  {
+   "move": "jelly",
+   "amp": 0.8,
+   "speed": 1.04,
+   "note": "Wide sand-colored slime gently ripples"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.12,
+   "speed": 1.38,
+   "note": "Bright-eyed fox kit springs on its paws"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.72,
+   "speed": 1.02,
+   "note": "Running fox holds a light spring"
+  },
+  {
+   "move": "slither",
+   "amp": 0.92,
+   "speed": 0.82,
+   "note": "Long ribbon tails sway behind the fox"
+  }
+ ],
+ "Mochi": [
+  {
+   "move": "jelly",
+   "amp": 1.2,
+   "speed": 1.0,
+   "note": "soft rice-cake jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.3,
+   "speed": 1.1,
+   "note": "bunny hops"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "leaping festival bunny"
+  },
+  {
+   "move": "hover",
+   "amp": 1.1,
+   "speed": 0.8,
+   "note": "floating moon bunny"
+  }
+ ],
+ "Moon": [
+  {
+   "move": "jelly",
+   "amp": 0.81,
+   "speed": 1.02,
+   "note": "Round moon slime bobs gently"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.15,
+   "speed": 1.3,
+   "note": "Seated moon hare gives a quick hop"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.21,
+   "speed": 1.07,
+   "note": "Long-eared hare stretches into a bound"
+  },
+  {
+   "move": "hover",
+   "amp": 1.1,
+   "speed": 0.78,
+   "note": "Moon and trailing ribbons drift together"
+  }
+ ],
+ "Obsidian": [
+  {
+   "move": "jelly",
+   "amp": 0.8,
+   "speed": 0.8,
+   "note": "dark moody jelly"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.8,
+   "speed": 1.1,
+   "note": "small armored pangolin"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "lava armadillo"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.2,
+   "speed": 0.7,
+   "note": "huge obsidian beast"
+  }
+ ],
+ "Opaline": [
+  {
+   "move": "jelly",
+   "amp": 0.87,
+   "speed": 1.12,
+   "note": "Winking opal slime softly rebounds"
+  },
+  {
+   "move": "slither",
+   "amp": 0.65,
+   "speed": 0.95,
+   "note": "Small snail sways above its foot"
+  },
+  {
+   "move": "slither",
+   "amp": 0.58,
+   "speed": 0.82,
+   "note": "Stalk eyes sway under a broad shell"
+  },
+  {
+   "move": "pulse",
+   "amp": 0.72,
+   "speed": 0.78,
+   "note": "Faceted opal shell gently pulses"
+  }
+ ],
+ "Peachbud": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "peach jelly, smiling"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.1,
+   "speed": 1.1,
+   "note": "hamster with flower"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "running squirrel"
+  },
+  {
+   "move": "hover",
+   "amp": 1.1,
+   "speed": 0.9,
+   "note": "gliding blossom squirrel"
+  }
+ ],
+ "Petal": [
+  {
+   "move": "jelly",
+   "amp": 1.08,
+   "speed": 1.27,
+   "note": "Pointed pink slime stretches like a bud"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.87,
+   "speed": 1.24,
+   "note": "Sprout legs bounce under nodding buds"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.77,
+   "speed": 1.0,
+   "note": "Flower mantis sways in a guarding stance"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.08,
+   "speed": 0.87,
+   "note": "Grounded flower monarch sways under broad petals"
+  }
+ ],
+ "Plumveil": [
+  {
+   "move": "jelly",
+   "amp": 0.8,
+   "speed": 0.8,
+   "note": "sad purple jelly"
+  },
+  {
+   "move": "slither",
+   "amp": 0.7,
+   "speed": 1.0,
+   "note": "fuzzy caterpillar inches"
+  },
+  {
+   "move": "flap",
+   "amp": 1.1,
+   "speed": 1.1,
+   "note": "moth wings flutter"
+  },
+  {
+   "move": "flap",
+   "amp": 0.9,
+   "speed": 0.8,
+   "note": "veiled moth, graceful"
+  }
+ ],
+ "Prism": [
+  {
+   "move": "jelly",
+   "amp": 1.02,
+   "speed": 1.22,
+   "note": "Pastel blob springs from a tilted base"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.88,
+   "speed": 1.25,
+   "note": "Crystal hatchling perks up on its toes"
+  },
+  {
+   "move": "slither",
+   "amp": 1.01,
+   "speed": 1.01,
+   "note": "Leaping lizard leads with its curled tail"
+  },
+  {
+   "move": "pulse",
+   "amp": 0.86,
+   "speed": 0.86,
+   "note": "Faceted crest and tail pulse softly"
+  }
+ ],
+ "Riptide": [
+  {
+   "move": "jelly",
+   "amp": 1.1,
+   "speed": 1.1,
+   "note": "red-blue jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.9,
+   "speed": 1.4,
+   "note": "twitchy shrimp"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.9,
+   "speed": 1.0,
+   "note": "clawed lobster"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.0,
+   "speed": 0.8,
+   "note": "giant coral lobster"
+  }
+ ],
+ "Skull": [
+  {
+   "move": "jelly",
+   "amp": 0.76,
+   "speed": 1.09,
+   "note": "Cream slime jiggles at its scalloped base"
+  },
+  {
+   "move": "wobble",
+   "amp": 0.93,
+   "speed": 1.17,
+   "note": "Tiny ghost drifts with its bell"
+  },
+  {
+   "move": "hover",
+   "amp": 1.04,
+   "speed": 0.93,
+   "note": "Bone cage bobs over trailing cloth"
+  },
+  {
+   "move": "hover",
+   "amp": 1.26,
+   "speed": 0.77,
+   "note": "Bell wraith floats beneath twin scythes"
+  }
+ ],
+ "Snowbell": [
+  {
+   "move": "jelly",
+   "amp": 0.9,
+   "speed": 0.8,
+   "note": "pale frosty jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.2,
+   "speed": 1.2,
+   "note": "goat kid bounces"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "leaping bellflower goat"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.1,
+   "speed": 0.8,
+   "note": "rearing goat with flower vine"
+  }
+ ],
+ "Starberry": [
+  {
+   "move": "jelly",
+   "amp": 0.86,
+   "speed": 1.15,
+   "note": "Berry slime gives a soft round bounce"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.03,
+   "speed": 1.37,
+   "note": "Round songbird hops on little feet"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.78,
+   "speed": 1.09,
+   "note": "Long-legged bird springs off one foot"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.02,
+   "speed": 0.84,
+   "note": "Grounded display bird fans starry plumes"
+  }
+ ],
+ "Sundial": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 0.9,
+   "note": "golden jelly"
+  },
+  {
+   "move": "slither",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "small gear cobra sways"
+  },
+  {
+   "move": "slither",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "clockwork cobra"
+  },
+  {
+   "move": "slither",
+   "amp": 1.1,
+   "speed": 0.9,
+   "note": "sun-crowned cobra"
+  }
+ ],
+ "Teacup": [
+  {
+   "move": "jelly",
+   "amp": 0.74,
+   "speed": 1.08,
+   "note": "Tea-colored slime rebounds gently"
+  },
+  {
+   "move": "bounce",
+   "amp": 0.95,
+   "speed": 1.27,
+   "note": "Small otter bobs on its haunches"
+  },
+  {
+   "move": "wobble",
+   "amp": 1.07,
+   "speed": 0.97,
+   "note": "Leaf boat rocks through splashing water"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.64,
+   "speed": 0.8,
+   "note": "Tea bearer sways with a steaming cup"
+  }
+ ],
+ "Tempest": [
+  {
+   "move": "jelly",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "smiling teal jelly"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.3,
+   "speed": 1.3,
+   "note": "chick hops"
+  },
+  {
+   "move": "flap",
+   "amp": 1.0,
+   "speed": 1.0,
+   "note": "eagle in flight"
+  },
+  {
+   "move": "flap",
+   "amp": 1.2,
+   "speed": 0.8,
+   "note": "thunder bird wings spread"
+  }
+ ],
+ "Thunder": [
+  {
+   "move": "jelly",
+   "amp": 1.16,
+   "speed": 1.39,
+   "note": "Amber droplet snaps back from a squash"
+  },
+  {
+   "move": "bounce",
+   "amp": 1.14,
+   "speed": 1.33,
+   "note": "Bright-eyed calf springs on grassy hooves"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.1,
+   "speed": 0.91,
+   "note": "Charging bull digs into dusty ground"
+  },
+  {
+   "move": "flicker",
+   "amp": 1.2,
+   "speed": 1.1,
+   "note": "Lightning crackles around raised antlers"
+  }
+ ],
+ "Venom": [
+  {
+   "move": "jelly",
+   "amp": 0.8,
+   "speed": 0.9,
+   "note": "sleepy green-purple jelly"
+  },
+  {
+   "move": "breathe",
+   "amp": 1.0,
+   "speed": 1.2,
+   "note": "baby orchid scorpion"
+  },
+  {
+   "move": "stomp",
+   "amp": 0.9,
+   "speed": 1.0,
+   "note": "scorpion with claws"
+  },
+  {
+   "move": "stomp",
+   "amp": 1.1,
+   "speed": 0.8,
+   "note": "giant twin-tail scorpion"
+  }
+ ],
+ "Void": [
+  {
+   "move": "jelly",
+   "amp": 1.09,
+   "speed": 1.3,
+   "note": "Tilted purple slime rebounds with a jiggle"
+  },
+  {
+   "move": "hover",
+   "amp": 0.96,
+   "speed": 1.18,
+   "note": "Spread membranes hold a light glide"
+  },
+  {
+   "move": "breathe",
+   "amp": 0.83,
+   "speed": 0.88,
+   "note": "Crouched predator breathes low over its paws"
+  },
+  {
+   "move": "hover",
+   "amp": 1.23,
+   "speed": 0.88,
+   "note": "Eclipse beast hangs among floating shards"
+  }
+ ]
+}

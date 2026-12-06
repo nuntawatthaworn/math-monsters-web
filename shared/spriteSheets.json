@@ -1,0 +1,760 @@
+{
+  "Embercoil_Stage4": {
+    "src": "/assets/sheets/Embercoil_Stage4_fireball.png",
+    "portrait": "/assets/monsters/Embercoil_Stage4_cobra.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Embercoil_Stage2": {
+    "src": "/assets/sheets/Embercoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Fire_Stage2": {
+    "src": "/assets/sheets/Fire_Stage2_v2.png",
+    "portrait": "/assets/monsters/Fire_Stage2_v2.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Fire_Stage3": {
+    "src": "/assets/sheets/Fire_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Fire_Stage4": {
+    "src": "/assets/sheets/Fire_Stage4.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Embercoil_Stage3": {
+    "src": "/assets/sheets/Embercoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Abyss_Stage4": {
+    "src": "/assets/sheets/Abyss_Stage4_royal.png",
+    "portrait": "/assets/monsters/Abyss_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Abyss_Stage2": {
+    "src": "/assets/sheets/Abyss_Stage2.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Abyss_Stage3": {
+    "src": "/assets/sheets/Abyss_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Bastion_Stage2": {
+    "src": "/assets/sheets/Bastion_Stage2.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Bastion_Stage3": {
+    "src": "/assets/sheets/Bastion_Stage3.png",
+    "frames": 4,
+    "fps": 4.0,
+    "pingPong": false
+  },
+  "Bastion_Stage4": {
+    "src": "/assets/sheets/Bastion_Stage4.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Bloodthorn_Stage2": {
+    "src": "/assets/sheets/Bloodthorn_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Bloodthorn_Stage3": {
+    "src": "/assets/sheets/Bloodthorn_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Bloodthorn_Stage4": {
+    "src": "/assets/sheets/Bloodthorn_Stage4.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Bramblejaw_Stage2": {
+    "src": "/assets/sheets/Bramblejaw_Stage2_v2.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Bramblejaw_Stage3": {
+    "src": "/assets/sheets/Bramblejaw_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Bramblejaw_Stage4": {
+    "src": "/assets/sheets/Bramblejaw_Stage4_v2.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Bubble_Stage2": {
+    "src": "/assets/sheets/Bubble_Stage2.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Bubble_Stage3": {
+    "src": "/assets/sheets/Bubble_Stage3_v2.png",
+    "portrait": "/assets/monsters/Bubble_Stage3_v2.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Bubble_Stage4": {
+    "src": "/assets/sheets/Bubble_Stage4_v2.png",
+    "portrait": "/assets/monsters/Bubble_Stage4_v2.png",
+    "frames": 4,
+    "fps": 4.0,
+    "pingPong": false
+  },
+  "Choco_Stage4": {
+    "src": "/assets/sheets/Choco_Stage4_royal.png",
+    "portrait": "/assets/monsters/Choco_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Cloud_Stage4": {
+    "src": "/assets/sheets/Cloud_Stage4_royal.png",
+    "portrait": "/assets/monsters/Cloud_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Cobalt_Stage4": {
+    "src": "/assets/sheets/Cobalt_Stage4_royal.png",
+    "portrait": "/assets/monsters/Cobalt_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Coraline_Stage4": {
+    "src": "/assets/sheets/Coraline_Stage4_royal.png",
+    "portrait": "/assets/monsters/Coraline_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Cyber_Stage4": {
+    "src": "/assets/sheets/Cyber_Stage4_royal.png",
+    "portrait": "/assets/monsters/Cyber_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Dewdrop_Stage4": {
+    "src": "/assets/sheets/Dewdrop_Stage4_royal.png",
+    "portrait": "/assets/monsters/Dewdrop_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Frost_Stage4": {
+    "src": "/assets/sheets/Frost_Stage4_royal.png",
+    "portrait": "/assets/monsters/Frost_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Galaxy_Stage4": {
+    "src": "/assets/sheets/Galaxy_Stage4_royal.png",
+    "portrait": "/assets/monsters/Galaxy_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Honey_Stage4": {
+    "src": "/assets/sheets/Honey_Stage4_royal.png",
+    "portrait": "/assets/monsters/Honey_Stage4_royal.png",
+    "frames": 4,
+    "fps": 5.2,
+    "pingPong": false
+  },
+  "Iron_Stage4": {
+    "src": "/assets/sheets/Iron_Stage4_royal.png",
+    "portrait": "/assets/monsters/Iron_Stage4_royal.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Jadeleaf_Stage4": {
+    "src": "/assets/sheets/Jadeleaf_Stage4_royal.png",
+    "portrait": "/assets/monsters/Jadeleaf_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Lantern_Stage4": {
+    "src": "/assets/sheets/Lantern_Stage4_royal.png",
+    "portrait": "/assets/monsters/Lantern_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Lullaby_Stage4": {
+    "src": "/assets/sheets/Lullaby_Stage4_royal.png",
+    "portrait": "/assets/monsters/Lullaby_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Maple_Stage4": {
+    "src": "/assets/sheets/Maple_Stage4_royal.png",
+    "portrait": "/assets/monsters/Maple_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Mirage_Stage4": {
+    "src": "/assets/sheets/Mirage_Stage4_royal.png",
+    "portrait": "/assets/monsters/Mirage_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Mochi_Stage4": {
+    "src": "/assets/sheets/Mochi_Stage4_royal.png",
+    "portrait": "/assets/monsters/Mochi_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Moon_Stage4": {
+    "src": "/assets/sheets/Moon_Stage4_royal.png",
+    "portrait": "/assets/monsters/Moon_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Obsidian_Stage4": {
+    "src": "/assets/sheets/Obsidian_Stage4_royal.png",
+    "portrait": "/assets/monsters/Obsidian_Stage4_royal.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Opaline_Stage4": {
+    "src": "/assets/sheets/Opaline_Stage4_royal.png",
+    "portrait": "/assets/monsters/Opaline_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Peachbud_Stage4": {
+    "src": "/assets/sheets/Peachbud_Stage4_royal.png",
+    "portrait": "/assets/monsters/Peachbud_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Petal_Stage4": {
+    "src": "/assets/sheets/Petal_Stage4_royal.png",
+    "portrait": "/assets/monsters/Petal_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Plumveil_Stage4": {
+    "src": "/assets/sheets/Plumveil_Stage4_royal.png",
+    "portrait": "/assets/monsters/Plumveil_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Prism_Stage4": {
+    "src": "/assets/sheets/Prism_Stage4_royal.png",
+    "portrait": "/assets/monsters/Prism_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Riptide_Stage4": {
+    "src": "/assets/sheets/Riptide_Stage4_royal.png",
+    "portrait": "/assets/monsters/Riptide_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Skull_Stage4": {
+    "src": "/assets/sheets/Skull_Stage4_royal.png",
+    "portrait": "/assets/monsters/Skull_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Snowbell_Stage4": {
+    "src": "/assets/sheets/Snowbell_Stage4_royal.png",
+    "portrait": "/assets/monsters/Snowbell_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Starberry_Stage4": {
+    "src": "/assets/sheets/Starberry_Stage4_royal.png",
+    "portrait": "/assets/monsters/Starberry_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Sundial_Stage4": {
+    "src": "/assets/sheets/Sundial_Stage4_royal.png",
+    "portrait": "/assets/monsters/Sundial_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Teacup_Stage4": {
+    "src": "/assets/sheets/Teacup_Stage4_royal.png",
+    "portrait": "/assets/monsters/Teacup_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4,
+    "pingPong": false
+  },
+  "Tempest_Stage4": {
+    "src": "/assets/sheets/Tempest_Stage4_royal.png",
+    "portrait": "/assets/monsters/Tempest_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Thunder_Stage4": {
+    "src": "/assets/sheets/Thunder_Stage4_royal.png",
+    "portrait": "/assets/monsters/Thunder_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Venom_Stage4": {
+    "src": "/assets/sheets/Venom_Stage4_royal.png",
+    "portrait": "/assets/monsters/Venom_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Void_Stage4": {
+    "src": "/assets/sheets/Void_Stage4_royal.png",
+    "portrait": "/assets/monsters/Void_Stage4_royal.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Choco_Stage2": {
+    "src": "/assets/sheets/Choco_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Choco_Stage3": {
+    "src": "/assets/sheets/Choco_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Cloud_Stage2": {
+    "src": "/assets/sheets/Cloud_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Cloud_Stage3": {
+    "src": "/assets/sheets/Cloud_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Cobalt_Stage2": {
+    "src": "/assets/sheets/Cobalt_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Cobalt_Stage3": {
+    "src": "/assets/sheets/Cobalt_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Coraline_Stage2": {
+    "src": "/assets/sheets/Coraline_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Coraline_Stage3": {
+    "src": "/assets/sheets/Coraline_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Cyber_Stage2": {
+    "src": "/assets/sheets/Cyber_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Cyber_Stage3": {
+    "src": "/assets/sheets/Cyber_Stage3.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Dewdrop_Stage2": {
+    "src": "/assets/sheets/Dewdrop_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Dewdrop_Stage3": {
+    "src": "/assets/sheets/Dewdrop_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Frost_Stage2": {
+    "src": "/assets/sheets/Frost_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Frost_Stage3": {
+    "src": "/assets/sheets/Frost_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Galaxy_Stage2": {
+    "src": "/assets/sheets/Galaxy_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Galaxy_Stage3": {
+    "src": "/assets/sheets/Galaxy_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Honey_Stage2": {
+    "src": "/assets/sheets/Honey_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Honey_Stage3": {
+    "src": "/assets/sheets/Honey_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Iron_Stage2": {
+    "src": "/assets/sheets/Iron_Stage2.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Iron_Stage3": {
+    "src": "/assets/sheets/Iron_Stage3.png",
+    "frames": 4,
+    "fps": 4.0,
+    "pingPong": false
+  },
+  "Jadeleaf_Stage2": {
+    "src": "/assets/sheets/Jadeleaf_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Jadeleaf_Stage3": {
+    "src": "/assets/sheets/Jadeleaf_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Lantern_Stage2": {
+    "src": "/assets/sheets/Lantern_Stage2.png",
+    "frames": 4,
+    "fps": 5.0,
+    "pingPong": false
+  },
+  "Lantern_Stage3": {
+    "src": "/assets/sheets/Lantern_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Lullaby_Stage2": {
+    "src": "/assets/sheets/Lullaby_Stage2.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Lullaby_Stage3": {
+    "src": "/assets/sheets/Lullaby_Stage3.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Maple_Stage2": {
+    "src": "/assets/sheets/Maple_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Maple_Stage3": {
+    "src": "/assets/sheets/Maple_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Mirage_Stage2": {
+    "src": "/assets/sheets/Mirage_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Mirage_Stage3": {
+    "src": "/assets/sheets/Mirage_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Mochi_Stage2": {
+    "src": "/assets/sheets/Mochi_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Mochi_Stage3": {
+    "src": "/assets/sheets/Mochi_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Moon_Stage2": {
+    "src": "/assets/sheets/Moon_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Moon_Stage3": {
+    "src": "/assets/sheets/Moon_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Obsidian_Stage2": {
+    "src": "/assets/sheets/Obsidian_Stage2.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Obsidian_Stage3": {
+    "src": "/assets/sheets/Obsidian_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Opaline_Stage2": {
+    "src": "/assets/sheets/Opaline_Stage2.png",
+    "frames": 4,
+    "fps": 4.0,
+    "pingPong": false
+  },
+  "Opaline_Stage3": {
+    "src": "/assets/sheets/Opaline_Stage3.png",
+    "frames": 4,
+    "fps": 4.0,
+    "pingPong": false
+  },
+  "Peachbud_Stage2": {
+    "src": "/assets/sheets/Peachbud_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Peachbud_Stage3": {
+    "src": "/assets/sheets/Peachbud_Stage3.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Petal_Stage2": {
+    "src": "/assets/sheets/Petal_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Petal_Stage3": {
+    "src": "/assets/sheets/Petal_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Plumveil_Stage2": {
+    "src": "/assets/sheets/Plumveil_Stage2.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Plumveil_Stage3": {
+    "src": "/assets/sheets/Plumveil_Stage3.png",
+    "frames": 4,
+    "fps": 5.0,
+    "pingPong": false
+  },
+  "Prism_Stage2": {
+    "src": "/assets/sheets/Prism_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Prism_Stage3": {
+    "src": "/assets/sheets/Prism_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Riptide_Stage2": {
+    "src": "/assets/sheets/Riptide_Stage2.png",
+    "frames": 4,
+    "fps": 5.2,
+    "pingPong": false
+  },
+  "Riptide_Stage3": {
+    "src": "/assets/sheets/Riptide_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Skull_Stage2": {
+    "src": "/assets/sheets/Skull_Stage2.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Skull_Stage3": {
+    "src": "/assets/sheets/Skull_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Snowbell_Stage2": {
+    "src": "/assets/sheets/Snowbell_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Snowbell_Stage3": {
+    "src": "/assets/sheets/Snowbell_Stage3.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Starberry_Stage2": {
+    "src": "/assets/sheets/Starberry_Stage2.png",
+    "frames": 4,
+    "fps": 5.0,
+    "pingPong": false
+  },
+  "Starberry_Stage3": {
+    "src": "/assets/sheets/Starberry_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Sundial_Stage2": {
+    "src": "/assets/sheets/Sundial_Stage2.png",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
+  },
+  "Sundial_Stage3": {
+    "src": "/assets/sheets/Sundial_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Teacup_Stage2": {
+    "src": "/assets/sheets/Teacup_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Teacup_Stage3": {
+    "src": "/assets/sheets/Teacup_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Tempest_Stage2": {
+    "src": "/assets/sheets/Tempest_Stage2.png",
+    "frames": 4,
+    "fps": 5.0,
+    "pingPong": false
+  },
+  "Tempest_Stage3": {
+    "src": "/assets/sheets/Tempest_Stage3.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Thunder_Stage2": {
+    "src": "/assets/sheets/Thunder_Stage2.png",
+    "frames": 4,
+    "fps": 4.8,
+    "pingPong": false
+  },
+  "Thunder_Stage3": {
+    "src": "/assets/sheets/Thunder_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Venom_Stage2": {
+    "src": "/assets/sheets/Venom_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Venom_Stage3": {
+    "src": "/assets/sheets/Venom_Stage3.png",
+    "frames": 4,
+    "fps": 4.4,
+    "pingPong": false
+  },
+  "Void_Stage2": {
+    "src": "/assets/sheets/Void_Stage2.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Void_Stage3": {
+    "src": "/assets/sheets/Void_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  }
+}
