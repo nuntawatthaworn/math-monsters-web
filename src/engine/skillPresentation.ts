@@ -2,8 +2,8 @@ import { ELEMENT_META, type ElementType } from '../../shared/config';
 import type { MonsterStageSkill, SkillVfxKind } from '../../shared/skills';
 
 const TAU = Math.PI * 2;
-export const EVOLUTION_REVEAL_AT = 0.95;
-export const EVOLUTION_DURATION = 2.2;
+export const EVOLUTION_REVEAL_AT = 2;
+export const EVOLUTION_DURATION = EVOLUTION_REVEAL_AT + 1.25;
 export const SKILL_WINDUP = 0.2;
 export const SKILL_IMPACT_DURATION = 0.38;
 
@@ -61,6 +61,141 @@ export function skillPalette(element: ElementType, skill?: MonsterStageSkill) {
 }
 
 type Palette = ReturnType<typeof skillPalette>;
+
+const EVOLUTION_COLORS = {
+  1: ['#e6fdff', '#3edfff'],
+  2: ['#e6fdff', '#3edfff'],
+  3: ['#f3ddff', '#bf70ff'],
+  4: ['#fff1b2', '#ffb029'],
+} as const;
+
+export function evolutionCoverAmount(elapsed: number) {
+  // Keep the light fully closed across the frame that swaps the sprite.
+  const closing = (elapsed - (EVOLUTION_REVEAL_AT - 0.42)) / 0.34;
+  const opening = (EVOLUTION_REVEAL_AT + 0.36 - elapsed) / 0.36;
+  const t = Math.max(0, Math.min(1, closing, opening));
+  return t * t * (3 - 2 * t);
+}
+
+export const EVOLUTION_AURA_SRC = '/assets/vfx/evolution-aura-frames.webp';
+
+const AURA_COLUMNS = 3;
+const AURA_FRAME_SIZE = 512;
+const AURA_ANCHORS = [
+  [283, 478], [256, 478], [234, 480],
+  [283, 471], [256, 467], [234, 467],
+] as const;
+const AURA_TINTS = { 1: -88, 2: -88, 3: 0, 4: 130 } as const;
+const preparedAuraAtlases = new Map<number, HTMLCanvasElement>();
+
+function prepareAuraAtlas(image: HTMLImageElement, hue: number) {
+  const cached = preparedAuraAtlases.get(hue);
+  if (cached) return cached;
+
+  const atlas = document.createElement('canvas');
+  atlas.width = image.naturalWidth;
+  atlas.height = image.naturalHeight;
+  const ctx = atlas.getContext('2d');
+  if (!ctx) return image;
+
+  if (hue) ctx.filter = `hue-rotate(${hue}deg) saturate(1.3)`;
+  ctx.drawImage(image, 0, 0);
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'destination-out';
+  // Fade stray glow at the edges of each tile to keep the sheet seams out of the game.
+  const feather = 26;
+  for (let i = 0; i < AURA_ANCHORS.length; i++) {
+    const left = (i % AURA_COLUMNS) * AURA_FRAME_SIZE;
+    const top = Math.floor(i / AURA_COLUMNS) * AURA_FRAME_SIZE;
+    const right = left + AURA_FRAME_SIZE;
+    const bottom = top + AURA_FRAME_SIZE;
+    const edges = [
+      { x: left, y: top, w: feather, h: AURA_FRAME_SIZE, fromX: left, fromY: top, toX: left + feather, toY: top },
+      { x: right - feather, y: top, w: feather, h: AURA_FRAME_SIZE, fromX: right, fromY: top, toX: right - feather, toY: top },
+      { x: left, y: top, w: AURA_FRAME_SIZE, h: feather, fromX: left, fromY: top, toX: left, toY: top + feather },
+      { x: left, y: bottom - feather, w: AURA_FRAME_SIZE, h: feather, fromX: left, fromY: bottom, toX: left, toY: bottom - feather },
+    ];
+    for (const { x, y, w, h, fromX, fromY, toX, toY } of edges) {
+      const fade = ctx.createLinearGradient(fromX, fromY, toX, toY);
+      fade.addColorStop(0, '#000');
+      fade.addColorStop(1, 'transparent');
+      ctx.fillStyle = fade;
+      ctx.fillRect(x, y, w, h);
+    }
+  }
+  preparedAuraAtlases.set(hue, atlas);
+  return atlas;
+}
+
+function drawEvolutionAura(
+  ctx: CanvasRenderingContext2D, atlas: HTMLImageElement, x: number, footY: number,
+  size: number, elapsed: number, charge: number, amount: number,
+  tier: MonsterStageSkill['tier'], foreground: boolean
+) {
+  if (amount <= 0) return;
+  const frame = Math.floor(elapsed * (9 + tier)) % AURA_ANCHORS.length;
+  const height = Math.min(footY * 1.08, size * (1.16 + charge * 0.38));
+  const width = Math.min(size * (1.45 + charge * 0.4), ctx.canvas.width / ctx.getTransform().a * 1.18);
+
+  ctx.save();
+  ctx.globalCompositeOperation = foreground ? 'source-over' : 'screen';
+  ctx.globalAlpha = amount;
+  if (atlas.complete && atlas.naturalWidth > 0) {
+    const [anchorX, anchorY] = AURA_ANCHORS[frame];
+    ctx.drawImage(
+      prepareAuraAtlas(atlas, AURA_TINTS[tier]),
+      (frame % AURA_COLUMNS) * AURA_FRAME_SIZE, Math.floor(frame / AURA_COLUMNS) * AURA_FRAME_SIZE,
+      AURA_FRAME_SIZE, AURA_FRAME_SIZE, x - width * anchorX / AURA_FRAME_SIZE,
+      footY - height * anchorY / AURA_FRAME_SIZE, width, height
+    );
+  } else {
+    const [core, edge] = EVOLUTION_COLORS[tier];
+    glow(ctx, x, footY - height * 0.42, size * 0.66, core, edge);
+  }
+  ctx.restore();
+}
+
+function drawEvolutionLightning(
+  ctx: CanvasRenderingContext2D, x: number, y: number, size: number, elapsed: number,
+  charge: number, release: number, energy: number, tier: MonsterStageSkill['tier'], foreground: boolean
+) {
+  const [core, edge] = EVOLUTION_COLORS[tier];
+  const radius = Math.min(size * (0.64 + release * 0.35), ctx.canvas.width / ctx.getTransform().a * 0.43);
+  const rotation = elapsed * (3.6 + tier * 0.24) + charge * charge * 4.5;
+  const count = tier + 1;
+  const segments = 10;
+  const step = (1.1 + tier * 0.12) / segments;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let arc = 0; arc < count; arc++) {
+    const tilt = arc % 2 === 0 ? -0.48 : 0.48;
+    const start = rotation + arc * TAU / count;
+    for (let i = 0; i <= segments; i++) {
+      const angle = start + i * step;
+      const jagged = Math.sin(i * 2.7 + arc * 4.3) * radius * 0.15;
+      const px = Math.cos(angle) * (radius + jagged);
+      const py = Math.sin(angle) * (size * 0.19 + jagged) + px * tilt;
+      // Split the orbit at the sides so half of each arc passes behind the sprite.
+      if (i > 0 && (Math.sin(angle - step / 2) >= 0) === foreground) {
+        ctx.lineTo(px, py);
+      } else {
+        ctx.moveTo(px, py);
+      }
+    }
+  }
+  ctx.globalAlpha = energy * (foreground ? 0.58 : 0.4);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3.5 + tier * 0.55;
+  ctx.stroke();
+  ctx.globalAlpha = energy * (foreground ? 0.98 : 0.67);
+  ctx.strokeStyle = core;
+  ctx.lineWidth = 1.2 + charge * 0.8;
+  ctx.stroke();
+  ctx.restore();
+}
 
 function glow(
   ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, core: string, edge: string
@@ -254,65 +389,53 @@ export function drawSkillImpact(
 
 export function drawEvolutionEnergy(
   ctx: CanvasRenderingContext2D, x: number, footY: number, size: number, elapsed: number,
-  element: ElementType, nextSkill: MonsterStageSkill, foreground: boolean
+  element: ElementType, nextSkill: MonsterStageSkill, foreground: boolean, atlas: HTMLImageElement
 ) {
   const palette = skillPalette(element, nextSkill);
   const charge = Math.min(1, elapsed / EVOLUTION_REVEAL_AT);
   const release = Math.max(0, (elapsed - EVOLUTION_REVEAL_AT) / (EVOLUTION_DURATION - EVOLUTION_REVEAL_AT));
   const energy = Math.min(1, charge * 3) * (1 - release) ** 1.5;
   const y = footY - size * 0.51;
-  const radius = size * (0.46 - charge * 0.16 + release * 0.45);
+  const [core, edge] = EVOLUTION_COLORS[nextSkill.tier];
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
 
   if (!foreground) {
     ctx.globalAlpha = energy * 0.57;
-    glow(ctx, x, y, size * 0.65, palette.secondary, palette.primary);
-    ctx.strokeStyle = palette.secondary;
+    glow(ctx, x, footY - size * 0.12, size * 0.52, core, edge);
+    ctx.strokeStyle = edge;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(x, footY, radius * 1.45, radius * 0.26, 0, 0, TAU);
-    ctx.ellipse(x, footY, radius * 1.12, radius * 0.19, 0, 0, TAU);
+    const ring = size * (0.45 + release * 0.32);
+    ctx.ellipse(x, footY, ring, ring * 0.17, 0, 0, TAU);
     ctx.stroke();
 
-    if (nextSkill.tier >= 3) {
-      const sides = nextSkill.tier === 4 ? 3 : 2;
-      const height = size * (0.68 + 0.22 * charge);
-      const span = nextSkill.motion === 'swoop' || nextSkill.motion === 'slash' ? 1.6 : 0.87;
-      const light = ctx.createLinearGradient(0, footY, 0, footY - height);
-      light.addColorStop(0, palette.secondary);
-      light.addColorStop(0.55, palette.primary);
-      light.addColorStop(1, 'transparent');
-      ctx.globalAlpha = energy * 0.34;
-      ctx.fillStyle = light;
-      for (let i = -sides; i <= sides; i++) {
-        const dx = i * size * 0.115;
-        const top = footY - height + Math.abs(i) * size * 0.045;
-        ctx.beginPath();
-        ctx.moveTo(x + dx * 0.57 - 4, footY);
-        ctx.quadraticCurveTo(x + dx * 0.65, y - 10, x + dx * span, top);
-        ctx.quadraticCurveTo(x + dx * 0.94, y - 10, x + dx * 0.57 + 4, footY);
-        ctx.fill();
-      }
-    }
+    drawEvolutionAura(
+      ctx, atlas, x, footY, size, elapsed, charge, energy * (0.28 + charge * 0.56), nextSkill.tier, false
+    );
+    drawEvolutionLightning(ctx, x, y, size, elapsed, charge, release, energy, nextSkill.tier, false);
   } else {
-    const count = 6 + nextSkill.tier * 2;
-    ctx.globalAlpha = energy * 0.86;
-    ctx.fillStyle = palette.primary;
-    ctx.strokeStyle = palette.accent;
+    drawEvolutionAura(
+      ctx, atlas, x, footY, size, elapsed, charge, evolutionCoverAmount(elapsed), nextSkill.tier, true
+    );
+    drawEvolutionLightning(ctx, x, y, size, elapsed, charge, release, energy, nextSkill.tier, true);
+    const count = 6 + nextSkill.tier * 3;
+    ctx.strokeStyle = core;
+    ctx.lineCap = 'round';
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU + elapsed * 3.2;
-      const px = x + Math.cos(a) * radius * 1.22;
-      const py = y + Math.sin(a) * radius * 0.86 + Math.sin(a * 2) * radius * 0.3;
-      const motif = i % 4 === 0 ? ELEMENT_MOTIFS[element] : palette.motif;
-      mark(ctx, motif, px, py, (4 + i % 3 + nextSkill.tier) * (0.65 + charge * 0.35), a);
-    }
-    const flash = 1 - Math.abs(elapsed - EVOLUTION_REVEAL_AT) / 0.19;
-    if (flash > 0) {
-      ctx.globalAlpha = flash * 0.82;
-      glow(ctx, x, y, size * 0.56, '#fffdf4', palette.secondary);
+      const phase = (i / count + elapsed * (0.66 + (i % 4) * 0.12 + charge * 0.2)) % 1;
+      const direction = i % 2 === 0 ? -1 : 1;
+      const px = x + direction * size * (0.17 + (i % 5) * 0.09 + phase * 0.14);
+      const py = footY - phase * size * 1.34;
+      ctx.globalAlpha = energy * Math.sin(phase * Math.PI) * 0.78;
+      ctx.lineWidth = 1 + (i % 3) * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + direction * 2, py - size * (0.027 + phase * 0.04));
+      ctx.stroke();
     }
     if (elapsed >= EVOLUTION_REVEAL_AT && release < 0.45) {
+      ctx.globalAlpha = 1;
       drawSkillImpact(ctx, x, y, release / 0.45, palette, size / 190);
     }
   }

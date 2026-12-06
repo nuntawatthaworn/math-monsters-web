@@ -15,7 +15,9 @@ import {
   type SkillEffect,
 } from '../engine/monsterEngine';
 import type { AttackMotionStyle } from '../../shared/skills';
-import { drawEvolutionEnergy, EVOLUTION_DURATION, EVOLUTION_REVEAL_AT, SKILL_WINDUP } from '../engine/skillPresentation';
+import {
+  drawEvolutionEnergy, evolutionCoverAmount, EVOLUTION_AURA_SRC, EVOLUTION_DURATION, EVOLUTION_REVEAL_AT, SKILL_WINDUP,
+} from '../engine/skillPresentation';
 import { soundManager } from '../engine/soundManager';
 
 export interface MonsterStageHandle {
@@ -111,7 +113,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
         attackRef.current = null;
         particlesRef.current = [];
         evolutionRef.current = { from: visibleForm, to, startedAt: now };
-        soundManager.playEvolve(monster.skills[to].sfx);
+        soundManager.playEvolve(monster.skills[to].tier);
       },
     }));
 
@@ -130,6 +132,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
+      const evolutionAtlas = getCachedImage(EVOLUTION_AURA_SRC);
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
@@ -171,7 +174,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
         const nextSkill = monster.skills[targetForm];
         const evolutionSize = baseSize * FORM_DISPLAY_SCALE[targetForm];
         if (evolution) {
-          drawEvolutionEnergy(ctx, centerX, footY, evolutionSize, evolveProgress, monster.element, nextSkill, false);
+          drawEvolutionEnergy(ctx, centerX, footY, evolutionSize, evolveProgress, monster.element, nextSkill, false, evolutionAtlas);
         }
 
         const idle = computeIdlePose(
@@ -182,6 +185,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
           Boolean(sheet)
         );
         const { pose, finished } = applyActionOverlay(idle, activeAction, now, displayForm);
+        if (evolution) pose.alpha *= 1 - evolutionCoverAmount(evolveProgress);
         if (finished && actionRef.current) {
           actionRef.current = null;
         }
@@ -219,7 +223,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
         );
 
         if (evolution) {
-          drawEvolutionEnergy(ctx, centerX, footY, evolutionSize, evolveProgress, monster.element, nextSkill, true);
+          drawEvolutionEnergy(ctx, centerX, footY, evolutionSize, evolveProgress, monster.element, nextSkill, true, evolutionAtlas);
         }
 
         const attack = attackRef.current;

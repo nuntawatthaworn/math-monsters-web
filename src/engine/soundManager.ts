@@ -1,13 +1,19 @@
-import type { SkillSfxKind } from '../../shared/skills';
+import type { MonsterStageSkill, SkillSfxKind } from '../../shared/skills';
 import { EVOLUTION_REVEAL_AT } from './skillPresentation';
+
+const EVOLUTION_SOUND = [
+  { root: 156, charge: 0.32, crack: 0.36, bass: 0.12, shimmer: 3 },
+  { root: 131, charge: 0.45, crack: 0.49, bass: 0.2, shimmer: 5 },
+  { root: 98, charge: 0.6, crack: 0.64, bass: 0.29, shimmer: 7 },
+];
 
 class SoundManager {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private resuming = false;
   private muted = false;
-  private evolution: AudioBuffer | null = null;
-  private evolutionImpact: AudioBuffer | null = null;
+  private evolutionNoise: AudioBuffer | null = null;
+  private evolutionBus: GainNode | null = null;
   private impactNoise: AudioBuffer | null = null;
 
   // Call during a user gesture so later server events can play audio.
@@ -28,13 +34,6 @@ class SoundManager {
       master.connect(compressor).connect(ctx.destination);
       this.ctx = ctx;
       this.master = master;
-
-      void this.loadSample(ctx, '/assets/sfx/Monster-Evolution.wav').then((sample) => {
-        this.evolution = sample;
-      });
-      void this.loadSample(ctx, '/assets/sfx/Monster-Evolution-Impact.wav').then((sample) => {
-        this.evolutionImpact = sample;
-      });
     }
 
     if (this.ctx.state !== 'running' && !this.resuming && !this.muted) {
@@ -48,16 +47,6 @@ class SoundManager {
   private getContext(): AudioContext | null {
     if (this.muted || (this.ctx?.state !== 'running' && !this.resuming)) return null;
     return this.ctx;
-  }
-
-  private async loadSample(ctx: AudioContext, path: string): Promise<AudioBuffer | null> {
-    try {
-      const response = await fetch(path);
-      if (response.ok) return await ctx.decodeAudioData(await response.arrayBuffer());
-    } catch {
-      // The synthesized evolution cue is available if a sample fails to load.
-    }
-    return null;
   }
 
   isMuted(): boolean {
@@ -84,10 +73,11 @@ class SoundManager {
     volume = 0.14,
     slideTo?: number,
     delay = 0,
-    pan = 0
+    pan = 0,
+    output = this.master
   ) {
     const ctx = this.getContext();
-    if (!ctx || !this.master) return;
+    if (!ctx || !output) return;
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -105,10 +95,10 @@ class SoundManager {
       : null;
     if (panner) {
       panner.pan.value = pan;
-      gain.connect(panner).connect(this.master);
+      gain.connect(panner).connect(output);
       osc.onended = () => panner.disconnect();
     } else {
-      gain.connect(this.master);
+      gain.connect(output);
     }
     osc.start(now);
     osc.stop(now + duration + 0.02);
@@ -250,38 +240,68 @@ class SoundManager {
     this.playTone(783.99, 0.28, 'sine', 0.13, undefined, 0.16);
   }
 
-  playEvolve(signature: SkillSfxKind) {
+  playEvolve(tier: MonsterStageSkill['tier']) {
     const ctx = this.getContext();
     if (!ctx || !this.master) return;
-    if (this.evolution && this.evolutionImpact) {
-      this.playSample(ctx, this.evolution, 0.42, 0);
-      this.playSample(ctx, this.evolutionImpact, 0.46, EVOLUTION_REVEAL_AT);
-    } else {
-      [440, 554, 659, 880, 1108].forEach((f, i) => {
-        this.playTone(f, 0.26, 'triangle', 0.13, undefined, i * 0.19);
-      });
-    }
 
-    const heavy = ['stomp', 'bite', 'claw', 'flame', 'steam', 'wave'].includes(signature);
-    const bright = ['chime', 'prism', 'frost', 'bubble'].includes(signature);
-    if (heavy) {
-      this.playTone(176, 0.34, 'triangle', 0.1, 55, EVOLUTION_REVEAL_AT);
-    } else if (bright) {
-      this.playTone(784, 0.36, 'sine', 0.095, 1046.5, EVOLUTION_REVEAL_AT);
-      this.playTone(1318.5, 0.32, 'sine', 0.08, undefined, EVOLUTION_REVEAL_AT + 0.08);
-    } else {
-      this.playTone(392, 0.28, 'triangle', 0.09, 659.25, EVOLUTION_REVEAL_AT);
+    const previous = this.evolutionBus;
+    if (previous) {
+      previous.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+      setTimeout(() => previous.disconnect(), 45);
+    }
+    const bus = ctx.createGain();
+    bus.connect(this.master);
+    this.evolutionBus = bus;
+
+    const cue = EVOLUTION_SOUND[Math.max(0, tier - 2)];
+    const tone = (
+      freq: number, duration: number, type: OscillatorType, volume: number,
+      slideTo?: number, delay = 0
+    ) => this.playTone(freq, duration, type, volume, slideTo, delay, 0, bus);
+
+    const reveal = EVOLUTION_REVEAL_AT;
+    this.playEvolutionNoise(ctx, bus, 0.03, reveal - 0.21, 0.12, cue.charge, 230, 4700);
+    tone(cue.root * 0.5, 0.75, 'sine', cue.bass * 0.24, cue.root * 0.72, 0.7);
+    tone(cue.root * 4.4, 0.39, 'sine', cue.charge * 0.12, cue.root * 8.3, reveal - 0.45);
+
+    this.playEvolutionNoise(ctx, bus, reveal, 0.012, 0.32, cue.crack, 5900, 280);
+    tone(cue.root, 0.42, 'sine', cue.bass, 42, reveal);
+    tone(cue.root * 2.4, 0.25, 'triangle', cue.bass * 0.54, 72, reveal);
+    for (let i = 0; i < cue.shimmer; i++) {
+      const freq = cue.root * (7.2 + i * 2.3);
+      tone(freq, 0.47 - i * 0.035, 'sine', 0.072 - i * 0.007, freq * 0.96, reveal + 0.025 + i * 0.044);
     }
   }
 
-  private playSample(ctx: AudioContext, sample: AudioBuffer, volume: number, delay: number) {
-    if (!this.master) return;
+  private playEvolutionNoise(
+    ctx: AudioContext, output: GainNode, delay: number, rise: number, tail: number,
+    volume: number, startFrequency: number, endFrequency: number
+  ) {
+    if (!this.evolutionNoise) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      this.evolutionNoise = buffer;
+    }
+
+    const start = ctx.currentTime + delay;
+    const end = start + rise + tail;
     const source = ctx.createBufferSource();
-    source.buffer = sample;
+    source.buffer = this.evolutionNoise;
+    source.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 0.65;
+    filter.frequency.setValueAtTime(startFrequency, start);
+    filter.frequency.exponentialRampToValueAtTime(endFrequency, end);
     const gain = ctx.createGain();
-    gain.gain.value = volume;
-    source.connect(gain).connect(this.master);
-    source.start(ctx.currentTime + delay);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    source.connect(filter).connect(gain).connect(output);
+    source.start(start);
+    source.stop(end);
+    source.onended = () => gain.disconnect();
   }
 
   playVictory() {

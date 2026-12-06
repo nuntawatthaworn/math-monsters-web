@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { getMonster } from '../../shared/monsters';
 import type { BattleMatchInfo, StandingEntry } from '../../shared/types';
-import type { AttackMotionStyle } from '../../shared/skills';
+import type { AttackMotionStyle, MonsterStageSkill, SkillVfxKind } from '../../shared/skills';
 import {
   applyActionOverlay,
   computeIdlePose,
@@ -23,6 +23,15 @@ import { shouldFlipBattleSprite } from '../engine/battleSpriteFacing';
 const ATTACK_AT = 0.2;
 const SKILL_RELEASE_AT = 0.35;
 const IMPACT_AT = 0.95;
+
+const MELEE_SKILLS: ReadonlySet<SkillVfxKind> = new Set([
+  'claw_slash', 'scythe_cross', 'fang_bite', 'horn_charge', 'pincer_snap', 'venom_stinger',
+]);
+
+function battleAttackMotion(skill: MonsterStageSkill, melee: boolean): AttackMotionStyle {
+  if (melee || skill.motion === 'jelly' || skill.motion === 'stomp') return skill.motion;
+  return 'cast';
+}
 
 interface BattleArenaCanvasProps {
   leftFighter: StandingEntry;
@@ -70,6 +79,19 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
     const rightFlip = shouldFlipBattleSprite(rightMon.id, rightFighter.form, 'left');
     const leftImg = getCachedImage(leftMon.sprites[leftFighter.form]);
     const rightImg = getCachedImage(rightMon.sprites[rightFighter.form]);
+    const leftSkill = leftMon.skills[leftFighter.form];
+    const rightSkill = rightMon.skills[rightFighter.form];
+    const leftMelee = MELEE_SKILLS.has(leftSkill.vfx);
+    const rightMelee = MELEE_SKILLS.has(rightSkill.vfx);
+    const leftMotion = battleAttackMotion(leftSkill, leftMelee);
+    const rightMotion = battleAttackMotion(rightSkill, rightMelee);
+    const leftHomeX = W * 0.24;
+    const rightHomeX = W * 0.76;
+    const advance = W * 0.17;
+    const leftSize = 225 * FORM_DISPLAY_SCALE[leftFighter.form];
+    const rightSize = 225 * FORM_DISPLAY_SCALE[rightFighter.form];
+    const leftLaunchX = leftMelee ? W * 0.34 : leftHomeX + leftSize * 0.4;
+    const rightLaunchX = rightMelee ? W * 0.66 : rightHomeX - rightSize * 0.4;
 
     let raf = 0;
     let lastTime = performance.now() / 1000;
@@ -140,8 +162,8 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       ctx.ellipse(W / 2, H * 0.82, 110, 26, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      let leftX = W * 0.24;
-      let rightX = W * 0.76;
+      let leftX = leftHomeX;
+      let rightX = rightHomeX;
       const footY = H * 0.84;
 
       let leftAction: {
@@ -155,8 +177,6 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
         motion?: AttackMotionStyle;
       } | null = null;
       const leftWins = match.winnerId === leftFighter.id;
-      const leftSkill = leftMon.skills[leftFighter.form];
-      const rightSkill = rightMon.skills[rightFighter.form];
       const stageEvents = stageEventsRef.current;
       const clashY = footY - (leftSkill.motion === 'stomp' && rightSkill.motion === 'stomp' ? 27 : 85);
 
@@ -184,7 +204,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
               {
                 element: leftMon.element,
                 skill: leftSkill,
-                startX: W * 0.34,
+                startX: leftLaunchX,
                 startY: footY - (leftSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[leftFighter.form]),
                 targetX: W * 0.5,
                 targetY: clashY,
@@ -195,7 +215,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
               {
                 element: rightMon.element,
                 skill: rightSkill,
-                startX: W * 0.66,
+                startX: rightLaunchX,
                 startY: footY - (rightSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[rightFighter.form]),
                 targetX: W * 0.5,
                 targetY: clashY,
@@ -207,17 +227,17 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
           }
           const p = Math.min(1, stageT / IMPACT_AT);
           const ease = p * p * (3 - 2 * p);
-          leftX = W * (0.24 + 0.17 * ease);
-          rightX = W * (0.76 - 0.17 * ease);
+          if (leftMelee) leftX += advance * ease;
+          if (rightMelee) rightX -= advance * ease;
           leftAction = {
             kind: 'attack',
             startedAt: stageStartRef.current + ATTACK_AT,
-            motion: leftSkill.motion,
+            motion: leftMotion,
           };
           rightAction = {
             kind: 'attack',
             startedAt: stageStartRef.current + ATTACK_AT,
-            motion: rightSkill.motion,
+            motion: rightMotion,
           };
         } else {
           if (!stageEvents.impact && stageT < IMPACT_AT + 0.3) {
@@ -233,8 +253,8 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             );
           }
 
-          leftX = W * 0.41;
-          rightX = W * 0.59;
+          if (leftMelee) leftX += advance;
+          if (rightMelee) rightX -= advance;
 
           const shockT = stageT - IMPACT_AT;
           if (shockT < 0.42) {
@@ -321,7 +341,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
         now,
         leftFighter.form
       );
-      const leftSize = 225 * FORM_DISPLAY_SCALE[leftFighter.form];
+      if (leftAction?.kind === 'attack' && !leftMelee) leftPose.dx = 0;
       drawMonsterSprite(
         ctx,
         leftImg,
@@ -354,10 +374,9 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       );
       const mirroredRightPose = {
         ...rightPose,
-        dx: -rightPose.dx,
+        dx: rightAction?.kind === 'attack' && !rightMelee ? 0 : -rightPose.dx,
         rot: -rightPose.rot,
       };
-      const rightSize = 225 * FORM_DISPLAY_SCALE[rightFighter.form];
       drawMonsterSprite(
         ctx,
         rightImg,
