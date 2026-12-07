@@ -1,15 +1,22 @@
-// The default arena pose faces right. These portraits and sheets face left
-// in the source art. Form indices are zero-based, as in StandingEntry.form.
+// Left-facing source art in the arena (portrait and all registered sheet frames).
+// Right-facing and straight-on art use the default. Forms are zero-based.
 const LEFT_FACING_FORMS: Partial<Record<string, readonly number[]>> = {
   Abyss: [1, 2, 3],
+  Aurorawing: [0],
+  Cinderwing: [0],
   Cobalt: [1, 2, 3],
   Coraline: [1, 3],
+  Dawnguard: [0],
+  Eclipsewing: [0],
   Embercoil: [1, 2, 3],
   Fire: [3],
+  Fulgaris: [0],
   Galaxy: [0],
+  Hailhorn: [0],
+  Halocoil: [0],
   Lullaby: [0],
   Maple: [1],
-  Mirage: [2, 3],
+  Mirage: [1, 2, 3],
   Obsidian: [1, 2, 3],
   Petal: [2],
   Plumveil: [1],

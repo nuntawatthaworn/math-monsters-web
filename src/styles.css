@@ -636,3 +636,17 @@ input {
   background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(250, 204, 21, 0.35);
 }
+
+.game-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.game-hub-card {
+  text-align: left;
+  padding: 20px;
+  cursor: pointer;
+  color: inherit;
+}

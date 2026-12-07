@@ -341,7 +341,7 @@ export function applyActionOverlay(
       const p = Math.min(1, u / 0.9);
       pose.dx -= 0.45 * p;
       pose.dy -= 0.16 * Math.sin(p * Math.PI) - 0.14 * p * p;
-      pose.rot -= 320 * p;
+      pose.rot -= 24 * p;
       pose.alpha = Math.max(0, 1 - p * 1.15);
       pose.flashRed = 0.6 * (1 - p);
       return { pose, finished: false };
@@ -1759,9 +1759,8 @@ export function drawMonsterSprite(
   ctx.save();
   ctx.globalAlpha = pose.alpha;
   ctx.translate(x, y);
-  if (flipX) ctx.scale(-1, 1);
   ctx.rotate((pose.rot * Math.PI) / 180);
-  ctx.scale(pose.sx, pose.sy);
+  ctx.scale(flipX ? -pose.sx : pose.sx, pose.sy);
 
   if (pose.flashWhite > 0.05) {
     ctx.filter = `brightness(${1 + pose.flashWhite * 2.4})`;

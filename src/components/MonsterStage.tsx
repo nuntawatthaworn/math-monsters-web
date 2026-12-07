@@ -215,7 +215,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
           centerX,
           footY,
           boxSize,
-          pose,
+          flipX ? { ...pose, rot: -pose.rot } : pose,
           flipX,
           now,
           true,
