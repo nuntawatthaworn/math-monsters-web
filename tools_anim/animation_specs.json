@@ -1319,5 +1319,896 @@
       "Unleashes a sweeping violet-magenta void pulse and swirling shadow rings.",
       "Shards glide smoothly back into eerie orbital balance."
     ]
+  },
+  "Cinderwing_Stage2": {
+    "theme": "fire elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Cinderwing_Stage3": {
+    "theme": "fire elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Cinderwing_Stage4": {
+    "theme": "fire elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Pyrecoil_Stage2": {
+    "theme": "fire elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Pyrecoil_Stage3": {
+    "theme": "fire elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Pyrecoil_Stage4": {
+    "theme": "fire elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Magmatusk_Stage2": {
+    "theme": "fire elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Magmatusk_Stage3": {
+    "theme": "fire elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Magmatusk_Stage4": {
+    "theme": "fire elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Reefwing_Stage2": {
+    "theme": "water elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Reefwing_Stage3": {
+    "theme": "water elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Reefwing_Stage4": {
+    "theme": "water elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Nacrewyrm_Stage2": {
+    "theme": "water elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Nacrewyrm_Stage3": {
+    "theme": "water elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Nacrewyrm_Stage4": {
+    "theme": "water elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Tideguard_Stage2": {
+    "theme": "water elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Tideguard_Stage3": {
+    "theme": "water elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Tideguard_Stage4": {
+    "theme": "water elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Fernwing_Stage2": {
+    "theme": "nature elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Fernwing_Stage3": {
+    "theme": "nature elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "magenta",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Fernwing_Stage4": {
+    "theme": "nature elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Orchidcoil_Stage2": {
+    "theme": "nature elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Orchidcoil_Stage3": {
+    "theme": "nature elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "magenta",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Orchidcoil_Stage4": {
+    "theme": "nature elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Barkhorn_Stage2": {
+    "theme": "nature elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "magenta",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Barkhorn_Stage3": {
+    "theme": "nature elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "magenta",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Barkhorn_Stage4": {
+    "theme": "nature elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "magenta",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Arcwing_Stage2": {
+    "theme": "thunder elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Arcwing_Stage3": {
+    "theme": "thunder elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Arcwing_Stage4": {
+    "theme": "thunder elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Fulgaris_Stage2": {
+    "theme": "thunder elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Fulgaris_Stage3": {
+    "theme": "thunder elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Fulgaris_Stage4": {
+    "theme": "thunder elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Voltcrest_Stage2": {
+    "theme": "thunder elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Voltcrest_Stage3": {
+    "theme": "thunder elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Voltcrest_Stage4": {
+    "theme": "thunder elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Rimewing_Stage2": {
+    "theme": "ice elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Rimewing_Stage3": {
+    "theme": "ice elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Rimewing_Stage4": {
+    "theme": "ice elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Glaciara_Stage2": {
+    "theme": "ice elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Glaciara_Stage3": {
+    "theme": "ice elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Glaciara_Stage4": {
+    "theme": "ice elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Hailhorn_Stage2": {
+    "theme": "ice elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Hailhorn_Stage3": {
+    "theme": "ice elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Hailhorn_Stage4": {
+    "theme": "ice elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Dunewing_Stage2": {
+    "theme": "earth elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Dunewing_Stage3": {
+    "theme": "earth elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Dunewing_Stage4": {
+    "theme": "earth elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Topazcoil_Stage2": {
+    "theme": "earth elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Topazcoil_Stage3": {
+    "theme": "earth elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Topazcoil_Stage4": {
+    "theme": "earth elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Quarryback_Stage2": {
+    "theme": "earth elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Quarryback_Stage3": {
+    "theme": "earth elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Quarryback_Stage4": {
+    "theme": "earth elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Zephyrwing_Stage2": {
+    "theme": "wind elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Zephyrwing_Stage3": {
+    "theme": "wind elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Zephyrwing_Stage4": {
+    "theme": "wind elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Cirruscoil_Stage2": {
+    "theme": "wind elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Cirruscoil_Stage3": {
+    "theme": "wind elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Cirruscoil_Stage4": {
+    "theme": "wind elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Galehorn_Stage2": {
+    "theme": "wind elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Galehorn_Stage3": {
+    "theme": "wind elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Galehorn_Stage4": {
+    "theme": "wind elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Aurorawing_Stage2": {
+    "theme": "light elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Aurorawing_Stage3": {
+    "theme": "light elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Aurorawing_Stage4": {
+    "theme": "light elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Halocoil_Stage2": {
+    "theme": "light elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Halocoil_Stage3": {
+    "theme": "light elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Halocoil_Stage4": {
+    "theme": "light elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Dawnguard_Stage2": {
+    "theme": "light elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Dawnguard_Stage3": {
+    "theme": "light elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Dawnguard_Stage4": {
+    "theme": "light elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Eclipsewing_Stage2": {
+    "theme": "dark elemental winged dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Eclipsewing_Stage3": {
+    "theme": "dark elemental winged dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Eclipsewing_Stage4": {
+    "theme": "dark elemental winged dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Alert with wings half-open.",
+      "Raise both wings and open jaws.",
+      "Beat wings down, roar and release elemental sparks.",
+      "Relax the wing joints and close jaws."
+    ]
+  },
+  "Duskcoil_Stage2": {
+    "theme": "dark elemental serpent dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Duskcoil_Stage3": {
+    "theme": "dark elemental serpent dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Duskcoil_Stage4": {
+    "theme": "dark elemental serpent dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Coil rests and head stays alert.",
+      "Lift head, spread fins and curl tail tip inward.",
+      "Swish tail outward and roar with fins flared.",
+      "Fold fins and settle into the coil."
+    ]
+  },
+  "Gloamhorn_Stage2": {
+    "theme": "dark elemental drake dragon roaring in place, stage 2",
+    "fps": 3.8,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Gloamhorn_Stage3": {
+    "theme": "dark elemental drake dragon roaring in place, stage 3",
+    "fps": 4.2,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
+  },
+  "Gloamhorn_Stage4": {
+    "theme": "dark elemental drake dragon roaring in place, stage 4",
+    "fps": 4.6,
+    "keyMode": "green",
+    "frames": [
+      "Brace on four paws with horns raised.",
+      "Lift front paw and tuck the tail tip.",
+      "Roar and stamp the front paw with an elemental spark.",
+      "Settle paws and close jaws."
+    ]
   }
 }

@@ -1,5 +1,6 @@
 import animProfilesRaw from './anim_profiles.json';
 import spriteSheetsRaw from './spriteSheets.json';
+import dragons from './dragons.json';
 import type { ElementType } from './config';
 import { getMonsterSkill, type MonsterStageSkill } from './skills';
 
@@ -29,6 +30,7 @@ export interface MonsterDef {
   id: string;
   name: string;
   element: ElementType;
+  family?: 'dragon';
   sprites: [string, string, string, string];
   profiles: [AnimProfile, AnimProfile, AnimProfile, AnimProfile];
   skills: [MonsterStageSkill, MonsterStageSkill, MonsterStageSkill, MonsterStageSkill];
@@ -75,6 +77,7 @@ export const MONSTER_ELEMENTS: Record<string, ElementType> = {
   Thunder: 'thunder',
   Venom: 'dark',
   Void: 'dark',
+  ...Object.fromEntries(Object.entries(dragons).map(([id, dragon]) => [id, dragon.element as ElementType])),
 };
 
 const rawProfiles = animProfilesRaw as Record<string, AnimProfile[]>;
@@ -97,9 +100,11 @@ export const MONSTERS: MonsterDef[] = Object.keys(MONSTER_ELEMENTS)
       p[3] ?? DEFAULT_PROFILE,
     ];
     const el = MONSTER_ELEMENTS[id];
+    const dragon = dragons[id as keyof typeof dragons];
     return {
       id,
-      name: id,
+      name: dragon?.name ?? id,
+      family: dragon ? 'dragon' : undefined,
       element: el,
       sprites: [
         monsterSprite(id, 1),

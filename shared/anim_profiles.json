@@ -1039,5 +1039,599 @@
    "speed": 0.88,
    "note": "Eclipse beast hangs among floating shards"
   }
+ ],
+ "Cinderwing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Pyrecoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Magmatusk": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Reefwing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Nacrewyrm": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Tideguard": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Fernwing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Orchidcoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Barkhorn": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Arcwing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Fulgaris": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Voltcrest": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Rimewing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Glaciara": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Hailhorn": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Dunewing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Topazcoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Quarryback": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Zephyrwing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Cirruscoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Galehorn": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Aurorawing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Halocoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Dawnguard": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Eclipsewing": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "flap",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Duskcoil": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "slither",
+   "amp": 1,
+   "speed": 1
+  }
+ ],
+ "Gloamhorn": [
+  {
+   "move": "jelly",
+   "amp": 1,
+   "speed": 1.15
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  },
+  {
+   "move": "stomp",
+   "amp": 1,
+   "speed": 1
+  }
  ]
 }

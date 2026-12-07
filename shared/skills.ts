@@ -1,4 +1,5 @@
 import { ELEMENT_META, type ElementType } from './config';
+import dragons from './dragons.json';
 
 export type SkillVfxKind =
   | 'jelly_orb'        // Stage 1 cute bouncy elemental droplet/orb
@@ -1467,6 +1468,36 @@ export const MONSTER_SKILLS: Record<
     },
   ]),
 };
+
+const DRAGON_BREATHS: Record<ElementType, [string, SkillVfxKind, SkillSfxKind]> = {
+  fire: ['เพลิง', 'fire_breath', 'flame'],
+  water: ['วารี', 'tidal_serpent', 'wave'],
+  nature: ['เถาวัลย์', 'thorn_vines', 'wing'],
+  thunder: ['อัสนี', 'thunder_bolt', 'thunder'],
+  ice: ['เหมันต์', 'prism_laser', 'frost'],
+  earth: ['ศิลา', 'rock_quake', 'stomp'],
+  wind: ['วายุ', 'wing_feathers', 'wind'],
+  light: ['สุริยะ', 'prism_laser', 'prism'],
+  dark: ['รัตติกาล', 'void_shards', 'prism'],
+};
+
+for (const [id, dragon] of Object.entries(dragons)) {
+  const element = dragon.element as ElementType;
+  const [power, vfx, sfx] = DRAGON_BREATHS[element];
+  const [primary, , secondary] = dragon.colors;
+  const palette = { primary, secondary, accent: '#fff5dc' };
+  const breath = { ...palette, vfx, sfx, motion: 'cast' as const };
+  const firstStrike: Omit<MonsterStageSkill, 'tier'> = dragon.body === 'drake'
+    ? { ...palette, name: `เขามังกร${power}`, vfx: 'horn_charge', sfx: 'stomp', motion: 'stomp' }
+    : dragon.body === 'serpent'
+      ? { ...palette, name: `เขี้ยวมังกร${power}`, vfx: 'fang_bite', sfx: 'bite', motion: 'lunge' }
+      : { ...palette, name: `สะบัดปีก${power}`, vfx: 'wing_feathers', sfx: 'wing', motion: 'cast' };
+  MONSTER_SKILLS[id] = buildSkills(element, `ลูกแก้ว${power}`, [
+    firstStrike,
+    { ...breath, name: `ลมหายใจมังกร${power}` },
+    { ...breath, name: `มหาพลัง${power}แห่ง${dragon.name}`, scale: 1.56 },
+  ], palette);
+}
 
 export function getMonsterSkill(
   monsterId: string | null | undefined,

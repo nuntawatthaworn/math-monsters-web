@@ -1,4 +1,4 @@
-"""Show animation progress across all 40 monsters x Stages 2-4 (120 sheets)."""
+"""Show animation progress for all registered monsters across Stages 2-4."""
 import json
 from pathlib import Path
 

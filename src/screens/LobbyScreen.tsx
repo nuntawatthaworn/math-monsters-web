@@ -103,7 +103,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     const q = search.trim().toLowerCase();
     return MONSTERS.filter((m) => {
       if (elementFilter !== 'all' && m.element !== elementFilter) return false;
-      if (q && !m.name.toLowerCase().includes(q)) return false;
+      if (q && !m.name.toLowerCase().includes(q) && !m.id.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [search, elementFilter]);
@@ -458,7 +458,6 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </div>
           </div>
 
-          {/* 40 Monster Grid */}
           <div className="glass-card" style={{ padding: 18 }}>
             <div
               style={{

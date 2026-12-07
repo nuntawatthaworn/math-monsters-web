@@ -756,5 +756,491 @@
     "frames": 4,
     "fps": 4.2,
     "pingPong": false
+  },
+  "Cinderwing_Stage2": {
+    "src": "/assets/sheets/Cinderwing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Cinderwing_Stage3": {
+    "src": "/assets/sheets/Cinderwing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Cinderwing_Stage4": {
+    "src": "/assets/sheets/Cinderwing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Pyrecoil_Stage2": {
+    "src": "/assets/sheets/Pyrecoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Pyrecoil_Stage3": {
+    "src": "/assets/sheets/Pyrecoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Pyrecoil_Stage4": {
+    "src": "/assets/sheets/Pyrecoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Magmatusk_Stage2": {
+    "src": "/assets/sheets/Magmatusk_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Magmatusk_Stage3": {
+    "src": "/assets/sheets/Magmatusk_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Magmatusk_Stage4": {
+    "src": "/assets/sheets/Magmatusk_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Reefwing_Stage2": {
+    "src": "/assets/sheets/Reefwing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Reefwing_Stage3": {
+    "src": "/assets/sheets/Reefwing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Reefwing_Stage4": {
+    "src": "/assets/sheets/Reefwing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Nacrewyrm_Stage2": {
+    "src": "/assets/sheets/Nacrewyrm_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Nacrewyrm_Stage3": {
+    "src": "/assets/sheets/Nacrewyrm_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Nacrewyrm_Stage4": {
+    "src": "/assets/sheets/Nacrewyrm_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Tideguard_Stage2": {
+    "src": "/assets/sheets/Tideguard_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Tideguard_Stage3": {
+    "src": "/assets/sheets/Tideguard_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Tideguard_Stage4": {
+    "src": "/assets/sheets/Tideguard_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Fernwing_Stage2": {
+    "src": "/assets/sheets/Fernwing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Fernwing_Stage3": {
+    "src": "/assets/sheets/Fernwing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Fernwing_Stage4": {
+    "src": "/assets/sheets/Fernwing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Orchidcoil_Stage2": {
+    "src": "/assets/sheets/Orchidcoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Orchidcoil_Stage3": {
+    "src": "/assets/sheets/Orchidcoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Orchidcoil_Stage4": {
+    "src": "/assets/sheets/Orchidcoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Barkhorn_Stage2": {
+    "src": "/assets/sheets/Barkhorn_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Barkhorn_Stage3": {
+    "src": "/assets/sheets/Barkhorn_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Barkhorn_Stage4": {
+    "src": "/assets/sheets/Barkhorn_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Arcwing_Stage2": {
+    "src": "/assets/sheets/Arcwing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Arcwing_Stage3": {
+    "src": "/assets/sheets/Arcwing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Arcwing_Stage4": {
+    "src": "/assets/sheets/Arcwing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Fulgaris_Stage2": {
+    "src": "/assets/sheets/Fulgaris_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Fulgaris_Stage3": {
+    "src": "/assets/sheets/Fulgaris_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Fulgaris_Stage4": {
+    "src": "/assets/sheets/Fulgaris_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Voltcrest_Stage2": {
+    "src": "/assets/sheets/Voltcrest_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Voltcrest_Stage3": {
+    "src": "/assets/sheets/Voltcrest_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Voltcrest_Stage4": {
+    "src": "/assets/sheets/Voltcrest_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Rimewing_Stage2": {
+    "src": "/assets/sheets/Rimewing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Rimewing_Stage3": {
+    "src": "/assets/sheets/Rimewing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Rimewing_Stage4": {
+    "src": "/assets/sheets/Rimewing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Glaciara_Stage2": {
+    "src": "/assets/sheets/Glaciara_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Glaciara_Stage3": {
+    "src": "/assets/sheets/Glaciara_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Glaciara_Stage4": {
+    "src": "/assets/sheets/Glaciara_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Hailhorn_Stage2": {
+    "src": "/assets/sheets/Hailhorn_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Hailhorn_Stage3": {
+    "src": "/assets/sheets/Hailhorn_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Hailhorn_Stage4": {
+    "src": "/assets/sheets/Hailhorn_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Dunewing_Stage2": {
+    "src": "/assets/sheets/Dunewing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Dunewing_Stage3": {
+    "src": "/assets/sheets/Dunewing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Dunewing_Stage4": {
+    "src": "/assets/sheets/Dunewing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Topazcoil_Stage2": {
+    "src": "/assets/sheets/Topazcoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Topazcoil_Stage3": {
+    "src": "/assets/sheets/Topazcoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Topazcoil_Stage4": {
+    "src": "/assets/sheets/Topazcoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Quarryback_Stage2": {
+    "src": "/assets/sheets/Quarryback_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Quarryback_Stage3": {
+    "src": "/assets/sheets/Quarryback_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Quarryback_Stage4": {
+    "src": "/assets/sheets/Quarryback_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Zephyrwing_Stage2": {
+    "src": "/assets/sheets/Zephyrwing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Zephyrwing_Stage3": {
+    "src": "/assets/sheets/Zephyrwing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Zephyrwing_Stage4": {
+    "src": "/assets/sheets/Zephyrwing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Cirruscoil_Stage2": {
+    "src": "/assets/sheets/Cirruscoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Cirruscoil_Stage3": {
+    "src": "/assets/sheets/Cirruscoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Cirruscoil_Stage4": {
+    "src": "/assets/sheets/Cirruscoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Galehorn_Stage2": {
+    "src": "/assets/sheets/Galehorn_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Galehorn_Stage3": {
+    "src": "/assets/sheets/Galehorn_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Galehorn_Stage4": {
+    "src": "/assets/sheets/Galehorn_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Aurorawing_Stage2": {
+    "src": "/assets/sheets/Aurorawing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Aurorawing_Stage3": {
+    "src": "/assets/sheets/Aurorawing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Aurorawing_Stage4": {
+    "src": "/assets/sheets/Aurorawing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Halocoil_Stage2": {
+    "src": "/assets/sheets/Halocoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Halocoil_Stage3": {
+    "src": "/assets/sheets/Halocoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Halocoil_Stage4": {
+    "src": "/assets/sheets/Halocoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Dawnguard_Stage2": {
+    "src": "/assets/sheets/Dawnguard_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Dawnguard_Stage3": {
+    "src": "/assets/sheets/Dawnguard_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Dawnguard_Stage4": {
+    "src": "/assets/sheets/Dawnguard_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Eclipsewing_Stage2": {
+    "src": "/assets/sheets/Eclipsewing_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Eclipsewing_Stage3": {
+    "src": "/assets/sheets/Eclipsewing_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Eclipsewing_Stage4": {
+    "src": "/assets/sheets/Eclipsewing_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Duskcoil_Stage2": {
+    "src": "/assets/sheets/Duskcoil_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Duskcoil_Stage3": {
+    "src": "/assets/sheets/Duskcoil_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Duskcoil_Stage4": {
+    "src": "/assets/sheets/Duskcoil_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
+  },
+  "Gloamhorn_Stage2": {
+    "src": "/assets/sheets/Gloamhorn_Stage2.png",
+    "frames": 4,
+    "fps": 3.8,
+    "pingPong": false
+  },
+  "Gloamhorn_Stage3": {
+    "src": "/assets/sheets/Gloamhorn_Stage3.png",
+    "frames": 4,
+    "fps": 4.2,
+    "pingPong": false
+  },
+  "Gloamhorn_Stage4": {
+    "src": "/assets/sheets/Gloamhorn_Stage4.png",
+    "frames": 4,
+    "fps": 4.6,
+    "pingPong": false
   }
 }
