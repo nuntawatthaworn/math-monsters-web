@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AppUser } from '../data/auth';
 import { GAMES, type GameDef } from '../games/registry';
+import { getMonster } from '../../shared/monsters';
 
 const kindLabel = (g: GameDef) =>
   g.kinds.map((k) => (k === 'room' ? 'หลายเครื่อง' : 'หน้าจอเดียว')).join(' / ') +
@@ -11,20 +12,43 @@ export const GameHub: React.FC<{
   onPlay: (id: string) => void;
   onSignOut: () => void;
 }> = ({ user, onPlay, onSignOut }) => (
-  <div className="container">
-    <div className="top-utility-bar">
-      <span className="icon-pill">{user.name}</span>
-      <button className="icon-pill" onClick={onSignOut}>ออกจากระบบ</button>
-    </div>
-    <h1>เลือกเกม</h1>
-    <div className="game-hub-grid">
-      {GAMES.map((g) => (
-        <button key={g.id} className="glass-card game-hub-card" onClick={() => onPlay(g.id)}>
-          <h2>{g.title}</h2>
-          <p>{g.description}</p>
-          <small>{kindLabel(g)}{g.priceThb !== null && ' · ทดลองเล่น 5 นาที'}</small>
-        </button>
-      ))}
-    </div>
+  <div className="hub">
+    <header className="hub-bar">
+      <span className="hub-brand">Math Monsters</span>
+      <div className="hub-user">
+        <span className="hub-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
+        <span className="hub-name">{user.name}</span>
+        <button className="hub-out" onClick={onSignOut}>ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <main className="hub-main">
+      <h1>สวัสดี {user.name}</h1>
+      <p className="hub-sub">เลือกเกมที่จะเปิดให้นักเรียนเล่น</p>
+
+      <div className="hub-grid">
+        {GAMES.map((g) => (
+          <button key={g.id} className="hub-card" onClick={() => onPlay(g.id)}>
+            <span className="hub-art" aria-hidden="true">
+              <img src={getMonster(g.cover).sprites[3]} alt="" draggable={false} />
+            </span>
+            <span className="hub-body">
+              <span className="hub-title">{g.title}</span>
+              <span className="hub-desc">{g.description}</span>
+              <span className="hub-meta">
+                <span className="hub-chip">{kindLabel(g)}</span>
+                {g.priceThb !== null && <span className="hub-chip hub-chip-trial">ทดลองเล่น 5 นาที</span>}
+              </span>
+              <span className="hub-play">เปิดเกม</span>
+            </span>
+          </button>
+        ))}
+
+        <div className="hub-soon">
+          <strong>เกมใหม่เร็วๆ นี้</strong>
+          <span>เกมที่เพิ่มเข้ามาจะปรากฏในเมนูนี้</span>
+        </div>
+      </div>
+    </main>
   </div>
 );
