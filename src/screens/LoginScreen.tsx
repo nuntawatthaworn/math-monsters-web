@@ -13,7 +13,7 @@ const GoogleG: React.FC = () => (
   </svg>
 );
 
-export const LoginScreen: React.FC = () => {
+export const LoginScreen: React.FC<{ onPlayTugOfWar: () => void }> = ({ onPlayTugOfWar }) => {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -65,6 +65,7 @@ export const LoginScreen: React.FC = () => {
             ยังไม่ได้ตั้งค่า VITE_SUPABASE_URL และ VITE_SUPABASE_ANON_KEY
           </p>
         )}
+        <button className="btn-ghost" onClick={onPlayTugOfWar}>เล่นชักเย่อคณิต</button>
       </section>
     </main>
   );

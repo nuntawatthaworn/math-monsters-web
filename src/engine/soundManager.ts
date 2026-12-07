@@ -7,7 +7,26 @@ const EVOLUTION_SOUND = [
   { root: 98, charge: 0.6, crack: 0.64, bass: 0.29, shimmer: 7 },
 ];
 
+const midiHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+const MUSIC_STEP = 60 / 160 / 4; // one sixteenth note at 160 bpm
+// 8 bars (I V vi IV I V IV V in C). Melody is eighth notes, 0 = rest.
+const MATCH_MELODY = [
+  76, 79, 84, 79, 76, 79, 84, 0,
+  83, 79, 74, 79, 83, 79, 86, 0,
+  81, 0, 76, 81, 84, 0, 81, 76,
+  77, 81, 84, 81, 77, 81, 84, 0,
+  79, 79, 84, 0, 79, 79, 88, 0,
+  86, 0, 83, 0, 79, 0, 83, 86,
+  84, 0, 81, 0, 77, 0, 81, 84,
+  74, 79, 83, 86, 83, 86, 91, 0,
+];
+const MATCH_BASS = [36, 43, 45, 41, 36, 43, 41, 43];
+const MATCH_CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [59, 62, 67]];
+
 class SoundManager {
+  private musicTimer = 0;
+  private musicBus: GainNode | null = null;
+  private musicNoise: AudioBuffer | null = null;
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private resuming = false;
@@ -302,6 +321,97 @@ class SoundManager {
     source.start(start);
     source.stop(end);
     source.onended = () => gain.disconnect();
+  }
+
+  private noiseHit(ctx: AudioContext, out: GainNode, delay: number, dur: number, vol: number, highpass: number) {
+    if (!this.musicNoise) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      this.musicNoise = buffer;
+    }
+    const t = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = this.musicNoise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = highpass;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter).connect(gain).connect(out);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + dur + 0.02);
+    src.onended = () => gain.disconnect();
+  }
+
+  // Looping dance-march: four-on-the-floor drums, bouncy bass, off-beat chord stabs and a chiptune hook.
+  // Scheduled a little ahead of the clock so the loop never gaps.
+  startMatchMusic() {
+    this.stopMusic();
+    const ctx = this.getContext();
+    if (!ctx || !this.master) return;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.55;
+    bus.connect(this.master);
+    this.musicBus = bus;
+    let step = 0;
+    let next = ctx.currentTime + 0.05;
+    const schedule = () => {
+      while (next < ctx.currentTime + 0.4) {
+        const d = Math.max(0, next - ctx.currentTime);
+        const pos = step % 16; // sixteenth within the bar
+        const bar = Math.floor(step / 16) % 8;
+        const tone = (midi: number, dur: number, type: OscillatorType, vol: number, at = d) =>
+          this.playTone(midiHz(midi), dur, type, vol, undefined, at, 0, bus);
+
+        if (pos % 4 === 0) this.playTone(130, 0.11, 'sine', 0.24, 42, d, 0, bus); // kick
+        if (pos === 4 || pos === 12 || (bar === 7 && pos > 12)) { // snare, with a roll on the last bar
+          this.noiseHit(ctx, bus, d, 0.12, 0.13, 1400);
+          this.playTone(200, 0.07, 'triangle', 0.07, 120, d, 0, bus);
+        }
+        if (pos % 2 === 0) this.noiseHit(ctx, bus, d, pos === 14 ? 0.1 : 0.035, pos === 14 ? 0.045 : 0.03, 6500);
+
+        if (pos % 2 === 0) { // bouncing bass: root, octave, root, octave...
+          const root = MATCH_BASS[bar];
+          tone(root + (pos % 4 === 2 ? 12 : 0), MUSIC_STEP * 1.7, 'triangle', 0.17);
+        }
+        if (pos % 4 === 2) MATCH_CHORDS[bar].forEach((m) => tone(m, 0.07, 'square', 0.03)); // "pah" stab
+
+        const note = pos % 2 === 0 ? MATCH_MELODY[Math.floor(step / 2) % MATCH_MELODY.length] : 0;
+        if (note) {
+          tone(note, MUSIC_STEP * 1.8, 'square', 0.045);
+          tone(note, MUSIC_STEP * 1.8, 'triangle', 0.08);
+        }
+        next += MUSIC_STEP;
+        step++;
+      }
+    };
+    schedule();
+    this.musicTimer = window.setInterval(schedule, 100);
+  }
+
+  stopMusic() {
+    window.clearInterval(this.musicTimer);
+    const bus = this.musicBus;
+    this.musicBus = null;
+    if (!bus || !this.ctx) return;
+    bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+    setTimeout(() => bus.disconnect(), 500);
+  }
+
+  playTugVictory() {
+    const note = (midi: number, at: number, dur: number, type: OscillatorType = 'triangle', vol = 0.15) =>
+      this.playTone(midiHz(midi), dur, type, vol, undefined, at);
+    [[72, 0, 0.12], [72, 0.15, 0.12], [72, 0.3, 0.12], [76, 0.45, 0.4], [74, 0.95, 0.14], [76, 1.1, 0.14], [79, 1.25, 0.9]]
+      .forEach(([m, at, dur]) => note(m, at, dur));
+    [48, 60, 64, 67].forEach((m) => note(m, 1.25, 1.1, 'sine', 0.09));
+    const ctx = this.getContext();
+    if (ctx && this.master) {
+      this.noiseHit(ctx, this.master, 1.25, 1.1, 0.14, 3500); // cymbal crash
+      [0, 0.1, 0.2, 0.3, 0.4].forEach((at) => this.noiseHit(ctx, this.master!, at, 0.06, 0.1, 1800)); // drum roll
+    }
+    [84, 88, 91, 96].forEach((m, i) => note(m, 1.6 + i * 0.12, 0.5, 'sine', 0.07));
   }
 
   playVictory() {

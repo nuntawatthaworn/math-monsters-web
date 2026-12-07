@@ -1,0 +1,162 @@
+import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
+
+export const TUG_TOPICS = [
+  { id: 'practice', label: 'ฝึกคำนวณตามหมวด', operations: CONFIG.QUESTION_OPS },
+  { id: 'numbers', label: 'จำนวนนับไม่เกิน 100,000' },
+  { id: 'add-sub', label: 'การบวกและการลบจำนวนนับไม่เกิน 100,000', operations: ['add', 'sub'] },
+  { id: 'time', label: 'เวลา' },
+  { id: 'geometry', label: 'รูปเรขาคณิต' },
+  { id: 'data', label: 'แผนภูมิรูปภาพและตารางทางเดียว' },
+  { id: 'fractions', label: 'เศษส่วน' },
+  { id: 'multiply', label: 'การคูณ', operations: ['mul'] },
+  { id: 'divide', label: 'การหาร', operations: ['div'] },
+  { id: 'length', label: 'การวัดความยาว' },
+  { id: 'weight', label: 'การวัดน้ำหนัก' },
+  { id: 'volume', label: 'การวัดปริมาตร' },
+  { id: 'money', label: 'เงินและบันทึกรายรับรายจ่าย' },
+  { id: 'mixed', label: 'การบวก ลบ คูณ หารระคน', operations: CONFIG.QUESTION_OPS },
+] as const satisfies readonly { id: string; label: string; operations?: readonly MathOp[] }[];
+
+export type TopicId = (typeof TUG_TOPICS)[number]['id'];
+export type QuestionFormat = 'equation' | 'word' | 'both';
+export type TugQuestionSettings = { topic: TopicId; operations: readonly MathOp[]; format: QuestionFormat };
+export type TugQuestion = {
+  label: string;
+  answer: number;
+  choices: number[];
+  graphic?: 'rectangle' | 'square' | 'triangle';
+  table?: readonly [string, number][];
+};
+
+const numbers = new Intl.NumberFormat('en-US');
+export const formatTugNumber = (n: number) => numbers.format(n);
+const random = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
+const pick = <T>(items: readonly T[]) => items[random(0, items.length - 1)];
+const n = formatTugNumber;
+
+export function topicOperations(id: TopicId): readonly MathOp[] {
+  const topic = TUG_TOPICS.find((candidate) => candidate.id === id);
+  return topic && 'operations' in topic ? topic.operations : [];
+}
+
+const words: Record<MathOp, (a: number, b: number) => string> = {
+  add: (a, b) => `ห้องสมุดมีหนังสือ ${n(a)} เล่ม ได้เพิ่ม ${n(b)} เล่ม ตอนนี้มีกี่เล่ม`,
+  sub: (a, b) => `ร้านค้ามีสมุด ${n(a)} เล่ม ขายไป ${n(b)} เล่ม เหลือกี่เล่ม`,
+  mul: (a, b) => `มีดินสอ ${n(a)} กล่อง กล่องละ ${n(b)} แท่ง รวมกี่แท่ง`,
+  div: (a, b) => `แบ่งสติกเกอร์ ${n(a)} ดวงให้เด็ก ${n(b)} คนเท่า ๆ กัน แต่ละคนได้กี่ดวง`,
+};
+
+type Exercise = Omit<TugQuestion, 'choices'>;
+
+function arithmetic(topic: TopicId, op: MathOp, word: boolean): Exercise {
+  const chapter = topic !== 'practice';
+  let a = random(2, chapter ? 999 : 20);
+  let b = random(2, 9);
+  let answer: number;
+  switch (op) {
+    case 'add':
+      a = random(10, chapter ? 80_000 : 99);
+      b = random(2, chapter ? Math.min(40_000, 100_000 - a) : 99);
+      answer = a + b;
+      break;
+    case 'sub':
+      a = random(10, chapter ? 100_000 : 99);
+      b = random(2, a);
+      answer = a - b;
+      break;
+    case 'mul':
+      if (chapter && Math.random() < 0.35) {
+        a = random(10, 99);
+        b = random(10, 99);
+      }
+      answer = a * b;
+      break;
+    case 'div':
+      answer = a;
+      a *= b;
+      if (chapter && !word && Math.random() < 0.35) {
+        const remainder = random(1, b - 1);
+        return { label: `${n(a + remainder)} ÷ ${b} เหลือเศษเท่าไร`, answer: remainder };
+      }
+      break;
+  }
+  return { label: word ? words[op](a, b) : `${n(a)} ${OP_META[op].symbol} ${n(b)} = ?`, answer };
+}
+
+function mixed(ops: readonly MathOp[], word: boolean): Exercise {
+  const first = pick(ops);
+  const second = pick(ops);
+  const result = random(2, 9) * 6;
+  const parts: Record<MathOp, [number, number]> = {
+    add: [result - 5, 5], sub: [result + 5, 5], mul: [result / 6, 6], div: [result * 3, 3],
+  };
+  const [a, b] = parts[first];
+  const step: Record<MathOp, [number, number]> = {
+    add: [4, result + 4], sub: [4, result - 4], mul: [3, result * 3], div: [3, result / 3],
+  };
+  const [c, answer] = step[second];
+  const expression = `(${a} ${OP_META[first].symbol} ${b}) ${OP_META[second].symbol} ${c}`;
+  const opening = {
+    add: `ในกล่องมีสติกเกอร์ ${a} ดวง ใส่เพิ่ม ${b} ดวง`,
+    sub: `ในกล่องมีสติกเกอร์ ${a} ดวง หยิบออก ${b} ดวง`,
+    mul: `เทสติกเกอร์ ${a} ซอง ซองละ ${b} ดวง ลงในกล่อง`,
+    div: `แบ่งสติกเกอร์ ${a} ดวงใส่ ${b} กล่องเท่า ๆ กัน แล้วเลือกมาหนึ่งกล่อง`,
+  }[first];
+  const action = { add: `ใส่เพิ่มอีก ${c} ดวง`, sub: `หยิบออกอีก ${c} ดวง`, mul: `เพิ่มจำนวนในกล่องเป็น ${c} เท่า`, div: `แบ่งที่มีใส่ ${c} ซองเท่า ๆ กัน` }[second];
+  return { label: word ? `${opening} จากนั้น${action} ${second === 'div' ? 'แต่ละซองได้กี่ดวง' : 'สุดท้ายในกล่องมีกี่ดวง'}` : `${expression} = ?`, answer };
+}
+
+function chapterExercise(topic: TopicId): Exercise {
+  const a = random(2, 9);
+  const b = random(2, 9);
+  switch (topic) {
+    case 'numbers': {
+      const digit = random(1, 9);
+      const place = pick([10, 100, 1000, 10_000]);
+      const number = random(0, Math.floor(99_999 / (place * 10))) * place * 10 + digit * place + random(0, place - 1);
+      const label = { 10: 'สิบ', 100: 'ร้อย', 1000: 'พัน', 10000: 'หมื่น' }[place];
+      return { label: `เลขโดดในหลัก${label}ของ ${n(number)} มีค่าเท่าไร`, answer: digit * place };
+    }
+    case 'time':
+      return { label: `${a} ชั่วโมง ${b * 5} นาที คิดเป็นกี่นาที`, answer: a * 60 + b * 5 };
+    case 'geometry':
+      return pick<Exercise>([
+        { label: 'รูปในภาพมีแกนสมมาตรกี่แกน', graphic: 'rectangle', answer: 2 },
+        { label: 'รูปในภาพมีแกนสมมาตรกี่แกน', graphic: 'square', answer: 4 },
+        { label: 'รูปในภาพมีแกนสมมาตรกี่แกน', graphic: 'triangle', answer: 1 },
+      ]);
+    case 'data':
+      return { label: 'สองวันอ่านหนังสือรวมกี่เล่ม', table: [['จันทร์', a * 2], ['อังคาร', b * 2]], answer: (a + b) * 2 };
+    case 'fractions': {
+      const d = a + b + 1;
+      return { label: `${a}/${d} + ${b}/${d} เมื่อเขียนคำตอบโดยใช้ตัวส่วนเดิม ตัวเศษเป็นเท่าไร`, answer: a + b };
+    }
+    case 'length':
+      return { label: `เชือกยาว ${a} เมตร ${b * 5} เซนติเมตร ยาวทั้งหมดกี่เซนติเมตร`, answer: a * 100 + b * 5 };
+    case 'weight':
+      return { label: `ข้าวหนัก ${a} กิโลกรัม ${b * 50} กรัม หนักทั้งหมดกี่กรัม`, answer: a * 1000 + b * 50 };
+    case 'volume':
+      return { label: `น้ำ ${a} ลิตร ${b * 50} มิลลิลิตร รวมกี่มิลลิลิตร`, answer: a * 1000 + b * 50 };
+    case 'money':
+      return { label: `มีเงิน ${a * 20} บาท ซื้อสมุด ${b * 3} บาท เหลือเงินกี่บาท`, answer: a * 20 - b * 3 };
+    default:
+      return arithmetic('practice', 'add', false);
+  }
+}
+
+export function makeTugQuestion({ topic, operations, format }: TugQuestionSettings): TugQuestion {
+  const allowed = topicOperations(topic);
+  const requested = allowed.filter((op) => operations.includes(op));
+  const ops = requested.length ? requested : allowed;
+  const word = format === 'word' || (format === 'both' && Math.random() < 0.5);
+  const exercise = topic === 'mixed' ? mixed(ops, word) : ops.length ? arithmetic(topic, pick(ops), word) : chapterExercise(topic);
+  const { answer } = exercise;
+  const step = answer >= 2000 ? 100 : answer >= 100 ? 10 : 1;
+  const low = Math.max(0, answer - random(0, Math.min(3, Math.floor(answer / step))) * step);
+  const choices = Array.from({ length: 4 }, (_, index) => low + index * step);
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = random(0, i);
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  return { ...exercise, choices };
+}

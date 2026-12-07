@@ -30,7 +30,11 @@ export const GameHub: React.FC<{
         {GAMES.map((g) => (
           <button key={g.id} className="hub-card" onClick={() => onPlay(g.id)}>
             <span className="hub-art" aria-hidden="true">
-              <img src={getMonster(g.cover).sprites[3]} alt="" draggable={false} />
+              {'image' in g.cover ? (
+                <img className="hub-cover-photo" src={g.cover.image} alt="" draggable={false} />
+              ) : (
+                <img src={getMonster(g.cover.monster).sprites[3]} alt="" draggable={false} />
+              )}
             </span>
             <span className="hub-body">
               <span className="hub-title">{g.title}</span>
