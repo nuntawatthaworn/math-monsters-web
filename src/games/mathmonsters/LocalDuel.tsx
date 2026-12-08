@@ -13,10 +13,11 @@ const GOAL = 8; // score lead at which the clash point reaches the opponent (vis
 const EVOLVE_EVERY = 7; // correct answers per form change
 const formOf = (correct: number) => Math.min(3, Math.floor(correct / EVOLVE_EVERY));
 const LOCK_MS = 1500; // wrong answer locks that player's buttons, so button-mashing doesn't pay
+const FEEDBACK_MS = 2000; // answer message disappears after this long
 const SIDES: DuelSide[] = ['left', 'right'];
 const LABEL: Record<DuelSide, string> = { left: 'ผู้เล่น 1', right: 'ผู้เล่น 2' };
 
-type PlayerState = { question: TugQuestion; correct: number; streak: number; feedback: string; tone?: 'correct' | 'wrong'; lockUntil: number };
+type PlayerState = { question: TugQuestion; correct: number; streak: number; feedback: string; tone?: 'correct' | 'wrong'; lockUntil: number; feedbackUntil: number };
 type Match = {
   settings: TugQuestionSettings;
   deadline: number;
@@ -71,7 +72,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     soundManager.unlock();
     const time = Date.now();
     const settings: TugQuestionSettings = { topic: 'practice', operations, format: 'equation' };
-    const player = (): PlayerState => ({ question: makeTugQuestion(settings), correct: 0, streak: 0, feedback: '', lockUntil: 0 });
+    const player = (): PlayerState => ({ question: makeTugQuestion(settings), correct: 0, streak: 0, feedback: '', lockUntil: 0, feedbackUntil: 0 });
     setNow(time);
     setMatch({ settings, deadline: time + minutes * 60_000, target: useTarget ? target : null, push: 0, shots: [], winner: null, players: { left: player(), right: player() } });
   }
@@ -101,6 +102,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
           feedback: ok ? `ตอบถูก! +1` : 'ตอบผิด · รอสักครู่',
           tone: ok ? 'correct' : 'wrong',
           lockUntil: ok ? 0 : time + LOCK_MS,
+          feedbackUntil: time + FEEDBACK_MS,
         },
       },
     });
@@ -159,7 +161,10 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
             </div>
           </>
         )}
-        <p className={`tug-feedback${state?.tone ? ` tug-feedback-${state.tone}` : ''}`} role="status">{state?.feedback}</p>
+        {(() => {
+          const showing = !!state && now < state.feedbackUntil;
+          return <p className={`tug-feedback${showing && state?.tone ? ` tug-feedback-${state.tone}` : ''}`} role="status">{showing ? state?.feedback : ''}</p>;
+        })()}
         {import.meta.env.DEV && live && state && (
           <button type="button" className="btn-ghost" style={{ color: 'inherit', border: '1px dashed currentColor' }} disabled={formOf(state.correct) >= 3} onClick={() => evolve(side)}>🧪 พัฒนาร่าง (เทส)</button>
         )}
