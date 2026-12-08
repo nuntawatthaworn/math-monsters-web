@@ -35,6 +35,68 @@
   text-align: center;
 }
 .tug-panel-red { --team: var(--tug-red); --team-ink: #791e26; --team-tint: #ffeded; }
+.tug-team-blue { --teacher-team: var(--tug-blue); }
+.tug-team-red { --teacher-team: var(--tug-red); }
+.tug-team { min-width: 0; }
+.tug-skills { margin-top: 10px; }
+.tug-skill-bar { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; }
+.tug-skill {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 4px;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: .85rem;
+}
+.tug-skill-art { position: relative; }
+.tug-skill-icon {
+  display: block;
+  width: clamp(52px, 6vw, 84px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--teacher-team) 56%, #fff);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #f5dfaf, color-mix(in srgb, var(--teacher-team) 55%, #14203c));
+}
+.tug-skill-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tug-banana-icon {
+  box-sizing: border-box;
+  padding: 8%;
+  background: radial-gradient(circle at 40% 28%, #fff0a6, #a54910);
+}
+.tug-dish-icon img { object-fit: cover; }
+.tug-skill-count {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  padding: 2px 5px;
+  border: 1px solid #d4e2ff;
+  border-radius: 999px;
+  background: #14203c;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.tug-skill:hover:not(:disabled) .tug-skill-icon, .tug-skill[aria-expanded="true"] .tug-skill-icon { border-color: #ffe080; }
+.tug-skill:focus-visible, .tug-skill-actions button:focus-visible { outline: 2px solid #ffe080; outline-offset: 2px; }
+.tug-skill:disabled { opacity: 1; cursor: default; }
+.tug-skill:disabled .tug-skill-icon { opacity: .52; }
+.tug-skill-confirm {
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--teacher-team) 70%, #fff);
+  border-radius: 10px;
+  background: #172345;
+  font-size: .9rem;
+}
+.tug-skill-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tug-skill-actions .btn-ghost { padding-inline: 10px; }
+.tug-skill-actions .btn-ghost:first-child { background: var(--teacher-team); }
 .tug-team-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; background: var(--team); }
 .tug-team-heading h2 { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.5rem); }
 .tug-team-heading strong { min-width: 1.7em; background: rgb(0 0 0 / 18%); border-radius: 8px; }
@@ -61,7 +123,8 @@
 .tug-panel-note { margin: 12px 4px 0; }
 .tug-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-inline: 12px; }
 .tug-answers button { min-width: 0; min-height: clamp(54px, 8dvh, 82px); padding-inline: 4px; cursor: pointer; border: 1px solid currentColor; border-radius: 10px; color: var(--team-ink); background: #fff; font: inherit; font-size: clamp(1.12rem, 2.15vw, 1.8rem); font-weight: 800; transition: transform .12s ease; }
-.tug-answers button:hover, .tug-answers button:focus-visible { background: var(--team); color: #fff; }
+.tug-answers button:not(:disabled):is(:hover, :focus-visible) { background: var(--team); color: #fff; }
+.tug-answers button:disabled { opacity: .5; cursor: default; }
 .tug-feedback { display: grid; align-content: center; min-height: 1.75em; margin: 10px 10px 6px; border-radius: 10px; font-size: clamp(1.3rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.2; }
 .tug-feedback-correct { background: #d9f9e4; color: #125d38; }
 .tug-feedback-wrong { background: #ffe1da; color: #8c2524; }
@@ -130,6 +193,107 @@
 .tug-check { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 600; cursor: pointer; }
 .tug-check input { width: 22px; height: 22px; accent-color: #38bdf8; }
 .tug-stage { position: relative; }
+.tug-dish-scene {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #133c40;
+  color: #fff;
+  pointer-events: none;
+}
+.tug-dish-scene img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.tug-dish-team, .tug-dish-countdown, .tug-dish-dialogue {
+  position: absolute;
+  margin: 0;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .28);
+}
+.tug-dish-team, .tug-dish-countdown {
+  top: 5%;
+  padding: .25em .65em;
+  border: 1px solid rgb(255 255 255 / .65);
+  border-radius: 999px;
+  background: var(--teacher-team);
+  font-size: clamp(.8rem, 3.75cqw, 1.35rem);
+}
+.tug-dish-team { left: 4%; }
+.tug-dish-countdown { right: 4%; font-variant-numeric: tabular-nums; }
+.tug-dish-dialogue {
+  right: 4%;
+  bottom: 5%;
+  left: 4%;
+  padding: .4em .75em;
+  border-radius: 12px;
+  background: #fff5db;
+  color: #382620;
+  text-align: center;
+  font-size: clamp(.9rem, 4.3cqw, 1.55rem);
+}
+.tug-dish-lock { margin: 7px 8px 0; font-weight: 800; }
+.tug-teacher-reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgb(13 20 39 / .40);
+  pointer-events: none;
+  animation: tug-teacher-backdrop 180ms ease-out;
+}
+.tug-teacher-figure {
+  position: relative;
+  height: 94%;
+  aspect-ratio: 805 / 1080;
+  container-type: inline-size;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 90%, transparent);
+  animation: tug-teacher-pop 260ms cubic-bezier(.2, .7, .35, 1.2);
+}
+.tug-teacher-figure img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / .45));
+}
+.tug-teacher-sign {
+  position: absolute;
+  top: 55.5%;
+  left: 50%;
+  width: 72%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  color: #17233c;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tug-teacher-sign span { color: color-mix(in srgb, var(--teacher-team) 70%, #100b23); font-size: clamp(.7rem, 7cqw, 1.45rem); font-weight: 800; }
+.tug-teacher-sign strong { font-size: clamp(1.1rem, 17cqw, 3.6rem); }
+.tug-teacher-countdown {
+  position: absolute;
+  top: 5%;
+  right: 3%;
+  display: grid;
+  place-items: center;
+  min-width: 1.6em;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--teacher-team);
+  color: #fff;
+  font-size: clamp(.75rem, 10cqw, 1.7rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes tug-teacher-backdrop { from { opacity: 0; } }
+@keyframes tug-teacher-pop { from { opacity: 0; transform: translateY(12%) scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .tug-teacher-reveal, .tug-teacher-figure { animation: none; } }
 .tug-victory {
   position: absolute; inset: 0; overflow: hidden; border-radius: 16px; pointer-events: none;
   display: grid; align-content: start; justify-items: center; padding-top: clamp(8px, 2.2%, 18px); color: #fff;

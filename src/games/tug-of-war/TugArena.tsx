@@ -13,6 +13,12 @@ const VICTORY_CROUCH = `${ART}victory-crouch.webp`;
 const VICTORY_LAND = `${ART}victory-land.webp`;
 const VICTORY_ROWS = 2;
 const VICTORY_WINNERS = 4;
+const BANANA_EFFECT_MS = 2_200;
+const BANANA_FRAME_END_MS = [230, 510, 820, BANANA_EFFECT_MS];
+const BANANA_SHEETS = {
+  blue: `${ART}banana-slip-blue.webp`,
+  red: `${ART}banana-slip-red.webp`,
+};
 const FLAG_COLORS = ['#fa514f', '#ffe35c', '#3fa5ef', '#42cf69', '#ff72b8'];
 const FIREWORKS = [
   { x: 155, y: 128, start: 0, radius: 105, gold: false },
@@ -190,7 +196,11 @@ function drawGrandstand(ctx: CanvasRenderingContext2D, crowd: HTMLImageElement, 
 
 type TugPull = { id: number; side: 'blue' | 'red'; lead: number };
 export type TugTeam = 'blue' | 'red';
-export type TugMotion = { lead: number; pulls: readonly TugPull[] };
+export type TugMotion = {
+  lead: number;
+  pulls: readonly TugPull[];
+  bananaHits?: Partial<Record<TugTeam, number>>;
+};
 
 function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string, alpha: number) {
   if (alpha <= 0.02) return;
@@ -208,6 +218,38 @@ function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, radius
   }
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+}
+
+function drawBananaSlip(
+  ctx: CanvasRenderingContext2D,
+  sprites: HTMLImageElement,
+  team: TugTeam,
+  age: number,
+  reduced: boolean,
+  split: boolean,
+) {
+  const frame = reduced ? BANANA_FRAME_END_MS.length - 1 : BANANA_FRAME_END_MS.findIndex((end) => age < end);
+  const cellW = sprites.naturalWidth / 2;
+  const cellH = sprites.naturalHeight / 2;
+  const groundY = 504;
+  const drawW = split ? 452 : 680;
+  const drawH = drawW * cellH / cellW;
+  const centerX = split ? WIDTH * (team === 'blue' ? 0.25 : 0.75) : WIDTH / 2;
+  const captionY = groundY - drawH - 18;
+  ctx.save();
+  ctx.drawImage(sprites, frame % 2 * cellW, Math.floor(frame / 2) * cellH, cellW, cellH,
+    centerX - drawW / 2, groundY - drawH, drawW, drawH);
+  ctx.font = `800 ${split ? 26 : 32}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = team === 'blue' ? '#133a74' : '#791e26';
+  ctx.fillStyle = '#ffed88';
+  const message = team === 'blue' ? 'ทีมฟ้า −1 คะแนน' : 'ทีมแดง −1 คะแนน';
+  ctx.strokeText(message, centerX, captionY);
+  ctx.fillText(message, centerX, captionY);
   ctx.restore();
 }
 
@@ -428,6 +470,10 @@ export function TugArena({
     const crowd = getCachedImage(`${ART}stadium-crowd.webp`);
     const cheerleaderSprites = preview ? getCachedImage(CHEERLEADER_SPRITES) : null;
     const matchSprites = preview ? null : getCachedImage(MATCH_SPRITES);
+    const bananaSprites = {
+      blue: getCachedImage(BANANA_SHEETS.blue),
+      red: getCachedImage(BANANA_SHEETS.red),
+    };
     const victoryPoses = preview ? null : {
       crouch: getCachedImage(VICTORY_CROUCH),
       jump: getCachedImage(VICTORY_SPRITES),
@@ -474,7 +520,7 @@ export function TugArena({
       }
       const matchMotion = motionRef.current;
       if (!matchMotion || !matchSprites || !victoryPoses) return;
-      const { lead, pulls } = matchMotion;
+      const { lead, pulls, bananaHits } = matchMotion;
       // Use elapsed time so a dropped frame skips a pose instead of slowing the animation.
       const elapsed = Math.max(0, Math.min(time - last, MAX_FRAME_DELTA_MS));
       const pullFrameMs = reduced ? PULL_FRAME_MS * 1.35 : PULL_FRAME_MS;
@@ -519,7 +565,22 @@ export function TugArena({
       if (activeWinner) {
         victoryStart ??= time;
         drawVictoryTeam(ctx, victoryPoses, activeWinner, (time - victoryStart) / 1000, reduced);
-      } else if (matchSprites.naturalWidth) {
+        return;
+      }
+
+      if (bananaHits) {
+        const now = Date.now();
+        const blueAge = now - (bananaHits.blue ?? -Infinity);
+        const redAge = now - (bananaHits.red ?? -Infinity);
+        const blueHit = blueAge < BANANA_EFFECT_MS && bananaSprites.blue.naturalWidth > 0;
+        const redHit = redAge < BANANA_EFFECT_MS && bananaSprites.red.naturalWidth > 0;
+        const split = blueHit && redHit;
+        if (blueHit) drawBananaSlip(ctx, bananaSprites.blue, 'blue', blueAge, reduced, split);
+        if (redHit) drawBananaSlip(ctx, bananaSprites.red, 'red', redAge, reduced, split);
+        if (blueHit || redHit) return;
+      }
+
+      if (matchSprites.naturalWidth) {
         const frameWidth = matchSprites.naturalWidth / ATLAS_COLUMNS;
         const frameHeight = matchSprites.naturalHeight / ATLAS_ROWS;
         // The atlas stores blue's pull first and red's pull second. Both start in the same stance.

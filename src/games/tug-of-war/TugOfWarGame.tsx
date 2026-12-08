@@ -1,26 +1,39 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { soundManager } from '../../engine/soundManager';
-import { TugArena, type TugMotion } from './TugArena';
+import { TugArena, type TugMotion, type TugTeam as Team } from './TugArena';
 import { formatTugNumber, makeTugQuestion, topicOperations, TUG_TOPICS, type QuestionFormat, type TopicId, type TugQuestion, type TugQuestionSettings } from './tugQuestions';
 import './tug-of-war.css';
 
 export { TUG_FIELD } from './TugArena';
 
 const SOLO_ROUND_MS = 30_000;
+const FEEDBACK_MS = 2_000;
+const TEACHER_REVEAL_MS = 4_000;
+const TEACHER_USES_PER_MATCH = 2;
+const TEACHER_SIGN_IMAGE = '/assets/teacher-beam/answer-sign.png';
+const DISHWASH_MS = 5_000;
+const MOTHER_CALL_MS = 1_400;
+const MOTHER_IMAGE = '/assets/arena/school-tug-of-war-mother-calls.webp';
+const DISHWASH_IMAGE = '/assets/arena/school-tug-of-war-dishwashing.webp';
+const DISHWASH_ICON = '/assets/arena/school-tug-of-war-dishwashing-icon.webp';
 const GOAL = 3;
 const DURATION_PRESETS = [3, 5, 10] as const;
 const TEAM_NAMES = { blue: 'ทีมฟ้า', red: 'ทีมแดง' } as const;
-type Team = keyof typeof TEAM_NAMES;
 type Mode = 'solo' | 'versus';
 
+type TeamFeedback = { text: string; tone: 'correct' | 'wrong'; expiresAt: number };
 type TeamState = {
   question: TugQuestion;
   score: number;
   wrong: number;
-  feedback: string;
-  tone?: 'correct' | 'wrong';
+  feedback?: TeamFeedback;
+  teacherUsesLeft: number;
+  bananaUsed: boolean;
+  dishwashingUsed: boolean;
+  dishwashingUntil?: number;
 };
+type TeacherReveal = { team: Team; answer: number; expiresAt: number };
 type Match = {
   mode: Mode;
   settings: TugQuestionSettings;
@@ -30,9 +43,22 @@ type Match = {
   closed: boolean;
   motion: TugMotion;
   teams: Record<Team, TeamState>;
+  teacherReveal?: TeacherReveal;
 };
 
 const idleMotion: TugMotion = { lead: 0, pulls: [] };
+const OPPONENT: Record<Team, Team> = { blue: 'red', red: 'blue' };
+
+function moveRope(motion: TugMotion, teams: Match['teams']): TugMotion {
+  const lead = Math.max(-GOAL, Math.min(GOAL, teams.blue.score - teams.red.score));
+  if (lead === motion.lead) return motion;
+  const pull = {
+    id: (motion.pulls.at(-1)?.id ?? 0) + 1,
+    side: lead > motion.lead ? 'blue' : 'red',
+    lead,
+  } as const;
+  return { ...motion, lead, pulls: [...motion.pulls.slice(-15), pull] };
+}
 
 function clockText(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
@@ -41,6 +67,16 @@ function clockText(seconds: number) {
 function isFinished(match: Match) {
   const { blue, red } = match.teams;
   return match.closed || (match.target !== null && Math.max(blue.score, red.score) >= match.target);
+}
+
+function isWashingDishes(team: TeamState, time: number) {
+  return (team.dishwashingUntil ?? 0) > time;
+}
+
+function canUseSkill(match: Match, team: Team, time: number) {
+  return !isFinished(match) && time < match.deadline &&
+    !isWashingDishes(match.teams[team], time) &&
+    (match.mode !== 'solo' || (team === 'blue' && time < match.questionDeadline));
 }
 
 export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
@@ -56,9 +92,19 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [targetScore, setTargetScore] = useState('10');
   const [muted, setMuted] = useState(soundManager.isMuted());
   const [match, setMatch] = useState<Match | null>(null);
+  const [pendingTeacher, setPendingTeacher] = useState<{ team: Team; question: TugQuestion } | null>(null);
   const [now, setNow] = useState(0);
   const finished = match !== null && isFinished(match);
   const active = match !== null && !finished;
+  const teacherReveal = active ? match.teacherReveal : undefined;
+  const dishwashingTarget = active
+    ? (['blue', 'red'] as const).find((team) => isWashingDishes(match.teams[team], now))
+    : undefined;
+  const dishwashingUntil = dishwashingTarget ? match?.teams[dishwashingTarget].dishwashingUntil : undefined;
+  const dishwashingSeconds = dishwashingUntil ? Math.ceil((dishwashingUntil - now) / 1000) : 0;
+  const motherCalling = Boolean(dishwashingUntil && now < dishwashingUntil - DISHWASH_MS + MOTHER_CALL_MS);
+  const blueFeedback = match?.teams.blue.feedback;
+  const redFeedback = match?.teams.red.feedback;
   const target = Math.floor(Number(targetScore));
   const targetValid = !useTarget || (target >= 1 && target <= 999);
   const availableOps = topicOperations(topic);
@@ -66,6 +112,9 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const durationValid = Number.isSafeInteger(durationSeconds) && durationSeconds > 0 && durationSeconds <= 2_147_483;
 
   useEffect(() => {
+    for (const src of [TEACHER_SIGN_IMAGE, MOTHER_IMAGE, DISHWASH_IMAGE]) {
+      new Image().src = src;
+    }
     function syncFullscreen() { setFullscreen(document.fullscreenElement === screenRef.current); }
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
@@ -84,16 +133,110 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     soundManager.unlock();
     const time = Date.now();
     const settings = { topic, operations, format };
+    setPendingTeacher(null);
     setNow(time);
     setMatch({
       mode, settings, closed: false, target: useTarget ? target : null, deadline: time + durationSeconds * 1000, questionDeadline: time + SOLO_ROUND_MS,
       motion: idleMotion,
       teams: {
-        blue: { question: makeTugQuestion(settings), score: 0, wrong: 0, feedback: '' },
-        red: { question: makeTugQuestion(settings), score: 0, wrong: 0, feedback: '' },
+        blue: { question: makeTugQuestion(settings), score: 0, wrong: 0, teacherUsesLeft: TEACHER_USES_PER_MATCH, bananaUsed: false, dishwashingUsed: false },
+        red: { question: makeTugQuestion(settings), score: 0, wrong: 0, teacherUsesLeft: TEACHER_USES_PER_MATCH, bananaUsed: false, dishwashingUsed: false },
       },
     });
   }
+
+  function throwBanana(team: Team) {
+    const time = Date.now();
+    setNow(time);
+    setMatch((current) => {
+      if (!current || !canUseSkill(current, team, time)) return current;
+      const opponent = OPPONENT[team];
+      const thrower = current.teams[team];
+      const hit = current.teams[opponent];
+      if (thrower.bananaUsed || hit.score === 0) return current;
+
+      const teams: Match['teams'] = {
+        ...current.teams,
+        [team]: { ...thrower, bananaUsed: true },
+        [opponent]: {
+          ...hit, score: hit.score - 1,
+          feedback: { text: 'ลื่นเปลือกกล้วย · เสีย 1 คะแนน', tone: 'wrong', expiresAt: time + FEEDBACK_MS },
+        },
+      };
+      return {
+        ...current,
+        teams,
+        motion: {
+          ...moveRope(current.motion, teams),
+          bananaHits: { ...current.motion.bananaHits, [opponent]: time },
+        },
+      };
+    });
+  }
+
+  function sendToWashDishes(team: Team) {
+    const time = Date.now();
+    setNow(time);
+    setMatch((current) => {
+      if (!current || !canUseSkill(current, team, time)) return current;
+      const thrower = current.teams[team];
+      if (thrower.dishwashingUsed) return current;
+      const opponent = OPPONENT[team];
+      return {
+        ...current,
+        teams: {
+          ...current.teams,
+          [team]: { ...thrower, dishwashingUsed: true },
+          [opponent]: { ...current.teams[opponent], dishwashingUntil: time + DISHWASH_MS },
+        },
+      };
+    });
+  }
+
+  function revealAnswer(team: Team, expected: TugQuestion) {
+    const time = Date.now();
+    setNow(time);
+    setMatch((current) => {
+      if (!current || !canUseSkill(current, team, time)) return current;
+      const state = current.teams[team];
+      if (state.teacherUsesLeft === 0 || state.question !== expected || (current.teacherReveal?.expiresAt ?? 0) > time) return current;
+      return {
+        ...current,
+        teams: { ...current.teams, [team]: { ...state, teacherUsesLeft: state.teacherUsesLeft - 1 } },
+        teacherReveal: { team, answer: expected.answer, expiresAt: time + TEACHER_REVEAL_MS },
+      };
+    });
+  }
+
+  useEffect(() => {
+    if (!teacherReveal) return;
+    const timeout = window.setTimeout(() => {
+      setMatch((current) => current?.teacherReveal === teacherReveal ? { ...current, teacherReveal: undefined } : current);
+    }, Math.max(0, teacherReveal.expiresAt - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [teacherReveal]);
+
+  useEffect(() => {
+    if (!dishwashingUntil) return;
+    const timeout = window.setTimeout(() => setNow(Date.now()), Math.max(0, dishwashingUntil - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [dishwashingUntil]);
+
+  useEffect(() => {
+    const feedbackByTeam = { blue: blueFeedback, red: redFeedback };
+    const timeouts = (['blue', 'red'] as const).flatMap((team) => {
+      const feedback = feedbackByTeam[team];
+      if (!feedback) return [];
+      return window.setTimeout(() => {
+        setMatch((current) => {
+          if (!current || current.teams[team].feedback !== feedback) return current;
+          const teams = { ...current.teams, [team]: { ...current.teams[team], feedback: undefined } };
+          return { ...current, teams };
+        });
+      }, Math.max(0, feedback.expiresAt - Date.now()));
+    });
+    return () => timeouts.forEach((timeout) => window.clearTimeout(timeout));
+  }, [blueFeedback, redFeedback]);
 
   function answer(team: Team, round: Match, value?: number) {
     const time = Date.now();
@@ -103,6 +246,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     setMatch((current) => {
       if (!current || isFinished(current) || current.teams[team].question !== expected) return current;
       if (time >= current.deadline) return { ...current, closed: true };
+      if (value !== undefined && isWashingDishes(current.teams[team], time)) return current;
 
       const expired = value === undefined || (current.mode === 'solo' && time >= current.questionDeadline);
       const correct = !expired && value === expected.answer;
@@ -110,28 +254,26 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       const previous = current.teams[team];
       const wrong = previous.wrong + Number(!correct && !expired);
       const penalty = wrong !== previous.wrong && wrong % 2 === 0 && previous.score > 0;
-      const feedback = expired ? 'หมดเวลา' : correct ? 'ตอบถูก!' : penalty ? 'ตอบผิด · หัก 1 คะแนน' : 'ตอบผิด';
-      const teams = {
+      const text = expired ? 'หมดเวลา' : correct ? 'ตอบถูก!' : penalty ? 'ตอบผิด · หัก 1 คะแนน' : 'ตอบผิด';
+      const expiresAt = time + FEEDBACK_MS;
+      const teams: Match['teams'] = {
         ...current.teams,
         [team]: {
+          ...previous,
           question: nextQuestion, score: previous.score + Number(correct) - Number(penalty),
-          wrong, feedback, tone: correct ? 'correct' : 'wrong',
-        } satisfies TeamState,
+          wrong, feedback: { text, tone: correct ? 'correct' : 'wrong', expiresAt },
+        },
       };
       if (solo) {
-        teams.red = { ...teams.red, score: teams.red.score + Number(!correct), feedback: correct ? '' : 'ดึงเชือกได้!', tone: 'correct' };
+        const botPulls = !correct && !isWashingDishes(teams.red, time);
+        teams.red = {
+          ...teams.red, score: teams.red.score + Number(botPulls),
+          feedback: botPulls ? { text: 'ดึงเชือกได้!', tone: 'correct', expiresAt } : undefined,
+        };
       }
-      const lead = Math.max(-GOAL, Math.min(GOAL, teams.blue.score - teams.red.score));
-      const { motion } = current;
-      const pull = {
-        id: (motion.pulls.at(-1)?.id ?? 0) + 1,
-        side: lead > motion.lead ? 'blue' : 'red',
-        lead,
-      } as const;
-
       return {
         ...current, teams, questionDeadline: time + SOLO_ROUND_MS,
-        motion: lead === motion.lead ? motion : { lead, pulls: [...motion.pulls.slice(-15), pull] },
+        motion: moveRope(current.motion, teams),
       };
     });
   }
@@ -174,41 +316,100 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   function renderTeam(team: Team) {
     const state = match?.teams[team];
     const opponent = team === 'red' && match?.mode === 'solo';
+    const locked = dishwashingTarget === team;
+    const confirming = !locked && !teacherReveal && pendingTeacher?.team === team && pendingTeacher.question === state?.question;
+    const opponentHasPoints = (match?.teams[OPPONENT[team]].score ?? 0) > 0;
 
     return (
-      <section className={`tug-panel tug-panel-${team}`} aria-label={TEAM_NAMES[team]}>
-        <div className="tug-team-heading">
-          <h2>{TEAM_NAMES[team]}</h2>
-          <strong aria-label={`${state?.score ?? 0} คะแนน`}>{state?.score ?? 0}</strong>
+      <section className={`tug-team tug-team-${team}`} aria-label={TEAM_NAMES[team]}>
+        <div className={`tug-panel tug-panel-${team}`}>
+          <div className="tug-team-heading">
+            <h2>{TEAM_NAMES[team]}</h2>
+            <strong aria-label={`${state?.score ?? 0} คะแนน`}>{state?.score ?? 0}</strong>
+          </div>
+          {opponent ? (
+            <p className="tug-panel-note">คู่แข่งอัตโนมัติ</p>
+          ) : active && match && state ? (
+            <>
+              <h3 className="tug-question">{state.question.label}</h3>
+              {state.question.graphic && (
+                <span className={`tug-shape tug-shape-${state.question.graphic}`} role="img"
+                  aria-label={state.question.graphic === 'square' ? 'รูปสี่เหลี่ยมจัตุรัส' : state.question.graphic === 'triangle' ? 'รูปสามเหลี่ยมหน้าจั่ว' : 'รูปสี่เหลี่ยมผืนผ้า'}
+                />
+              )}
+              {state.question.table && (
+                <table className="tug-question-table">
+                  <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
+                  <tbody>{state.question.table.map(([day, count]) => (
+                    <tr key={day}><th scope="row">{day}</th><td>{count}</td></tr>
+                  ))}</tbody>
+                </table>
+              )}
+              {match.mode === 'solo' && <small>เวลาข้อนี้ {Math.max(0, Math.ceil((Math.min(match.questionDeadline, match.deadline) - now) / 1000))} วิ</small>}
+              <div className="tug-answers">
+                {state.question.choices.map((choice) => (
+                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{formatTugNumber(choice)}</button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {locked && <p className="tug-dish-lock">กำลังล้างจาน · อีก {dishwashingSeconds} วิ</p>}
+          <p className={`tug-feedback${state?.feedback ? ` tug-feedback-${state.feedback.tone}` : ''}`} role="status">{state?.feedback?.text}</p>
+          {(state?.wrong ?? 0) % 2 === 1 && <p className="tug-penalty-progress">ผิดอีก 1 ข้อ หัก 1 คะแนน</p>}
         </div>
-        {opponent ? (
-          <p className="tug-panel-note">คู่แข่งอัตโนมัติ</p>
-        ) : active && match && state ? (
-          <>
-            <h3 className="tug-question">{state.question.label}</h3>
-            {state.question.graphic && (
-              <span className={`tug-shape tug-shape-${state.question.graphic}`} role="img"
-                aria-label={state.question.graphic === 'square' ? 'รูปสี่เหลี่ยมจัตุรัส' : state.question.graphic === 'triangle' ? 'รูปสามเหลี่ยมหน้าจั่ว' : 'รูปสี่เหลี่ยมผืนผ้า'}
-              />
-            )}
-            {state.question.table && (
-              <table className="tug-question-table">
-                <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
-                <tbody>{state.question.table.map(([day, count]) => (
-                  <tr key={day}><th scope="row">{day}</th><td>{count}</td></tr>
-                ))}</tbody>
-              </table>
-            )}
-            {match.mode === 'solo' && <small>เวลาข้อนี้ {Math.max(0, Math.ceil((Math.min(match.questionDeadline, match.deadline) - now) / 1000))} วิ</small>}
-            <div className="tug-answers">
-              {state.question.choices.map((choice) => (
-                <button type="button" key={choice} onClick={() => answer(team, match, choice)}>{formatTugNumber(choice)}</button>
-              ))}
+        {active && state && !opponent && (
+          <div className="tug-skills" role="group" aria-label={`สกิล${TEAM_NAMES[team]}`}>
+            <div className="tug-skill-bar">
+              <button type="button" className="tug-skill" aria-expanded={confirming}
+                aria-controls={confirming ? `tug-skill-confirm-${team}` : undefined}
+                aria-label={`ครูบีมเฉลย เหลือ ${state.teacherUsesLeft} ครั้ง`}
+                disabled={locked || state.teacherUsesLeft === 0 || Boolean(teacherReveal)}
+                onClick={() => setPendingTeacher(confirming ? null : { team, question: state.question })}>
+                <span className="tug-skill-art" aria-hidden="true">
+                  <span className="tug-skill-icon"><img src="/assets/teacher-beam/arms-crossed.webp" alt="" draggable={false} /></span>
+                  <span className="tug-skill-count">x{state.teacherUsesLeft}</span>
+                </span>
+                <strong>ครูบีมเฉลย</strong>
+              </button>
+              <button type="button" className="tug-skill"
+                aria-label={state.bananaUsed ? 'โยนเปลือกกล้วย ใช้แล้ว' : 'โยนเปลือกกล้วย ลดคะแนนคู่แข่ง 1 คะแนน เหลือ 1 ครั้ง'}
+                title={!opponentHasPoints && !state.bananaUsed ? 'ใช้ได้เมื่อคู่แข่งมีคะแนน' : 'ลดคะแนนคู่แข่ง 1 คะแนน'}
+                disabled={locked || state.bananaUsed || !opponentHasPoints}
+                onClick={() => throwBanana(team)}>
+                <span className="tug-skill-art" aria-hidden="true">
+                  <span className="tug-skill-icon tug-banana-icon">
+                    <img src="/assets/arena/school-tug-of-war-banana-peel-icon.webp" alt="" draggable={false} />
+                  </span>
+                  <span className="tug-skill-count">x{Number(!state.bananaUsed)}</span>
+                </span>
+                <strong>โยนเปลือกกล้วย</strong>
+              </button>
+              <button type="button" className="tug-skill"
+                aria-label={state.dishwashingUsed ? 'แม่ใช้ล้างจาน ใช้แล้ว' : 'แม่ใช้ล้างจาน ล็อกปุ่มคู่แข่ง 5 วินาที เหลือ 1 ครั้ง'}
+                title="ล็อกปุ่มคู่แข่ง 5 วินาที"
+                disabled={locked || state.dishwashingUsed}
+                onClick={() => sendToWashDishes(team)}>
+                <span className="tug-skill-art" aria-hidden="true">
+                  <span className="tug-skill-icon tug-dish-icon"><img src={DISHWASH_ICON} alt="" draggable={false} /></span>
+                  <span className="tug-skill-count">x{Number(!state.dishwashingUsed)}</span>
+                </span>
+                <strong>แม่ใช้ล้างจาน</strong>
+              </button>
             </div>
-          </>
-        ) : null}
-        <p className={`tug-feedback${state?.tone ? ` tug-feedback-${state.tone}` : ''}`} role="status">{state?.feedback}</p>
-        {(state?.wrong ?? 0) % 2 === 1 && <p className="tug-penalty-progress">ผิดอีก 1 ข้อ หัก 1 คะแนน</p>}
+            {confirming && (
+              <div className="tug-skill-confirm" id={`tug-skill-confirm-${team}`} role="group" aria-label="ยืนยันใช้สกิลครูบีมเฉลย">
+                <p>ใช้ครูบีมเฉลยข้อนี้ไหม? เหลือ {state.teacherUsesLeft} ครั้งในรอบนี้</p>
+                <div className="tug-skill-actions">
+                  <button type="button" className="btn-ghost" onClick={() => {
+                    setPendingTeacher(null);
+                    revealAnswer(team, state.question);
+                  }}>ยืนยันใช้</button>
+                  <button type="button" className="btn-ghost" onClick={() => setPendingTeacher(null)}>ยกเลิก</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </section>
     );
   }
@@ -233,6 +434,27 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         <div className="tug-center">
           <div className="tug-stage">
             <TugArena motion={match.motion} clock={clock} winner={winner} />
+            {teacherReveal && (
+              <div className={`tug-teacher-reveal tug-team-${teacherReveal.team}`} role="status">
+                <div className="tug-teacher-figure">
+                  <img src={TEACHER_SIGN_IMAGE} width={805} height={1953} alt="ครูบีมชูป้าย" draggable={false} />
+                  <div className="tug-teacher-sign">
+                    <span>{TEAM_NAMES[teacherReveal.team]}</span>
+                    <strong aria-label={`คำตอบ ${formatTugNumber(teacherReveal.answer)}`}>{formatTugNumber(teacherReveal.answer)}</strong>
+                  </div>
+                  <span className="tug-teacher-countdown" aria-hidden="true">{Math.max(1, Math.ceil((teacherReveal.expiresAt - now) / 1000))}</span>
+                </div>
+              </div>
+            )}
+            {dishwashingTarget && (
+              <div className={`tug-dish-scene tug-team-${dishwashingTarget}`} role="status">
+                <img src={motherCalling ? MOTHER_IMAGE : DISHWASH_IMAGE}
+                  alt={motherCalling ? 'คุณแม่เรียกจากครัว' : 'มือกำลังถูจานในซิงก์ล้างจาน'} draggable={false} />
+                <span className="tug-dish-team">{TEAM_NAMES[dishwashingTarget]}</span>
+                {motherCalling && <p className="tug-dish-dialogue">ลูกจ๋าล้างจานให้แม่หน่อย</p>}
+                <span className="tug-dish-countdown" aria-hidden="true">{dishwashingSeconds}</span>
+              </div>
+            )}
             {winner && (
               <div className={`tug-victory tug-victory-${winner}`} aria-hidden="true">
                 <div className="tug-confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
@@ -351,6 +573,8 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               </>
             )}
             <p>ตอบผิดสะสม 2 ข้อ หัก 1 คะแนน {useTarget ? 'ทีมที่ทำคะแนนถึงเป้าหมายก่อนเป็นฝ่ายชนะ ถ้าหมดเวลาก่อน ทีมที่คะแนนนำชนะ' : 'แข่งจนหมดเวลา ทีมที่คะแนนนำเป็นฝ่ายชนะ'}</p>
+            <p>โยนเปลือกกล้วยได้ทีมละ 1 ครั้งเมื่อคู่แข่งมีคะแนน ใช้แล้วคู่แข่งเสีย 1 คะแนน</p>
+            <p>แม่ใช้ล้างจานได้ทีมละ 1 ครั้ง ล็อกปุ่มคู่แข่ง 5 วินาที</p>
             <button className="btn-green" onClick={start} disabled={!durationValid || !targetValid}>เริ่มเล่น</button>
           </section>
           <TugArena clock={clock} />
