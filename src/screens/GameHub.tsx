@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { AppUser } from '../data/auth';
 import { GAMES, type GameDef } from '../games/registry';
+import { warmCache } from '../offline';
 
 const kindLabel = (g: GameDef) =>
   g.kinds.map((k) => (k === 'room' ? 'หลายเครื่อง' : 'หน้าจอเดียว')).join(' / ') +
@@ -10,7 +11,19 @@ export const GameHub: React.FC<{
   user: AppUser;
   onPlay: (id: string) => void;
   onSignOut: () => void;
-}> = ({ user, onPlay, onSignOut }) => (
+}> = ({ user, onPlay, onSignOut }) => {
+  // download every game's files now so the class can go offline once the bar is full
+  const [prog, setProg] = useState<{ p: number; ok: boolean | null }>({ p: 0, ok: null });
+  useEffect(() => {
+    let alive = true;
+    const urls = [...new Set(GAMES.flatMap((g) => g.preload ?? []))];
+    warmCache(urls, (p) => alive && setProg((s) => ({ ...s, p }))).then((ok) => alive && setProg({ p: ok ? 1 : 0, ok }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const pct = Math.round(prog.p * 100);
+  return (
   <div className="hub">
     <header className="hub-bar">
       <span className="hub-brand">Math Monsters</span>
@@ -30,6 +43,17 @@ export const GameHub: React.FC<{
       <main className="hub-main">
         <h1>สวัสดี {user.name}</h1>
         <p className="hub-sub">เลือกเกมที่จะเปิดให้นักเรียนเล่น</p>
+
+        <div className="hub-offline" role="status">
+          <div className="hub-offline-text">
+            {prog.ok === true
+              ? '✓ โหลดข้อมูลเกม 100% พร้อมเล่นออฟไลน์ ปิดเน็ตได้แล้ว'
+              : prog.ok === false
+                ? '⚠ โหลดไม่ครบ กรุณาเช็กเน็ตแล้วรีเฟรชหน้านี้ อย่าเพิ่งปิดเน็ต'
+                : `กำลังโหลดข้อมูลเกม ${pct}% · รอให้เต็มก่อนปิดเน็ต`}
+          </div>
+          <div className="hub-offline-bar"><div style={{ width: `${prog.ok === true ? 100 : pct}%` }} /></div>
+        </div>
 
         <div className="hub-grid">
           {GAMES.map((g) => (
@@ -55,4 +79,5 @@ export const GameHub: React.FC<{
       </main>
     </div>
   </div>
-);
+  );
+};

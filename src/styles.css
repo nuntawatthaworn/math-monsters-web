@@ -919,3 +919,8 @@ input {
   .lg-mon { animation: none; }
   .hub-card { transition: none; }
 }
+
+.hub-offline { margin: 0 0 16px; max-width: 520px; }
+.hub-offline-text { font-size: 14px; margin-bottom: 6px; }
+.hub-offline-bar { height: 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.12); overflow: hidden; }
+.hub-offline-bar > div { height: 100%; background: #42cf69; transition: width 0.3s; }
