@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Loader2, LogIn, Play, Sparkles, Users, Wifi, Zap } from 'lucide-react';
+import { Loader2, LogIn, Play, Sparkles, Swords, Users, Wifi, Zap } from 'lucide-react';
 import { MONSTERS } from '../../shared/monsters';
 import { MonsterStage, type MonsterStageHandle } from '../components/MonsterStage';
 import { soundManager } from '../engine/soundManager';
@@ -19,6 +19,7 @@ interface HomeScreenProps {
   onCancelPending: () => void;
   onCreateRoom: (name: string, isSolo: boolean) => void;
   onJoinRoom: (code: string, name: string) => void;
+  onLocalDuel: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -30,6 +31,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onCancelPending,
   onCreateRoom,
   onJoinRoom,
+  onLocalDuel,
 }) => {
   const [name, setName] = useState(() => localStorage.getItem('mm_name') || '');
   const [roomCode, setRoomCode] = useState(initialRoomCode);
@@ -188,6 +190,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 สร้างห้องเรียน
               </button>
             </div>
+
+            <button
+              className="btn-blue"
+              style={{ width: '100%', marginBottom: 18 }}
+              onClick={() => {
+                soundManager.playClick();
+                onLocalDuel();
+              }}
+            >
+              <Swords size={18} />
+              เล่นจอเดียว 2 คน (ไม่ต้องใช้เน็ต)
+            </button>
 
             <div
               style={{

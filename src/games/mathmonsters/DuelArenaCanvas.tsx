@@ -1,0 +1,213 @@
+import React, { useEffect, useRef } from 'react';
+import { getMonster } from '../../../shared/monsters';
+import type { AttackMotionStyle } from '../../../shared/skills';
+import {
+  applyActionOverlay,
+  computeIdlePose,
+  drawElementalSkill,
+  drawMonsterSprite,
+  FORM_DISPLAY_SCALE,
+  getCachedImage,
+  getReadySpriteSheet,
+  spawnElementalParticles,
+  updateAndDrawParticles,
+  type MonsterActionKind,
+  type Particle,
+  type SkillEffect,
+} from '../../engine/monsterEngine';
+import { soundManager } from '../../engine/soundManager';
+import { drawArenaCrowd } from '../../engine/arenaCrowd';
+import { shouldFlipBattleSprite } from '../../engine/battleSpriteFacing';
+
+export type DuelSide = 'left' | 'right';
+type Action = { kind: MonsterActionKind; startedAt: number; motion?: AttackMotionStyle } | null;
+
+export interface DuelView {
+  left: { monster: string; form: number };
+  right: { monster: string; form: number };
+  /** -1..1 — where the clash point sits; +1 means it reached the right fighter */
+  push: number;
+  /** one entry per correct answer; the canvas fires a skill for each new id */
+  shots: { id: number; side: DuelSide }[];
+  winner: DuelSide | 'draw' | null;
+}
+
+const W = 900;
+const H = 440;
+const FOOT_Y = H * 0.84;
+const BEAM_Y = FOOT_Y - 95;
+const SIDES: DuelSide[] = ['left', 'right'];
+
+export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const particlesRef = useRef<Particle[]>([]);
+
+  const { left, right } = view;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    const fighters = SIDES.map((side) => {
+      const { monster, form } = viewRef.current[side];
+      const mon = getMonster(monster);
+      const skill = mon.skills[form];
+      const size = 225 * FORM_DISPLAY_SCALE[form];
+      const x = side === 'left' ? W * 0.16 : W * 0.84;
+      return {
+        side, mon, form, skill, size, x,
+        launchX: side === 'left' ? x + size * 0.4 : x - size * 0.4,
+        launchY: FOOT_Y - (skill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[form]),
+        motion: (skill.motion === 'jelly' || skill.motion === 'stomp' ? skill.motion : 'cast') as AttackMotionStyle,
+        img: getCachedImage(mon.sprites[form]),
+        flip: shouldFlipBattleSprite(mon.id, form, side === 'left' ? 'right' : 'left'),
+      };
+    });
+    const [L, R] = fighters;
+    const half = (R.launchX - L.launchX) / 2;
+    const midX = (L.launchX + R.launchX) / 2;
+
+    const actions: Record<DuelSide, Action> = { left: null, right: null };
+    const projectiles: SkillEffect[] = [];
+    let seenShot = viewRef.current.shots.at(-1)?.id ?? 0;
+    let finished = false;
+    let pos = viewRef.current.push;
+    let sparkAcc = 0;
+    let ambientAcc = 0;
+    let last = performance.now() / 1000;
+    let raf = 0;
+
+    const beam = (x0: number, x1: number, f: (typeof fighters)[number], now: number) => {
+      const width = 16 + 5 * Math.sin(now * 14 + (f.side === 'left' ? 0 : 2));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, f.skill.primary);
+      g.addColorStop(1, f.skill.secondary);
+      ctx.strokeStyle = g;
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = width * 1.9;
+      ctx.beginPath(); ctx.moveTo(x0, BEAM_Y); ctx.lineTo(x1, BEAM_Y); ctx.stroke();
+      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = width * 0.55;
+      ctx.strokeStyle = '#fff8db';
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const render = () => {
+      const now = performance.now() / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, now - last));
+      last = now;
+      const v = viewRef.current;
+      pos += (v.push - pos) * Math.min(1, dt * 6);
+      const cx = midX + pos * half;
+
+      for (const shot of v.shots) {
+        if (shot.id <= seenShot) continue;
+        seenShot = shot.id;
+        const f = shot.side === 'left' ? L : R;
+        actions[shot.side] = { kind: 'attack', startedAt: now, motion: f.motion };
+        projectiles.push({
+          element: f.mon.element, skill: f.skill, startX: f.launchX, startY: f.launchY,
+          targetX: cx, targetY: BEAM_Y, startedAt: now + 0.1, duration: 0.4,
+          fireballRadius: f.mon.profiles[f.form].fireballRadius,
+        });
+        soundManager.playAttack(f.skill.sfx, f.skill.tier, f.side === 'left' ? -0.55 : 0.55);
+        spawnElementalParticles(particlesRef.current, f.mon.element, cx, BEAM_Y, 36, 16, true, f.skill);
+      }
+
+      if (v.winner && !finished) {
+        finished = true;
+        soundManager.playImpact(1.2);
+        if (v.winner === 'draw') {
+          actions.left = actions.right = { kind: 'cheer', startedAt: now };
+        } else {
+          const win = v.winner === 'left' ? L : R;
+          const lose = v.winner === 'left' ? R : L;
+          actions[win.side] = { kind: 'victory', startedAt: now };
+          actions[lose.side] = { kind: 'defeat', startedAt: now };
+          spawnElementalParticles(particlesRef.current, win.mon.element, lose.x, FOOT_Y - 90, 70, 40, true, win.skill);
+        }
+      }
+      for (const side of SIDES) {
+        const a = actions[side];
+        if (a?.kind === 'attack' && now - a.startedAt > 0.9) actions[side] = null;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#19152a'); bg.addColorStop(0.58, '#49324a'); bg.addColorStop(1, '#181528');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      drawArenaCrowd(ctx, W, now, true);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.fillRect(0, 0, W, H);
+
+      const floor = ctx.createLinearGradient(0, H * 0.68, 0, H);
+      floor.addColorStop(0, '#334155'); floor.addColorStop(1, '#0f172a');
+      ctx.fillStyle = floor;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, H * 0.84, W * 0.48, 86, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      if (!v.winner) {
+        beam(L.launchX, cx, L, now);
+        beam(R.launchX, cx, R, now);
+        const glow = ctx.createRadialGradient(cx, BEAM_Y, 0, cx, BEAM_Y, 55 + 8 * Math.sin(now * 18));
+        glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+        glow.addColorStop(0.4, 'rgba(255,230,150,0.45)');
+        glow.addColorStop(1, 'rgba(255,200,80,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(cx - 70, BEAM_Y - 70, 140, 140);
+        sparkAcc += dt;
+        if (sparkAcc > 0.07) {
+          sparkAcc = 0;
+          spawnElementalParticles(particlesRef.current, L.mon.element, cx, BEAM_Y, 26, 1, false, L.skill);
+          spawnElementalParticles(particlesRef.current, R.mon.element, cx, BEAM_Y, 26, 1, false, R.skill);
+        }
+      }
+
+      ambientAcc += dt;
+      if (ambientAcc > 0.18) {
+        ambientAcc = 0;
+        for (const f of fighters) spawnElementalParticles(particlesRef.current, f.mon.element, f.x, FOOT_Y - 80, 75, 1, false, f.skill);
+      }
+
+      for (const f of fighters) {
+        const profile = f.mon.profiles[f.form];
+        const sheet = getReadySpriteSheet(f.mon.id, f.form);
+        const idle = computeIdlePose(profile.move, (now + (f.side === 'left' ? 0 : 1.3)) * profile.speed, profile.amp, f.form, Boolean(sheet));
+        const action = actions[f.side];
+        const { pose } = applyActionOverlay(idle, action, now, f.form);
+        const out = f.side === 'left'
+          ? pose
+          : { ...pose, dx: -pose.dx, rot: -pose.rot };
+        if (action?.kind === 'attack') out.dx = 0;
+        drawMonsterSprite(ctx, f.img, profile, f.mon.element, f.x, FOOT_Y, f.size, out, f.flip, now, true, sheet);
+      }
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        if (drawElementalSkill(ctx, projectiles[i], now)) projectiles.splice(i, 1);
+      }
+      updateAndDrawParticles(ctx, particlesRef.current, dt);
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+    // Redraw loop restarts only when a fighter or its form changes; everything else flows through viewRef.
+  }, [left.monster, left.form, right.monster, right.form]);
+
+  return <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 16 }} />;
+};

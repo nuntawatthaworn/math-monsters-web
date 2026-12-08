@@ -9,6 +9,7 @@ import { LobbyScreen } from '../../screens/LobbyScreen';
 import { QuizScreen } from '../../screens/QuizScreen';
 import { BattleScreen } from '../../screens/BattleScreen';
 import { ResultsScreen } from '../../screens/ResultsScreen';
+import { LocalDuel } from './LocalDuel';
 
 const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
 
@@ -34,6 +35,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
   const [wakingSeconds, setWakingSeconds] = useState<number>(0);
   const [pendingAction, setPendingAction] = useState<PendingRoomAction | null>(null);
   const pendingActionRef = useRef<PendingRoomAction | null>(null);
+  const [localDuel, setLocalDuel] = useState(false);
 
   useEffect(() => {
     pendingActionRef.current = pendingAction;
@@ -267,6 +269,8 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     setMuted(next);
   };
 
+  if (localDuel) return <LocalDuel onExit={() => setLocalDuel(false)} />;
+
   return (
     <div className="app-shell">
       <div className="top-utility-bar">
@@ -296,6 +300,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
           onCancelPending={handleCancelPending}
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
+          onLocalDuel={() => setLocalDuel(true)}
         />
       )}
 
