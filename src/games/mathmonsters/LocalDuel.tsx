@@ -1,7 +1,8 @@
-import { useEffect, useState, type CSSProperties, type FC } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { MONSTERS, getMonster } from '../../../shared/monsters';
 import { DurationPicker } from '../../components/DurationPicker';
+import { FullscreenButton } from '../../components/FullscreenButton';
 import { soundManager } from '../../engine/soundManager';
 import { formatTugNumber, makeTugQuestion, type TugQuestion, type TugQuestionSettings } from '../tug-of-war/tugQuestions';
 // shortcut: reuses the tug-of-war panel/setup styles instead of a duel-specific stylesheet; split them out if the two games' looks diverge
@@ -29,7 +30,7 @@ type Match = {
 const lead = (left: number, right: number): DuelSide | 'draw' => (left > right ? 'left' : right > left ? 'right' : 'draw');
 const clockText = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-export const LocalDuel: FC<{ onExit: () => void }> = ({ onExit }) => {
+export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBack, onExit }) => {
   const [monsters, setMonsters] = useState<Record<DuelSide, string>>(() => {
     const a = Math.floor(Math.random() * MONSTERS.length);
     return { left: MONSTERS[a].id, right: MONSTERS[(a + 1 + Math.floor(Math.random() * (MONSTERS.length - 1))) % MONSTERS.length].id };
@@ -41,6 +42,7 @@ export const LocalDuel: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [muted, setMuted] = useState(soundManager.isMuted());
   const [match, setMatch] = useState<Match | null>(null);
   const [now, setNow] = useState(0);
+  const screenRef = useRef<HTMLElement | null>(null);
   const live = match !== null && match.winner === null;
 
   useEffect(() => {
@@ -166,12 +168,14 @@ export const LocalDuel: FC<{ onExit: () => void }> = ({ onExit }) => {
   }
 
   return (
-    <main className={`tug-game${match ? ' tug-game-playing' : ''}`}>
+    <main ref={screenRef} className={`tug-game${match ? ' tug-game-playing' : ''}`}>
       <header className="tug-header">
-        <button className="btn-ghost" onClick={onExit}>← กลับ</button>
+        <button type="button" className="btn-ghost" onClick={onBack}>กลับ</button>
+        <button type="button" className="btn-ghost" onClick={onExit}>เมนู</button>
         <h1>Math Monsters · 2 ผู้เล่น</h1>
         {match?.target != null && <span className="tug-timer" style={{ marginRight: 8 }}>🎯 {match.target}</span>}
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clockText(seconds)}</span>}
+        <FullscreenButton targetRef={screenRef} className="btn-ghost tug-fullscreen" />
         <button className="btn-ghost" aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} onClick={() => setMuted(soundManager.toggleMute())}>
           {muted ? '🔇' : '🔊'}
         </button>
@@ -200,8 +204,7 @@ export const LocalDuel: FC<{ onExit: () => void }> = ({ onExit }) => {
               <section className="tug-result" aria-label="ผลการแข่งขัน">
                 <h2>{winnerSide ? `${nameOf(winnerSide)} ชนะ!` : 'เสมอกัน!'}</h2>
                 <div className="tug-modes">
-                  <button className="btn-green" onClick={start}>เล่นอีกครั้ง</button>
-                  <button className="btn-ghost" onClick={() => setMatch(null)}>ตั้งค่าเกม</button>
+                  <button type="button" className="btn-green" onClick={() => setMatch(null)}>เล่นอีกครั้ง</button>
                 </div>
               </section>
             )}

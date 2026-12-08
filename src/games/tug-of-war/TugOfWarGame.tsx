@@ -216,7 +216,8 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   return (
     <main className={`tug-game${match ? ' tug-game-playing' : ''}`} ref={screenRef}>
       <header className="tug-header">
-        <button className="btn-ghost" onClick={onExit}>← กลับ</button>
+        {match && <button type="button" className="btn-ghost" onClick={() => setMatch(null)}>กลับ</button>}
+        <button type="button" className="btn-ghost" onClick={onExit}>เมนู</button>
         <h1>ชักเย่อคณิต</h1>
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clock}</span>}
         <button className="btn-ghost" aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'}

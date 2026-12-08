@@ -61,6 +61,8 @@ input {
   position: relative;
 }
 
+.app-shell:fullscreen { background: radial-gradient(circle at 20% 10%, #242f6b 0%, #101738 45%, #070b1a 100%); overflow: auto; }
+
 .top-utility-bar {
   position: fixed;
   top: 14px;
@@ -86,6 +88,20 @@ input {
 
 .icon-pill:hover {
   background: rgba(30, 41, 82, 0.95);
+}
+
+@media (max-width: 400px) {
+  .top-utility-bar {
+    right: 8px;
+    gap: 5px;
+  }
+
+  .top-utility-bar .icon-pill {
+    gap: 3px;
+    padding-inline: 5px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
 }
 
 .container {

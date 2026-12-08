@@ -9,6 +9,7 @@ import { LobbyScreen } from '../../screens/LobbyScreen';
 import { QuizScreen } from '../../screens/QuizScreen';
 import { BattleScreen } from '../../screens/BattleScreen';
 import { ResultsScreen } from '../../screens/ResultsScreen';
+import { FullscreenButton } from '../../components/FullscreenButton';
 import { LocalDuel } from './LocalDuel';
 
 const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
@@ -36,6 +37,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
   const [pendingAction, setPendingAction] = useState<PendingRoomAction | null>(null);
   const pendingActionRef = useRef<PendingRoomAction | null>(null);
   const [localDuel, setLocalDuel] = useState(false);
+  const shellRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     pendingActionRef.current = pendingAction;
@@ -269,25 +271,32 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     setMuted(next);
   };
 
-  if (localDuel) return <LocalDuel onExit={() => setLocalDuel(false)} />;
+  if (localDuel) return <LocalDuel onBack={() => setLocalDuel(false)} onExit={onExit} />;
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" ref={shellRef}>
       <div className="top-utility-bar">
+        {room && (
+          <button type="button" className="icon-pill" onClick={handleLeave}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            กลับ
+          </button>
+        )}
         <button
+          type="button"
           className="icon-pill"
           onClick={() => {
             handleLeave();
             onExit();
           }}
         >
-          <ArrowLeft size={16} />
-          เมนูเกม
+          เมนู
         </button>
         <button className="icon-pill" onClick={toggleMute} aria-label="ปิดเสียงเกม" aria-pressed={muted}>
           {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           {muted ? 'เปิดเสียง' : 'ปิดเสียง'}
         </button>
+        <FullscreenButton targetRef={shellRef} className="icon-pill" withIcon />
       </div>
 
       {!room && (

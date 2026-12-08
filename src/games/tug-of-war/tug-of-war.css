@@ -15,7 +15,7 @@
   max-width: calc((100dvh - var(--tug-vertical-space)) * 16 / 9 + 2 * var(--tug-panel-width) + 24px);
   margin-inline: auto;
 }
-.tug-header { display: flex; align-items: center; gap: clamp(6px, 1vw, 16px); margin-bottom: 12px; }
+.tug-header { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(6px, 1vw, 16px); margin-bottom: 12px; }
 .tug-header h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.45rem); }
 .tug-timer { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
 .tug-fullscreen { margin-left: auto; white-space: nowrap; }
@@ -52,9 +52,10 @@
   overflow-wrap: anywhere;
 }
 .tug-panel small { display: block; margin: 0 0 6px; }
-.tug-shape { display: block; width: 78px; height: 45px; margin: 0 auto 12px; background: var(--team); }
-.tug-shape-square { width: 45px; }
-.tug-shape-triangle { width: 80px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* gold, not --team: a team-coloured shape blends into the panel and looks like an empty box */
+.tug-shape { display: block; width: 120px; height: 72px; margin: 0 auto 14px; background: #ffc533; border-radius: 4px; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.tug-shape-square { width: 80px; height: 80px; }
+.tug-shape-triangle { width: 110px; height: 80px; border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .tug-question-table { width: calc(100% - 24px); margin: 0 auto 10px; border-collapse: collapse; background: #fff; }
 .tug-question-table th, .tug-question-table td { padding: 4px; border: 1px solid currentColor; }
 .tug-panel-note { margin: 12px 4px 0; }
