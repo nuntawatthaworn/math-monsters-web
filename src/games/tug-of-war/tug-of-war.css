@@ -10,7 +10,7 @@
 }
 .tug-game-playing { --tug-vertical-space: 98px; }
 .tug-game:fullscreen { background: #10193a; overflow: auto; }
-.tug-header, .tug-board {
+.tug-board {
   width: 100%;
   max-width: calc((100dvh - var(--tug-vertical-space)) * 16 / 9 + 2 * var(--tug-panel-width) + 24px);
   margin-inline: auto;
@@ -168,7 +168,7 @@
 .tug-result h2 { margin: 4px 0 10px; }
 .tug-result .tug-modes { justify-content: center; }
 @media (max-width: 760px) {
-  .tug-header, .tug-board { max-width: 100%; }
+  .tug-board { max-width: 100%; }
   .tug-header .btn-ghost { padding-inline: 9px; }
   .tug-header h1 { font-size: clamp(1.2rem, 5vw, 1.65rem); }
   .tug-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -180,7 +180,6 @@
 }
 @media (max-height: 500px) and (orientation: landscape) and (min-width: 640px) {
   .tug-game { --tug-vertical-space: 105px; --tug-panel-width: clamp(112px, 16vw, 160px); }
-  .tug-header, .tug-board { max-width: calc((100dvh - var(--tug-vertical-space)) * 16 / 9 + 2 * var(--tug-panel-width) + 24px); }
   .tug-board { grid-template-columns: var(--tug-panel-width) minmax(0, 1fr) var(--tug-panel-width); }
   .tug-center { grid-column: auto; grid-row: auto; }
   .tug-panel { min-height: 0; }

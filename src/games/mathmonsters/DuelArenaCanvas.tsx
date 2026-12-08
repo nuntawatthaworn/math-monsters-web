@@ -18,9 +18,17 @@ import {
 import { soundManager } from '../../engine/soundManager';
 import { drawArenaCrowd } from '../../engine/arenaCrowd';
 import { shouldFlipBattleSprite } from '../../engine/battleSpriteFacing';
+import {
+  drawEvolutionEnergy,
+  evolutionCoverAmount,
+  EVOLUTION_AURA_SRC,
+  EVOLUTION_DURATION,
+  EVOLUTION_REVEAL_AT,
+} from '../../engine/skillPresentation';
 
 export type DuelSide = 'left' | 'right';
 type Action = { kind: MonsterActionKind; startedAt: number; motion?: AttackMotionStyle } | null;
+type Evolution = { to: number; startedAt: number };
 
 export interface DuelView {
   left: { monster: string; form: number };
@@ -54,9 +62,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
     canvas.width = W * dpr;
     canvas.height = H * dpr;
 
-    const fighters = SIDES.map((side) => {
-      const { monster, form } = viewRef.current[side];
-      const mon = getMonster(monster);
+    const makeFighter = (side: DuelSide, mon: ReturnType<typeof getMonster>, form: number) => {
       const skill = mon.skills[form];
       const size = 225 * FORM_DISPLAY_SCALE[form];
       const x = side === 'left' ? W * 0.16 : W * 0.84;
@@ -71,14 +77,24 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
         img: getCachedImage(mon.sprites[form]),
         flip: shouldFlipBattleSprite(mon.id, form, side === 'left' ? 'right' : 'left'),
       };
-    });
-    const [L, R] = fighters;
-    const half = (R.launchX - L.launchX) / 2;
-    const midX = (L.launchX + R.launchX) / 2;
+    };
+    const fighters = {
+      left: makeFighter('left', getMonster(left.monster), viewRef.current.left.form),
+      right: makeFighter('right', getMonster(right.monster), viewRef.current.right.form),
+    };
+    type Fighter = ReturnType<typeof makeFighter>;
+    for (const { mon } of Object.values(fighters)) {
+      mon.sprites.forEach((src, form) => {
+        getCachedImage(src);
+        getReadySpriteSheet(mon.id, form);
+      });
+    }
+    const evolutionAtlas = getCachedImage(EVOLUTION_AURA_SRC);
+    const evolutions: Record<DuelSide, Evolution | null> = { left: null, right: null };
 
     const actions: Record<DuelSide, Action> = { left: null, right: null };
     const projectiles: SkillEffect[] = [];
-    const pendingHits: { at: number; from: (typeof fighters)[number]; to: (typeof fighters)[number] }[] = [];
+    const pendingHits: { at: number; from: Fighter; to: Fighter }[] = [];
     let seenShot = viewRef.current.shots.at(-1)?.id ?? 0;
     let finished = false;
     let pos = viewRef.current.push;
@@ -87,7 +103,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
     let last = performance.now() / 1000;
     let raf = 0;
 
-    const beam = (x0: number, x1: number, f: (typeof fighters)[number], now: number) => {
+    const beam = (x0: number, x1: number, f: Fighter, now: number) => {
       const width = 16 + 5 * Math.sin(now * 14 + (f.side === 'left' ? 0 : 2));
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -111,6 +127,24 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       const dt = Math.min(0.05, Math.max(0.001, now - last));
       last = now;
       const v = viewRef.current;
+      for (const side of SIDES) {
+        const { mon, form } = fighters[side];
+        const targetForm = v[side].form;
+        const evolution = evolutions[side];
+        if (targetForm !== (evolution?.to ?? form)) {
+          evolutions[side] = { to: targetForm, startedAt: now };
+          soundManager.playEvolve(mon.skills[targetForm].tier);
+        } else if (evolution) {
+          const elapsed = now - evolution.startedAt;
+          if (elapsed >= EVOLUTION_REVEAL_AT && form !== evolution.to) {
+            fighters[side] = makeFighter(side, mon, evolution.to);
+          }
+          if (elapsed >= EVOLUTION_DURATION) evolutions[side] = null;
+        }
+      }
+      const { left: L, right: R } = fighters;
+      const half = (R.launchX - L.launchX) / 2;
+      const midX = (L.launchX + R.launchX) / 2;
       pos += (v.push - pos) * Math.min(1, dt * 6);
       const cx = midX + pos * half;
 
@@ -201,20 +235,36 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       ambientAcc += dt;
       if (ambientAcc > 0.18) {
         ambientAcc = 0;
-        for (const f of fighters) spawnElementalParticles(particlesRef.current, f.mon.element, f.x, FOOT_Y - 80, 75, 1, false, f.skill);
+        for (const side of SIDES) {
+          const f = fighters[side];
+          if (!evolutions[side]) spawnElementalParticles(particlesRef.current, f.mon.element, f.x, FOOT_Y - 80, 75, 1, false, f.skill);
+        }
       }
 
-      for (const f of fighters) {
+      for (const side of SIDES) {
+        const f = fighters[side];
+        const evolution = evolutions[side];
+        const elapsed = evolution ? now - evolution.startedAt : 0;
+        const targetForm = evolution?.to ?? f.form;
+        const evolutionSize = 225 * FORM_DISPLAY_SCALE[targetForm];
+        const nextSkill = f.mon.skills[targetForm];
+        if (evolution) {
+          drawEvolutionEnergy(ctx, f.x, FOOT_Y, evolutionSize, elapsed, f.mon.element, nextSkill, false, evolutionAtlas);
+        }
         const profile = f.mon.profiles[f.form];
         const sheet = getReadySpriteSheet(f.mon.id, f.form);
         const idle = computeIdlePose(profile.move, (now + (f.side === 'left' ? 0 : 1.3)) * profile.speed, profile.amp, f.form, Boolean(sheet));
-        const action = actions[f.side];
+        const action = evolution ? { kind: 'evolve' as const, startedAt: evolution.startedAt } : actions[side];
         const { pose } = applyActionOverlay(idle, action, now, f.form);
+        if (evolution) pose.alpha *= 1 - evolutionCoverAmount(elapsed);
         const out = f.side === 'left'
           ? pose
           : { ...pose, dx: -pose.dx, rot: -pose.rot };
         if (action?.kind === 'attack') out.dx = 0;
         drawMonsterSprite(ctx, f.img, profile, f.mon.element, f.x, FOOT_Y, f.size, out, f.flip, now, true, sheet);
+        if (evolution) {
+          drawEvolutionEnergy(ctx, f.x, FOOT_Y, evolutionSize, elapsed, f.mon.element, nextSkill, true, evolutionAtlas);
+        }
       }
 
       for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -226,8 +276,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
 
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-    // Redraw loop restarts only when a fighter or its form changes; everything else flows through viewRef.
-  }, [left.monster, left.form, right.monster, right.form]);
+  }, [left.monster, right.monster]);
 
   return <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 16 }} />;
 };

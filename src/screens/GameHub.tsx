@@ -16,7 +16,7 @@ export const GameHub: React.FC<{
   const [prog, setProg] = useState<{ p: number; ok: boolean | null }>({ p: 0, ok: null });
   useEffect(() => {
     let alive = true;
-    const urls = [...new Set(GAMES.flatMap((g) => g.preload ?? []))];
+    const urls = [...new Set(['/assets/game-hub-classroom.webp', ...GAMES.flatMap((g) => g.preload ?? [])])];
     warmCache(urls, (p) => alive && setProg((s) => ({ ...s, p }))).then((ok) => alive && setProg({ p: ok ? 1 : 0, ok }));
     return () => {
       alive = false;

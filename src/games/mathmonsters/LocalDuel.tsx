@@ -177,8 +177,10 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
   return (
     <main ref={screenRef} className={`tug-game${match ? ' tug-game-playing' : ''}`}>
       <header className="tug-header">
-        <button type="button" className="btn-ghost" onClick={onBack}>กลับ</button>
-        <button type="button" className="btn-ghost" onClick={onExit}>เมนู</button>
+        <nav className="game-nav" aria-label="เมนูเกม">
+          <button type="button" className="btn-ghost" onClick={onBack}>กลับ</button>
+          <button type="button" className="btn-ghost" onClick={onExit}>เมนู</button>
+        </nav>
         <h1>Math Monsters · 2 ผู้เล่น</h1>
         {match?.target != null && <span className="tug-timer" style={{ marginRight: 8 }}>🎯 {match.target}</span>}
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clockText(seconds)}</span>}

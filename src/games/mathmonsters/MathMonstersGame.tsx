@@ -283,27 +283,31 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
   return (
     <div className="app-shell" ref={shellRef}>
       <div className="top-utility-bar">
-        {room && (
-          <button type="button" className="icon-pill" onClick={handleLeave}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            กลับ
+        <nav className="game-nav" aria-label="เมนูเกม">
+          {room && (
+            <button type="button" className="icon-pill" onClick={handleLeave}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              กลับ
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-pill"
+            onClick={() => {
+              handleLeave();
+              onExit();
+            }}
+          >
+            เมนู
           </button>
-        )}
-        <button
-          type="button"
-          className="icon-pill"
-          onClick={() => {
-            handleLeave();
-            onExit();
-          }}
-        >
-          เมนู
-        </button>
-        <button className="icon-pill" onClick={toggleMute} aria-label="ปิดเสียงเกม" aria-pressed={muted}>
-          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          {muted ? 'เปิดเสียง' : 'ปิดเสียง'}
-        </button>
-        <FullscreenButton targetRef={shellRef} className="icon-pill" withIcon />
+        </nav>
+        <div className="top-utility-actions">
+          <button className="icon-pill" onClick={toggleMute} aria-label="ปิดเสียงเกม" aria-pressed={muted}>
+            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            {muted ? 'เปิดเสียง' : 'ปิดเสียง'}
+          </button>
+          <FullscreenButton targetRef={shellRef} className="icon-pill" withIcon />
+        </div>
       </div>
 
       {!room && (

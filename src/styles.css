@@ -66,11 +66,16 @@ input {
 .top-utility-bar {
   position: fixed;
   top: 14px;
-  right: 16px;
+  inset-inline: 16px;
   z-index: 50;
   display: flex;
+  justify-content: space-between;
   gap: 8px;
+  pointer-events: none;
 }
+
+.game-nav, .top-utility-actions { display: flex; align-items: center; gap: inherit; }
+.top-utility-bar > * { pointer-events: auto; }
 
 .icon-pill {
   display: inline-flex;
@@ -92,7 +97,7 @@ input {
 
 @media (max-width: 400px) {
   .top-utility-bar {
-    right: 8px;
+    inset-inline: 8px;
     gap: 5px;
   }
 
@@ -780,7 +785,23 @@ input {
 }
 
 /* ---------- Game hub ---------- */
-.hub { min-height: 100vh; }
+.hub {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  background: #182c28;
+}
+
+.hub::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 335px;
+  background:
+    linear-gradient(rgb(16 31 29 / .4), rgb(16 31 29 / .25) 67%, #182c28 93%),
+    url('/assets/game-hub-classroom.webp') left bottom / cover no-repeat;
+}
 
 .hub-bar {
   display: flex;
@@ -788,7 +809,8 @@ input {
   justify-content: space-between;
   gap: 12px;
   padding: 14px clamp(16px, 4vw, 40px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgb(19 36 33 / .94);
+  border-bottom: 1px solid rgb(255 227 184 / .24);
 }
 
 .hub-brand { font-size: 1.15rem; font-weight: 800; }
@@ -819,25 +841,31 @@ input {
 
 .hub-out:hover { background: rgba(255, 255, 255, 0.08); }
 
-.hub-layout { display: grid; grid-template-columns: minmax(0, 1fr) min(68vw, 1100px) minmax(0, 1fr); }
 .hub-teacher {
-  align-self: start;
-  justify-self: center;
-  width: min(97%, 360px);
-  height: min(75dvh, 700px);
-  margin-top: clamp(24px, 5dvh, 56px);
-  filter: drop-shadow(0 14px 24px rgb(0 0 0 / .32));
+  display: block;
+  position: relative;
+  width: 64px;
+  margin: 14px 0 12px clamp(36px, 11vw, 110px);
 }
-.hub-teacher img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hub-main { min-width: 0; padding: 40px clamp(16px, 3vw, 40px) 64px; }
-.hub-main h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.2; }
-.hub-sub { margin-top: 6px; color: var(--muted); }
-
-@media (max-width: 760px) {
-  .hub-layout { grid-template-columns: minmax(0, 1fr); }
-  .hub-teacher { height: 175px; margin-top: 14px; }
-  .hub-main { padding-top: 12px; }
+.hub-teacher::before {
+  content: '';
+  position: absolute;
+  inset: auto 22% 2.5%;
+  height: 2.5%;
+  background: radial-gradient(ellipse, rgb(34 22 14 / .76), transparent 72%);
 }
+.hub-teacher img { position: relative; display: block; width: 100%; height: auto; }
+.hub-main {
+  margin: 0 clamp(8px, 3vw, 32px) 24px;
+  padding: clamp(14px, 3vw, 28px);
+  border: 6px solid #96613d;
+  border-radius: 4px;
+  background: #29453c;
+  box-shadow: inset 0 0 24px #152c25, 0 8px 24px rgb(0 0 0 / .3);
+}
+.hub-main h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.hub-main :is(h1, .hub-sub, .hub-offline-text) { text-shadow: 0 2px 5px #101f1c; }
+.hub-sub { margin-top: 6px; color: #f3ebd9; }
 
 .hub-grid {
   margin-top: 28px;
@@ -853,8 +881,8 @@ input {
   padding: 0;
   overflow: hidden;
   border-radius: 22px;
-  background: var(--card);
-  border: 1px solid var(--card-border);
+  background: #203731;
+  border: 1px solid rgb(255 227 184 / .28);
   color: inherit;
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
   transition: transform 0.18s ease, border-color 0.18s ease;
@@ -903,9 +931,10 @@ input {
   justify-content: center;
   gap: 6px;
   text-align: center;
-  border: 2px dashed rgba(255, 255, 255, 0.16);
+  background: rgb(26 46 41 / .92);
+  border: 2px dashed rgb(255 227 184 / .38);
   border-radius: 22px;
-  color: var(--muted);
+  color: #f3ebd9;
 }
 
 .hub-soon strong { color: var(--text); }
@@ -922,5 +951,61 @@ input {
 
 .hub-offline { margin: 0 0 16px; max-width: 520px; }
 .hub-offline-text { font-size: 14px; margin-bottom: 6px; }
-.hub-offline-bar { height: 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.12); overflow: hidden; }
+.hub-offline-bar { height: 12px; border-radius: 999px; background: #192d28; overflow: hidden; }
 .hub-offline-bar > div { height: 100%; background: #42cf69; transition: width 0.3s; }
+
+@media (min-width: 1050px) {
+  .hub {
+    /* Coordinates of the inner chalkboard in the classroom artwork. */
+    --hub-scene-height: max(900px, calc(100dvh / .8));
+    --hub-scene-width: max(112%, min(124%, calc(var(--hub-scene-height) * 1.45)));
+    --hub-board-left: calc((100% - var(--hub-scene-width)) / 2 + var(--hub-scene-width) * .222);
+    min-height: max(100dvh, calc(var(--hub-scene-height) * .8));
+  }
+
+  .hub::before {
+    height: calc(var(--hub-scene-height) * .8);
+    background:
+      linear-gradient(180deg, rgb(16 31 29 / .38), transparent 72%),
+      url('/assets/game-hub-classroom.webp') center top / var(--hub-scene-width) var(--hub-scene-height) no-repeat;
+  }
+
+  .hub-bar { position: absolute; inset: 0 0 auto; }
+  .hub-layout { display: flow-root; }
+  .hub-main {
+    width: calc(var(--hub-scene-width) * .614);
+    margin: calc(var(--hub-scene-height) * .134) 0 0 var(--hub-board-left);
+    padding: clamp(12px, 1.2vw, 20px) clamp(15px, 2vw, 36px);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .hub-main h1 { font-size: clamp(1.6rem, 2.25vw, 2.4rem); }
+  .hub-sub { margin-top: 2px; }
+  .hub-offline { margin-bottom: 0; }
+  .hub-offline-text { margin-bottom: 3px; }
+  .hub-offline-bar { height: 8px; }
+
+  .hub-teacher {
+    position: absolute;
+    top: calc(var(--hub-scene-height) * .804);
+    right: calc(100% - var(--hub-board-left) + clamp(4px, 1.1vw, 22px));
+    translate: 0 -100%;
+    width: min(calc(var(--hub-board-left) * .87), calc(var(--hub-scene-height) * .2), 220px);
+    margin: 0;
+  }
+
+  .hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.35vw, 22px);
+    margin-top: 12px;
+  }
+  .hub-card, .hub-soon { border-radius: 14px; }
+  .hub-cover { height: clamp(92px, min(9vw, calc(var(--hub-scene-height) * .14)), 160px); }
+  .hub-body { flex: 1; gap: 4px; padding: 8px 12px 12px; }
+  .hub-title { font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.25; }
+  .hub-desc { font-size: 0.85rem; line-height: 1.4; }
+  .hub-chip { padding: 2px 7px; font-size: 0.72rem; }
+  .hub-play { margin-top: auto; padding: 5px 15px; border-radius: 8px; }
+  .hub-soon { min-height: 0; padding: 12px; }
+}
