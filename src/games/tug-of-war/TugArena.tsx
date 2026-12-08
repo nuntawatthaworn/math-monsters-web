@@ -6,6 +6,10 @@ const ART = '/assets/arena/school-tug-of-war-';
 const WIDTH = 960;
 const HEIGHT = 540;
 const MATCH_SPRITES = `${ART}match-whole.webp`;
+const VICTORY_SPRITES = `${ART}victory.webp`;
+const VICTORY_COLS = 8;
+const VICTORY_ROWS = 4;
+const VICTORY_WINNERS = 4;
 const FRAME_COUNT = 96;
 const FRAME_MS = 18;
 const AMBIENT_FRAME_MS = 24;
@@ -101,14 +105,151 @@ function drawGrandstand(ctx: CanvasRenderingContext2D, crowd: HTMLImageElement, 
 }
 
 type TugPull = { id: number; side: 'blue' | 'red'; lead: number };
+export type TugTeam = 'blue' | 'red';
 export type TugMotion = { lead: number; pulls: readonly TugPull[] };
 
-export function TugArena({ motion, clock }: { motion: TugMotion; clock: string }) {
+function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string, alpha: number) {
+  if (alpha <= 0.02) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4;
+    const r = i % 2 === 0 ? radius : radius * 0.36;
+    const px = x + Math.cos(angle) * r;
+    const py = y + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawVictoryTeam(
+  ctx: CanvasRenderingContext2D,
+  sprites: HTMLImageElement,
+  winner: TugTeam,
+  seconds: number,
+  reduced: boolean,
+) {
+  if (!sprites.naturalWidth) return;
+  const cellW = sprites.naturalWidth / VICTORY_COLS;
+  const cellH = sprites.naturalHeight / VICTORY_ROWS;
+  const baseCol = winner === 'blue' ? 0 : VICTORY_WINNERS;
+  const drawW = 172;
+  const drawH = (drawW * cellH) / cellW;
+  const groundY = 496;
+  const startX = 246;
+  const gapX = 156;
+  const accent = winner === 'blue' ? '#60a5fa' : '#fb7185';
+
+  // Sunny celebratory spotlight on the grass behind the winning team
+  const glow = ctx.createRadialGradient(WIDTH / 2, 430, 30, WIDTH / 2, 440, 330);
+  glow.addColorStop(0, winner === 'blue' ? 'rgba(191, 219, 254, 0.38)' : 'rgba(254, 205, 211, 0.38)');
+  glow.addColorStop(0.55, 'rgba(254, 240, 138, 0.18)');
+  glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(110, 250, WIDTH - 220, 280);
+
+  for (let i = 0; i < VICTORY_WINNERS; i++) {
+    const centerX = startX + i * gapX;
+    const cycle = (seconds * 1.55 + i * 0.23) % 1;
+
+    let frame = i % 2 === 0 ? 3 : 2;
+    let jumpRatio = 0;
+    let scaleX = 1;
+    let scaleY = 1;
+
+    if (!reduced) {
+      if (cycle < 0.16) {
+        // Crouch anticipation before jumping
+        const t = cycle / 0.16;
+        const squash = Math.sin(t * Math.PI);
+        frame = 0;
+        jumpRatio = 0;
+        scaleX = 1 + 0.045 * squash;
+        scaleY = 1 - 0.055 * squash;
+      } else if (cycle < 0.84) {
+        // Airborne jump arc
+        const airT = (cycle - 0.16) / 0.68;
+        jumpRatio = Math.sin(airT * Math.PI);
+        frame = airT < 0.36 ? 1 : airT < 0.78 ? 2 : 3;
+        scaleX = 1 - 0.025 * jumpRatio;
+        scaleY = 1 + 0.03 * jumpRatio;
+      } else {
+        // Happy landing bounce
+        const landT = (cycle - 0.84) / 0.16;
+        const squash = Math.sin(landT * Math.PI);
+        frame = 3;
+        jumpRatio = 0;
+        scaleX = 1 + 0.03 * squash;
+        scaleY = 1 - 0.035 * squash;
+      }
+    }
+
+    const jumpOffset = jumpRatio * 38;
+
+    // Dynamic shadow on the grass that shrinks as the kid leaps higher
+    ctx.save();
+    ctx.fillStyle = `rgba(34, 72, 24, ${(0.3 * (1 - 0.48 * jumpRatio)).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(
+      centerX,
+      groundY,
+      44 * (1 - 0.34 * jumpRatio),
+      10.5 * (1 - 0.3 * jumpRatio),
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+    ctx.restore();
+
+    const w = drawW * scaleX;
+    const h = drawH * scaleY;
+    // Foot baseline inside the 336px cell sits near 93% of cellH
+    const footAnchor = h * 0.93;
+    const drawX = centerX - w / 2;
+    const drawY = groundY - footAnchor - jumpOffset;
+
+    ctx.drawImage(
+      sprites,
+      (baseCol + i) * cellW,
+      frame * cellH,
+      cellW,
+      cellH,
+      drawX,
+      drawY,
+      w,
+      h,
+    );
+
+    if (!reduced && jumpRatio > 0.45) {
+      const burst = (jumpRatio - 0.45) / 0.55;
+      drawSparkle(ctx, centerX - 54, drawY + 46 - burst * 8, 9 + burst * 4, '#fde047', burst * 0.95);
+      drawSparkle(ctx, centerX + 54, drawY + 38 - burst * 10, 8 + burst * 3.5, accent, burst * 0.9);
+    }
+  }
+}
+
+export function TugArena({
+  motion,
+  clock,
+  winner = null,
+}: {
+  motion: TugMotion;
+  clock: string;
+  winner?: TugTeam | null;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const motionRef = useRef(motion);
   const clockRef = useRef(clock);
+  const winnerRef = useRef(winner);
   useEffect(() => { motionRef.current = motion; }, [motion]);
   useEffect(() => { clockRef.current = clock; }, [clock]);
+  useEffect(() => { winnerRef.current = winner; }, [winner]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -130,6 +271,7 @@ export function TugArena({ motion, clock }: { motion: TugMotion; clock: string }
     const field = getCachedImage(TUG_FIELD);
     const crowd = getCachedImage(`${ART}stadium-crowd.webp`);
     const matchSprites = getCachedImage(MATCH_SPRITES);
+    const victorySprites = getCachedImage(VICTORY_SPRITES);
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let raf = 0;
@@ -188,10 +330,13 @@ export function TugArena({ motion, clock }: { motion: TugMotion; clock: string }
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       if (field.naturalWidth) ctx.drawImage(field, 0, 0, WIDTH, HEIGHT);
 
+      const activeWinner = winnerRef.current;
       drawClockTower(ctx, clockRef.current);
-      drawGrandstand(ctx, crowd, seconds, reduced);
+      drawGrandstand(ctx, crowd, activeWinner && !reduced ? seconds * 1.45 : seconds, reduced);
 
-      if (matchSprites.naturalWidth) {
+      if (activeWinner && victorySprites.naturalWidth) {
+        drawVictoryTeam(ctx, victorySprites, activeWinner, seconds, reduced);
+      } else if (matchSprites.naturalWidth) {
         const frameWidth = matchSprites.naturalWidth / ATLAS_COLUMNS;
         const frameHeight = matchSprites.naturalHeight / ATLAS_ROWS;
         // The atlas stores blue's pull first and red's pull second. Both start in the same stance.
@@ -211,7 +356,11 @@ export function TugArena({ motion, clock }: { motion: TugMotion; clock: string }
     };
   }, []);
 
+  const arenaLabel = winner
+    ? `สนามชักเย่อ ${winner === 'blue' ? 'ทีมฟ้า' : 'ทีมแดง'} 4 คนกระโดดดีใจฉลองชัยชนะหน้ากองเชียร์บนสแตนด์`
+    : 'สนามชักเย่อ ทีมฟ้าและทีมแดงทีมละ 4 คน มีกองเชียร์ 20 คนบนสแตนด์สามแถว';
+
   return <canvas className="tug-field" ref={canvasRef} role="img"
-    aria-label="สนามชักเย่อ ทีมฟ้าและทีมแดงทีมละ 4 คน มีกองเชียร์ 20 คนบนสแตนด์สามแถว"
+    aria-label={arenaLabel}
   />;
 }

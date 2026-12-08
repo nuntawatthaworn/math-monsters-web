@@ -231,13 +231,17 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         {renderTeam('blue')}
         <div className="tug-center">
           <div className="tug-stage">
-            <TugArena motion={match.motion} clock={clock} />
+            <TugArena motion={match.motion} clock={clock} winner={winner} />
             {winner && (
               <div className={`tug-victory tug-victory-${winner}`} aria-hidden="true">
                 <div className="tug-confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
-                <span className="tug-trophy">🏆</span>
-                <strong>{TEAM_NAMES[winner]}ชนะ!</strong>
-                <small>{blueScore} : {redScore}</small>
+                <div className="tug-victory-banner">
+                  <span className="tug-trophy">🏆</span>
+                  <div className="tug-victory-copy">
+                    <strong>{TEAM_NAMES[winner]}ชนะ!</strong>
+                    <small>{blueScore} : {redScore}</small>
+                  </div>
+                </div>
               </div>
             )}
           </div>
