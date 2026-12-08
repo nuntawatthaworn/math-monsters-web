@@ -12,6 +12,7 @@ import { ResultsScreen } from '../../screens/ResultsScreen';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { LocalDuel } from './LocalDuel';
 import { useIsAdmin } from '../../data/adminContext';
+import { auth } from '../../data/auth';
 
 const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
 
@@ -143,6 +144,10 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     startWakeTracking();
 
     const socket = io(serverUrl || '/', {
+      // the server checks this token to know whether the signed-in user is an admin
+      auth: (cb) => {
+        auth.getAccessToken().then((token) => cb({ token }), () => cb({ token: null }));
+      },
       transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 1000,

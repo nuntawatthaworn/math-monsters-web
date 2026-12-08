@@ -30,6 +30,10 @@ export const supabaseAuth: AuthApi = {
   async signOut() {
     await supabase.auth.signOut();
   },
+  async getAccessToken() {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  },
   onSessionChange(cb) {
     // report the user at once (isAdmin false), then again once the role is known
     const report = (s: Session | null) => {

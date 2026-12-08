@@ -9,6 +9,8 @@ export interface AppUser {
 export interface AuthApi {
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
+  /** Current session's access token for the server to verify (null when signed out). */
+  getAccessToken(): Promise<string | null>;
   /** Calls cb immediately with the current user (or null), then on every change. Returns unsubscribe. */
   onSessionChange(cb: (user: AppUser | null) => void): () => void;
 }

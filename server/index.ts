@@ -6,6 +6,7 @@ import cors from 'cors';
 import { Server, type Socket } from 'socket.io';
 import type { MathOp } from '../shared/config';
 import { RoomManager } from './roomManager';
+import { isAdminToken } from './adminAuth';
 
 const PORT = Number(process.env.PORT) || 3001;
 const rawCorsOrigin = process.env.CORS_ORIGIN?.trim();
@@ -92,6 +93,12 @@ function isLocalSocket(socket: Socket): boolean {
 }
 
 io.on('connection', (socket) => {
+  // admin status comes from the client's Supabase token; checked once per connection
+  socket.data.isAdmin = false;
+  void isAdminToken(socket.handshake.auth?.token).then((isAdmin) => {
+    socket.data.isAdmin = isAdmin;
+  });
+
   socket.on(
     'room:create',
     (payload: { name: string; isSolo: boolean }, cb?: (res: unknown) => void) => {
@@ -138,7 +145,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('quiz:debugAddScore', (amount?: number) => {
-    if (!isLocalSocket(socket)) return;
+    if (!isLocalSocket(socket) && !socket.data.isAdmin) return;
     rooms.debugAddScore(socket, amount);
   });
 
