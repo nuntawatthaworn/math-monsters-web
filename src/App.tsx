@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { auth, authConfigured, type AppUser } from './data/auth';
+import { AdminContext } from './data/adminContext';
 import { GatedGame } from './games/GatedGame';
 import { GAMES } from './games/registry';
 import { GameHub } from './screens/GameHub';
@@ -25,9 +26,13 @@ export const App: React.FC = () => {
   if (!user) return <LoginScreen />;
 
   const game = GAMES.find((g) => g.id === gameId);
-  return game ? (
-    <GatedGame key={game.id} game={game} onExit={() => setGameId(null)} />
-  ) : (
-    <GameHub user={user} onPlay={setGameId} onSignOut={() => auth.signOut()} />
+  return (
+    <AdminContext.Provider value={user.isAdmin}>
+      {game ? (
+        <GatedGame key={game.id} game={game} onExit={() => setGameId(null)} />
+      ) : (
+        <GameHub user={user} onPlay={setGameId} onSignOut={() => auth.signOut()} />
+      )}
+    </AdminContext.Provider>
   );
 };

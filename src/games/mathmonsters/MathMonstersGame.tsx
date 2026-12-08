@@ -11,6 +11,7 @@ import { BattleScreen } from '../../screens/BattleScreen';
 import { ResultsScreen } from '../../screens/ResultsScreen';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { LocalDuel } from './LocalDuel';
+import { useIsAdmin } from '../../data/adminContext';
 
 const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
 
@@ -48,6 +49,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
       ? new URLSearchParams(window.location.search).get('room')?.toUpperCase() ?? ''
       : '';
 
+  const isAdmin = useIsAdmin();
   const isLocalEnv =
     typeof window !== 'undefined' &&
     (() => {
@@ -333,7 +335,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
           lastResult={lastResult}
           onSubmitAnswer={handleSubmitAnswer}
           onEndQuizEarly={handleEndQuizEarly}
-          onDebugAddScore={isLocalEnv ? handleDebugAddScore : undefined}
+          onDebugAddScore={isLocalEnv || isAdmin ? handleDebugAddScore : undefined}
         />
       )}
 

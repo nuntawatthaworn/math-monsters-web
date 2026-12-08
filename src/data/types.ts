@@ -2,6 +2,8 @@ export interface AppUser {
   id: string;
   email: string;
   name: string;
+  /** true when profiles.role_id points to the 'admin' row in public.roles */
+  isAdmin: boolean;
 }
 
 export interface AuthApi {

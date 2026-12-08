@@ -4,6 +4,7 @@ import { MONSTERS, getMonster } from '../../../shared/monsters';
 import { DurationPicker } from '../../components/DurationPicker';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { soundManager } from '../../engine/soundManager';
+import { useIsAdmin } from '../../data/adminContext';
 import { formatTugNumber, makeTugQuestion, type TugQuestion, type TugQuestionSettings } from '../tug-of-war/tugQuestions';
 // shortcut: reuses the tug-of-war panel/setup styles instead of a duel-specific stylesheet; split them out if the two games' looks diverge
 import '../tug-of-war/tug-of-war.css';
@@ -32,6 +33,7 @@ const lead = (left: number, right: number): DuelSide | 'draw' => (left > right ?
 const clockText = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBack, onExit }) => {
+  const isAdmin = useIsAdmin();
   const [monsters, setMonsters] = useState<Record<DuelSide, string>>(() => {
     const a = Math.floor(Math.random() * MONSTERS.length);
     return { left: MONSTERS[a].id, right: MONSTERS[(a + 1 + Math.floor(Math.random() * (MONSTERS.length - 1))) % MONSTERS.length].id };
@@ -165,7 +167,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
           const showing = !!state && now < state.feedbackUntil;
           return <p className={`tug-feedback${showing && state?.tone ? ` tug-feedback-${state.tone}` : ''}`} role="status">{showing ? state?.feedback : ''}</p>;
         })()}
-        {import.meta.env.DEV && live && state && (
+        {(import.meta.env.DEV || isAdmin) && live && state && (
           <button type="button" className="btn-ghost" style={{ color: 'inherit', border: '1px dashed currentColor' }} disabled={formOf(state.correct) >= 3} onClick={() => evolve(side)}>🧪 พัฒนาร่าง (เทส)</button>
         )}
       </section>
