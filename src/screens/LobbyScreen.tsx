@@ -24,6 +24,7 @@ import {
 } from '../../shared/config';
 import { getMonster, MONSTERS } from '../../shared/monsters';
 import type { RoomSnapshot } from '../../shared/types';
+import { DurationPicker } from '../components/DurationPicker';
 import { MonsterStage, type MonsterStageHandle } from '../components/MonsterStage';
 import { soundManager } from '../engine/soundManager';
 
@@ -302,20 +303,8 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             <div style={{ fontSize: '0.88rem', color: '#94a3b8', marginBottom: 6 }}>
               เวลาทำโจทย์ (นาที)
             </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-              {CONFIG.DURATION_OPTIONS.map((m) => (
-                <button
-                  key={m}
-                  disabled={!isHost}
-                  className={`btn-chip ${room.settings.durationMinutes === m ? 'active' : ''}`}
-                  onClick={() => {
-                    soundManager.playClick();
-                    onSetDuration(m);
-                  }}
-                >
-                  {m} นาที
-                </button>
-              ))}
+            <div style={{ marginBottom: 14 }}>
+              <DurationPicker value={room.settings.durationMinutes} disabled={!isHost} onChange={onSetDuration} />
             </div>
 
             <div style={{ fontSize: '0.88rem', color: '#94a3b8', marginBottom: 6 }}>

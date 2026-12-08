@@ -33,9 +33,9 @@ export interface DuelView {
 }
 
 const W = 900;
-const H = 440;
-const FOOT_Y = H * 0.84;
-const BEAM_Y = FOOT_Y - 95;
+const H = 500;
+const FOOT_Y = 370;
+const BEAM_Y = FOOT_Y + 50; // below the fighters' feet, near the front edge of the stage
 const SIDES: DuelSide[] = ['left', 'right'];
 
 export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
@@ -64,6 +64,9 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
         side, mon, form, skill, size, x,
         launchX: side === 'left' ? x + size * 0.4 : x - size * 0.4,
         launchY: FOOT_Y - (skill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[form]),
+        // where an incoming skill lands on this fighter: the front of its body, at chest height
+        hitX: side === 'left' ? x + size * 0.12 : x - size * 0.12,
+        hitY: FOOT_Y - 110 * FORM_DISPLAY_SCALE[form],
         motion: (skill.motion === 'jelly' || skill.motion === 'stomp' ? skill.motion : 'cast') as AttackMotionStyle,
         img: getCachedImage(mon.sprites[form]),
         flip: shouldFlipBattleSprite(mon.id, form, side === 'left' ? 'right' : 'left'),
@@ -75,6 +78,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
 
     const actions: Record<DuelSide, Action> = { left: null, right: null };
     const projectiles: SkillEffect[] = [];
+    const pendingHits: { at: number; from: (typeof fighters)[number]; to: (typeof fighters)[number] }[] = [];
     let seenShot = viewRef.current.shots.at(-1)?.id ?? 0;
     let finished = false;
     let pos = viewRef.current.push;
@@ -114,14 +118,29 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
         if (shot.id <= seenShot) continue;
         seenShot = shot.id;
         const f = shot.side === 'left' ? L : R;
+        const t = f.side === 'left' ? R : L;
         actions[shot.side] = { kind: 'attack', startedAt: now, motion: f.motion };
         projectiles.push({
           element: f.mon.element, skill: f.skill, startX: f.launchX, startY: f.launchY,
-          targetX: cx, targetY: BEAM_Y, startedAt: now + 0.1, duration: 0.4,
+          // ground skills (stomp) skim the floor; everything else flies to the opponent's chest
+          targetX: t.hitX, targetY: f.motion === 'stomp' ? FOOT_Y - 27 : t.hitY, startedAt: now + 0.1, duration: 0.4,
           fireballRadius: f.mon.profiles[f.form].fireballRadius,
         });
+        pendingHits.push({ at: now + 0.5, from: f, to: t });
         soundManager.playAttack(f.skill.sfx, f.skill.tier, f.side === 'left' ? -0.55 : 0.55);
-        spawnElementalParticles(particlesRef.current, f.mon.element, cx, BEAM_Y, 36, 16, true, f.skill);
+        spawnElementalParticles(particlesRef.current, f.mon.element, f.launchX, f.launchY, 36, 16, true, f.skill);
+      }
+
+      // the opponent reacts (red flash + shake + burst) when the skill arrives
+      for (let i = pendingHits.length - 1; i >= 0; i--) {
+        const h = pendingHits[i];
+        if (now < h.at) continue;
+        pendingHits.splice(i, 1);
+        if (viewRef.current.winner) continue;
+        const busy = actions[h.to.side];
+        if (!busy || busy.kind === 'hit') actions[h.to.side] = { kind: 'hit', startedAt: now };
+        soundManager.playImpact(0.7);
+        spawnElementalParticles(particlesRef.current, h.from.mon.element, h.to.hitX, h.to.hitY, 40, 18, true, h.from.skill);
       }
 
       if (v.winner && !finished) {
@@ -140,6 +159,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       for (const side of SIDES) {
         const a = actions[side];
         if (a?.kind === 'attack' && now - a.startedAt > 0.9) actions[side] = null;
+        if (a?.kind === 'hit' && now - a.startedAt > 0.5) actions[side] = null;
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -151,11 +171,11 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
       ctx.fillRect(0, 0, W, H);
 
-      const floor = ctx.createLinearGradient(0, H * 0.68, 0, H);
+      const floor = ctx.createLinearGradient(0, FOOT_Y - 90, 0, H);
       floor.addColorStop(0, '#334155'); floor.addColorStop(1, '#0f172a');
       ctx.fillStyle = floor;
       ctx.beginPath();
-      ctx.ellipse(W / 2, H * 0.84, W * 0.48, 86, 0, 0, Math.PI * 2);
+      ctx.ellipse(W / 2, FOOT_Y + 10, W * 0.48, 96, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
       ctx.lineWidth = 4;

@@ -15,7 +15,8 @@ export type GamePhase = 'lobby' | 'quiz' | 'battle' | 'results';
 export const CONFIG = {
   MAX_PLAYERS: 20,
   MIN_PLAYERS: 1,
-  DURATION_OPTIONS: [1, 3, 5, 10, 15] as const,
+  DURATION_OPTIONS: [3, 5, 10] as const,
+  MAX_DURATION: 180, // minutes, for custom times
   DEFAULT_DURATION: 3,
   QUESTION_OPS: ['add', 'sub', 'mul', 'div'] as MathOp[],
   POINTS_PER_CORRECT: 1,

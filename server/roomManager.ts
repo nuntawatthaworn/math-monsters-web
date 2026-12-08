@@ -278,7 +278,7 @@ export class RoomManager {
     const ctx = this.getRoomAndPlayer(socket);
     if (!ctx || ctx.room.phase !== 'lobby') return;
     if (ctx.player.id !== ctx.room.hostId) return;
-    if (!(CONFIG.DURATION_OPTIONS as readonly number[]).includes(minutes)) return;
+    if (typeof minutes !== 'number' || !(minutes > 0 && minutes <= CONFIG.MAX_DURATION)) return;
 
     ctx.room.settings.durationMinutes = minutes;
     this.broadcastRoom(ctx.room);

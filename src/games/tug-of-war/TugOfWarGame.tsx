@@ -9,7 +9,7 @@ export { TUG_FIELD } from './TugArena';
 
 const SOLO_ROUND_MS = 30_000;
 const GOAL = 3;
-const DURATION_PRESETS = [5, 10, 15] as const;
+const DURATION_PRESETS = [3, 5, 10] as const;
 const TEAM_NAMES = { blue: 'ทีมฟ้า', red: 'ทีมแดง' } as const;
 type Team = keyof typeof TEAM_NAMES;
 type Mode = 'solo' | 'versus';
