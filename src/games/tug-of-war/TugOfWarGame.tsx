@@ -193,7 +193,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
             )}
             {state.question.table && (
               <table className="tug-question-table">
-                <thead><tr><th scope="col">วัน</th><th scope="col">จำนวนเล่ม</th></tr></thead>
+                <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
                 <tbody>{state.question.table.map(([day, count]) => (
                   <tr key={day}><th scope="row">{day}</th><td>{count}</td></tr>
                 ))}</tbody>
@@ -310,7 +310,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               )}
             </fieldset>
             <label className="tug-setting">
-              บทเรียนคณิตศาสตร์ ป.3 สสวท.
+              หัวข้อคณิตศาสตร์ ป.3
               <select value={topic} onChange={(event) => {
                 const id = event.target.value as TopicId;
                 setTopic(id);

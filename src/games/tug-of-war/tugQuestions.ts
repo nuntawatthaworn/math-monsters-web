@@ -6,7 +6,7 @@ export const TUG_TOPICS = [
   { id: 'add-sub', label: 'การบวกและการลบจำนวนนับไม่เกิน 100,000', operations: ['add', 'sub'] },
   { id: 'time', label: 'เวลา' },
   { id: 'geometry', label: 'รูปเรขาคณิต' },
-  { id: 'data', label: 'แผนภูมิรูปภาพและตารางทางเดียว' },
+  { id: 'data', label: 'ตารางทางเดียว' },
   { id: 'fractions', label: 'เศษส่วน' },
   { id: 'multiply', label: 'การคูณ', operations: ['mul'] },
   { id: 'divide', label: 'การหาร', operations: ['div'] },
@@ -26,6 +26,7 @@ export type TugQuestion = {
   choices: number[];
   graphic?: 'rectangle' | 'square' | 'triangle';
   table?: readonly [string, number][];
+  tableHeaders?: readonly [string, string];
 };
 
 const numbers = new Intl.NumberFormat('en-US');
@@ -125,8 +126,24 @@ function chapterExercise(topic: TopicId): Exercise {
         { label: 'รูปในภาพมีแกนสมมาตรกี่แกน', graphic: 'square', answer: 4 },
         { label: 'รูปในภาพมีแกนสมมาตรกี่แกน', graphic: 'triangle', answer: 1 },
       ]);
-    case 'data':
-      return { label: 'สองวันอ่านหนังสือรวมกี่เล่ม', table: [['จันทร์', a * 2], ['อังคาร', b * 2]], answer: (a + b) * 2 };
+    case 'data': {
+      // distinct values so the "ต่างกัน" questions never have answer 0
+      const x = random(3, 20);
+      let y = random(3, 20);
+      while (y === x) y = random(3, 20);
+      const z = random(3, 20);
+      const days: [string, number][] = [['จันทร์', x], ['อังคาร', y]];
+      const dayHeaders: [string, string] = ['วัน', 'จำนวนเล่ม'];
+      const shopHeaders: [string, string] = ['สินค้า', 'จำนวนที่ขายได้'];
+      const shop: [string, number][] = [['สมุด', x], ['ปากกา', y]];
+      return pick<Exercise>([
+        { label: 'สองวันอ่านหนังสือรวมกี่เล่ม', table: days, tableHeaders: dayHeaders, answer: x + y },
+        { label: 'สองวันนี้อ่านหนังสือต่างกันกี่เล่ม', table: days, tableHeaders: dayHeaders, answer: Math.abs(x - y) },
+        { label: 'สามวันอ่านหนังสือรวมกี่เล่ม', table: [['จันทร์', x], ['อังคาร', y], ['พุธ', z]], tableHeaders: dayHeaders, answer: x + y + z },
+        { label: 'ร้านขายสมุดและปากการวมกันกี่ชิ้น', table: shop, tableHeaders: shopHeaders, answer: x + y },
+        { label: 'ร้านขายสมุดและปากกาต่างกันกี่ชิ้น', table: shop, tableHeaders: shopHeaders, answer: Math.abs(x - y) },
+      ]);
+    }
     case 'fractions': {
       const d = a + b + 1;
       return { label: `${a}/${d} + ${b}/${d} เมื่อเขียนคำตอบโดยใช้ตัวส่วนเดิม ตัวเศษเป็นเท่าไร`, answer: a + b };
