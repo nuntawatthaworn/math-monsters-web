@@ -352,7 +352,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
             <p>ตอบผิดสะสม 2 ข้อ หัก 1 คะแนน {useTarget ? 'ทีมที่ทำคะแนนถึงเป้าหมายก่อนเป็นฝ่ายชนะ ถ้าหมดเวลาก่อน ทีมที่คะแนนนำชนะ' : 'แข่งจนหมดเวลา ทีมที่คะแนนนำเป็นฝ่ายชนะ'}</p>
             <button className="btn-green" onClick={start} disabled={!durationValid || !targetValid}>เริ่มเล่น</button>
           </section>
-          <TugArena motion={idleMotion} clock={clock} />
+          <TugArena clock={clock} />
         </div>
       )}
     </main>

@@ -23,6 +23,29 @@ const MATCH_MELODY = [
 const MATCH_BASS = [36, 43, 45, 41, 36, 43, 41, 43];
 const MATCH_CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [59, 62, 67]];
 
+// Celebratory 8-bar victory progression: C -> G -> Am7 -> Em7 -> F -> C -> Dm7 -> G7
+const VICTORY_MELODY = [
+  84, 0, 88, 86, 84, 79, 81, 84,
+  83, 0, 86, 84, 83, 79, 83, 86,
+  88, 0, 84, 0, 81, 84, 88, 91,
+  88, 0, 86, 84, 83, 0, 79, 0,
+  81, 0, 84, 86, 88, 0, 84, 81,
+  79, 0, 84, 86, 88, 0, 84, 0,
+  86, 84, 81, 84, 86, 0, 88, 89,
+  86, 0, 91, 0, 88, 86, 83, 86,
+];
+const VICTORY_BASS = [48, 47, 45, 40, 41, 48, 38, 43];
+const VICTORY_CHORDS = [
+  [60, 64, 67, 72],
+  [59, 62, 67, 71],
+  [57, 60, 64, 69],
+  [55, 59, 64, 67],
+  [57, 60, 65, 69],
+  [60, 64, 67, 72],
+  [53, 57, 62, 65],
+  [55, 59, 62, 67],
+];
+
 class SoundManager {
   private musicTimer = 0;
   private musicBus: GainNode | null = null;
@@ -400,18 +423,238 @@ class SoundManager {
     setTimeout(() => bus.disconnect(), 500);
   }
 
-  playTugVictory() {
-    const note = (midi: number, at: number, dur: number, type: OscillatorType = 'triangle', vol = 0.15) =>
-      this.playTone(midiHz(midi), dur, type, vol, undefined, at);
-    [[72, 0, 0.12], [72, 0.15, 0.12], [72, 0.3, 0.12], [76, 0.45, 0.4], [74, 0.95, 0.14], [76, 1.1, 0.14], [79, 1.25, 0.9]]
-      .forEach(([m, at, dur]) => note(m, at, dur));
-    [48, 60, 64, 67].forEach((m) => note(m, 1.25, 1.1, 'sine', 0.09));
-    const ctx = this.getContext();
-    if (ctx && this.master) {
-      this.noiseHit(ctx, this.master, 1.25, 1.1, 0.14, 3500); // cymbal crash
-      [0, 0.1, 0.2, 0.3, 0.4].forEach((at) => this.noiseHit(ctx, this.master!, at, 0.06, 0.1, 1800)); // drum roll
+  private playBrass(
+    ctx: AudioContext,
+    out: GainNode,
+    midi: number,
+    delay: number,
+    dur: number,
+    vol: number,
+    pan = 0,
+  ) {
+    const start = ctx.currentTime + delay;
+    const freq = midiHz(midi);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = 1.4;
+    filter.frequency.setValueAtTime(650, start);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(4200, freq * 4.5), start + 0.045);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(800, freq * 2.2), start + dur);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.022);
+    gain.gain.setTargetAtTime(vol * 0.72, start + 0.06, 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    const dest: AudioNode = pan && typeof ctx.createStereoPanner === 'function'
+      ? (() => {
+          const p = ctx.createStereoPanner();
+          p.pan.value = pan;
+          p.connect(out);
+          return p;
+        })()
+      : out;
+    filter.connect(gain).connect(dest);
+
+    [-4.5, 4.5].forEach((cents) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.detune.setValueAtTime(cents, start);
+      osc.connect(filter);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+    });
+    // Sub-warmth fundamental
+    const sub = ctx.createOscillator();
+    sub.type = 'triangle';
+    sub.frequency.setValueAtTime(freq, start);
+    sub.connect(gain);
+    sub.start(start);
+    sub.stop(start + dur + 0.03);
+  }
+
+  private playHandclap(ctx: AudioContext, out: GainNode, delay: number, vol = 0.11) {
+    if (!this.musicNoise) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      this.musicNoise = buffer;
     }
-    [84, 88, 91, 96].forEach((m, i) => note(m, 1.6 + i * 0.12, 0.5, 'sine', 0.07));
+    // Classic multi-tap stadium handclap envelope
+    [0, 0.011, 0.023].forEach((tap, idx) => {
+      const t = ctx.currentTime + delay + tap;
+      const dur = idx === 2 ? 0.11 : 0.018;
+      const src = ctx.createBufferSource();
+      src.buffer = this.musicNoise;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1450;
+      bp.Q.value = 1.6;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol * (idx === 2 ? 1 : 0.72), t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(bp).connect(gain).connect(out);
+      src.start(t, Math.random() * 0.4);
+      src.stop(t + dur + 0.02);
+    });
+  }
+
+  private playRefereeWhistle(ctx: AudioContext, out: GainNode, delay = 0, dur = 0.34, vol = 0.11) {
+    const start = ctx.currentTime + delay;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.018);
+    gain.gain.setValueAtTime(vol * 0.9, start + dur - 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    gain.connect(out);
+
+    // Pea-whistle FM trill
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 38;
+    lfoGain.gain.value = 65;
+    lfo.connect(lfoGain);
+    lfo.start(start);
+    lfo.stop(start + dur + 0.02);
+
+    [2780, 2940].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, start);
+      lfoGain.connect(osc.frequency);
+      const subGain = ctx.createGain();
+      subGain.gain.value = idx === 0 ? 0.65 : 0.35;
+      osc.connect(subGain).connect(gain);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    });
+  }
+
+  playTugVictory() {
+    this.stopMusic();
+    const ctx = this.getContext();
+    if (!ctx || !this.master) return;
+
+    const bus = ctx.createGain();
+    bus.gain.value = 0.62;
+    bus.connect(this.master);
+    this.musicBus = bus;
+
+    const bell = (midi: number, at: number, dur: number, vol = 0.09, pan = 0) => {
+      this.playTone(midiHz(midi), dur, 'triangle', vol, undefined, at, pan, bus);
+      this.playTone(midiHz(midi + 12), dur * 0.65, 'sine', vol * 0.45, undefined, at, pan, bus);
+    };
+
+    // 1. Referee finish whistle + crisp snare drumroll build-up (0.00s - 0.36s)
+    this.playRefereeWhistle(ctx, bus, 0, 0.34, 0.1);
+    [0.04, 0.11, 0.17, 0.23, 0.28, 0.33].forEach((at, i) => {
+      this.noiseHit(ctx, bus, at, 0.055, 0.06 + i * 0.014, 1500);
+    });
+
+    // 2. Heroic Championship Brass Fanfare: C -> Ab -> Bb -> C Major Add9! (0.36s - 2.65s)
+    const fanfareLead: Array<[number, number, number, number]> = [
+      [67, 0.36, 0.11, 0.13], // G4 pickup
+      [72, 0.47, 0.11, 0.14], // C5
+      [76, 0.58, 0.11, 0.15], // E5
+      [79, 0.70, 0.38, 0.18], // G5! (C Major)
+      [80, 1.12, 0.24, 0.18], // Ab5! (Ab Major epic lift)
+      [75, 1.37, 0.13, 0.15], // Eb5
+      [80, 1.50, 0.14, 0.17], // Ab5
+      [82, 1.65, 0.24, 0.19], // Bb5! (Bb Major climb)
+      [77, 1.90, 0.13, 0.16], // F5
+      [82, 2.03, 0.14, 0.18], // Bb5
+      [84, 2.18, 0.85, 0.22], // C6!! GRAND CHAMPIONSHIP HOLD!
+    ];
+    fanfareLead.forEach(([m, at, dur, vol]) => {
+      this.playBrass(ctx, bus, m, at, dur, vol);
+      bell(m, at, dur * 0.9, vol * 0.52);
+    });
+
+    // Rich epic brass chord hits + timpani bass punches under the fanfare
+    const fanfareChords: Array<[number[], number, number, number]> = [
+      [[48, 60, 64, 67], 0.70, 0.40, 0.075],         // C Major
+      [[44, 56, 60, 63, 68], 1.12, 0.50, 0.075],     // Ab Major
+      [[46, 58, 62, 65, 70], 1.65, 0.50, 0.08],      // Bb Major
+      [[48, 55, 60, 64, 67, 74], 2.18, 0.95, 0.085], // C Major Add9
+    ];
+    fanfareChords.forEach(([notes, at, dur, vol]) => {
+      this.playTone(midiHz(notes[0]), 0.28, 'sine', 0.26, midiHz(notes[0] - 7), at, 0, bus); // timpani boom
+      this.noiseHit(ctx, bus, at, 0.16, 0.11, 1800);
+      notes.slice(1).forEach((m, idx) => {
+        this.playBrass(ctx, bus, m, at, dur, vol, (idx % 2 === 0 ? -1 : 1) * 0.22);
+      });
+    });
+
+    // Shimmering cymbal + warm stadium crowd applause swell + glockenspiel sparkle run on C6 climax!
+    this.noiseHit(ctx, bus, 2.18, 0.95, 0.12, 4200);
+    this.playEvolutionNoise(ctx, bus, 2.15, 0.22, 0.95, 0.14, 950, 1850);
+    [84, 88, 91, 95, 96].forEach((m, i) => {
+      bell(m, 2.26 + i * 0.085, 0.48, 0.085, (i - 2) * 0.18);
+    });
+
+    // 3. Seamless transition into Upbeat Sports-Day Celebration Loop (148 BPM) starting at 3.05s!
+    const vicStep = 60 / 148 / 4; // 16th note at 148 BPM
+    let step = 0;
+    let next = ctx.currentTime + 3.05;
+    const schedule = () => {
+      if (this.musicBus !== bus) return;
+      while (next < ctx.currentTime + 0.4) {
+        const d = Math.max(0, next - ctx.currentTime);
+        const pos = step % 16;
+        const bar = Math.floor(step / 16) % 8;
+
+        // Festive stadium drums + rhythmic handclaps!
+        if (pos % 4 === 0) this.playTone(138, 0.11, 'sine', 0.23, 46, d, 0, bus);
+        if (pos === 4 || pos === 12) {
+          this.playHandclap(ctx, bus, d, 0.11);
+          this.noiseHit(ctx, bus, d, 0.09, 0.08, 1700);
+        }
+        if (bar % 2 === 1 && pos === 14) {
+          this.playHandclap(ctx, bus, d, 0.075);
+        }
+        if (pos % 2 === 0) {
+          this.noiseHit(ctx, bus, d, pos % 4 === 2 ? 0.055 : 0.03, pos % 4 === 2 ? 0.04 : 0.025, 6800);
+        }
+
+        // Bouncy octave festival bass
+        if (pos % 2 === 0) {
+          const root = VICTORY_BASS[bar];
+          const pitch = root + (pos % 4 === 2 ? 12 : 0);
+          this.playTone(midiHz(pitch), vicStep * 1.75, 'triangle', 0.17, undefined, d, 0, bus);
+        }
+
+        // Warm off-beat celebratory brass chord stabs
+        if (pos === 2 || pos === 6 || pos === 10 || pos === 14) {
+          VICTORY_CHORDS[bar].forEach((m, idx) => {
+            this.playTone(midiHz(m), vicStep * 1.4, 'triangle', 0.042, undefined, d, (idx - 1.5) * 0.15, bus);
+          });
+        }
+
+        // Joyful brass + glockenspiel victory melody
+        const note = pos % 2 === 0 ? VICTORY_MELODY[Math.floor(step / 2) % VICTORY_MELODY.length] : 0;
+        if (note) {
+          this.playBrass(ctx, bus, note, d, vicStep * 1.9, 0.105, -0.08);
+          bell(note, d, vicStep * 2.1, 0.075, 0.12);
+        }
+
+        next += vicStep;
+        step++;
+      }
+    };
+    this.musicTimer = window.setInterval(schedule, 100);
+  }
+
+  playTugDraw() {
+    this.stopMusic();
+    const ctx = this.getContext();
+    if (!ctx || !this.master) return;
+    this.playRefereeWhistle(ctx, this.master, 0, 0.32, 0.1);
+    [[72, 0.36, 0.16], [76, 0.52, 0.16], [79, 0.68, 0.18], [84, 0.88, 0.55]].forEach(([m, at, dur]) => {
+      this.playBrass(ctx, this.master!, m, at, dur, 0.12);
+      this.playTone(midiHz(m + 12), dur * 0.8, 'sine', 0.05, undefined, at);
+    });
   }
 
   playVictory() {

@@ -1,4 +1,6 @@
 .tug-game {
+  --tug-blue: #2473d4;
+  --tug-red: #ca353d;
   --tug-panel-width: clamp(180px, 23vw, 465px);
   --tug-vertical-space: 205px;
   box-sizing: border-box;
@@ -22,7 +24,7 @@
 .tug-center { min-width: 0; }
 .tug-field { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #9bc856; }
 .tug-panel {
-  --team: #2473d4;
+  --team: var(--tug-blue);
   --team-ink: #133a74;
   --team-tint: #e6f1ff;
   overflow: hidden;
@@ -32,7 +34,7 @@
   background: var(--team-tint);
   text-align: center;
 }
-.tug-panel-red { --team: #ca353d; --team-ink: #791e26; --team-tint: #ffeded; }
+.tug-panel-red { --team: var(--tug-red); --team-ink: #791e26; --team-tint: #ffeded; }
 .tug-team-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; background: var(--team); }
 .tug-team-heading h2 { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.5rem); }
 .tug-team-heading strong { min-width: 1.7em; background: rgb(0 0 0 / 18%); border-radius: 8px; }
@@ -130,12 +132,12 @@
 .tug-victory {
   position: absolute; inset: 0; overflow: hidden; border-radius: 16px; pointer-events: none;
   display: grid; align-content: start; justify-items: center; padding-top: clamp(8px, 2.2%, 18px); color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--win) 52%, rgb(8 14 36 / .68)) 0%, rgb(8 14 36 / .18) 34%, transparent 56%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--win) 22%, transparent), transparent 46%);
   text-shadow: 0 2px 10px rgb(0 0 0 / .6);
   animation: tug-victory-in .45s ease-out;
 }
-.tug-victory-blue { --win: #2473d4; }
-.tug-victory-red { --win: #d4372f; }
+.tug-victory-blue { --win: var(--tug-blue); }
+.tug-victory-red { --win: var(--tug-red); }
 .tug-victory-banner {
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: clamp(8px, 1.5vw, 18px);
@@ -153,7 +155,7 @@
 .tug-trophy { font-size: clamp(2rem, 5.2vw, 4rem); line-height: 1; animation: tug-trophy .85s ease-in-out infinite alternate; }
 .tug-confetti i {
   position: absolute; top: -10%; left: calc(var(--i) * 3.6%); width: 10px; height: 16px;
-  background: hsl(calc(var(--i) * 47) 90% 60%);
+  background: color-mix(in srgb, var(--win) 65%, #fff);
   animation: tug-fall calc(2.2s + var(--i) * .06s) linear calc(var(--i) * -.23s) infinite;
 }
 @keyframes tug-fall { to { transform: translateY(120vh) rotate(540deg); } }

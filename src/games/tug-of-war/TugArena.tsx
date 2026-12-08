@@ -3,16 +3,36 @@ import { getCachedImage } from '../../engine/monsterEngine';
 
 export const TUG_FIELD = '/assets/arena/school-tug-of-war-field.webp';
 const ART = '/assets/arena/school-tug-of-war-';
+const ARENA_FIELD = `${ART}field-clear-sky.webp`;
 const WIDTH = 960;
 const HEIGHT = 540;
-const MATCH_SPRITES = `${ART}match-whole.webp`;
-const VICTORY_SPRITES = `${ART}victory.webp`;
-const VICTORY_COLS = 8;
-const VICTORY_ROWS = 4;
+const MATCH_SPRITES = `${ART}match-compact.webp`;
+const CHEERLEADER_SPRITES = '/assets/arena/school-cheerleader-dance.webp?v=5';
+const VICTORY_SPRITES = `${ART}victory-lineup.webp`;
+const VICTORY_CROUCH = `${ART}victory-crouch.webp`;
+const VICTORY_LAND = `${ART}victory-land.webp`;
+const VICTORY_ROWS = 2;
 const VICTORY_WINNERS = 4;
+const FLAG_COLORS = ['#fa514f', '#ffe35c', '#3fa5ef', '#42cf69', '#ff72b8'];
+const FIREWORKS = [
+  { x: 155, y: 128, start: 0, radius: 105, gold: false },
+  { x: 805, y: 128, start: 0.14, radius: 105, gold: false },
+  { x: 233, y: 175, start: 0.65, radius: 75, gold: true },
+  { x: 727, y: 175, start: 0.78, radius: 75, gold: true },
+  { x: 99, y: 176, start: 1.30, radius: 73, gold: true },
+  { x: 861, y: 176, start: 1.45, radius: 73, gold: true },
+  { x: 175, y: 120, start: 2.05, radius: 115, gold: false },
+  { x: 785, y: 120, start: 2.17, radius: 115, gold: false },
+];
+const FIREWORK_SPARKS = Array.from({ length: 72 }, (_, i) => ({
+  angle: (i + 0.25 * Math.sin(i * 14.7)) * Math.PI * 2 / 72,
+  reach: 0.62 + 0.37 * ((i * 43 % 71) / 71),
+  trail: 0.42 + 0.26 * ((i * 29 % 67) / 67),
+}));
 const FRAME_COUNT = 96;
-const FRAME_MS = 18;
-const AMBIENT_FRAME_MS = 24;
+const PULL_FRAME_MS = 11;
+const AMBIENT_FRAME_MS = 16;
+const MAX_FRAME_DELTA_MS = 64;
 const ATLAS_COLUMNS = 8;
 const ATLAS_ROWS = Math.ceil(FRAME_COUNT * 2 / ATLAS_COLUMNS);
 const CHEER_FRAMES = 6;
@@ -22,6 +42,70 @@ const STAND_ROWS = [
   { count: 7, y: 288, size: 75, x: 251, gap: 76, left: 191 },
 ];
 const SPECTATORS = STAND_ROWS.reduce((sum, row) => sum + row.count, 0);
+const DANCE_POSES = 4;
+const CHEER_FORMATION = [
+  { x: 148, feet: 468, size: 178, dancer: 3 },
+  { x: 812, feet: 468, size: 178, dancer: 4 },
+  { x: 307, feet: 488, size: 192, dancer: 1 },
+  { x: 653, feet: 488, size: 192, dancer: 2 },
+  { x: 480, feet: 506, size: 215, dancer: 0 },
+];
+
+function drawCheerleaders(ctx: CanvasRenderingContext2D, sprites: HTMLImageElement, seconds: number, reduced: boolean) {
+  const frameSize = sprites.naturalWidth / DANCE_POSES;
+  const beat = seconds * (reduced ? 3.2 : 4.2);
+  const pose = Math.floor(beat) % DANCE_POSES;
+  const lift = reduced ? 0 : Math.sin(Math.PI * (beat % 1)) * (pose === 0 ? 12 : 5);
+  const sway = reduced ? 0 : Math.sin(beat * Math.PI / 2) * 6;
+
+  for (const { x, feet, size, dancer } of CHEER_FORMATION) {
+    const center = x + sway;
+
+    ctx.fillStyle = 'rgba(43, 77, 22, 0.27)';
+    ctx.beginPath();
+    ctx.ellipse(center, feet, size * 0.21 - lift * 0.45, size * 0.037, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.drawImage(sprites, pose * frameSize, dancer * frameSize, frameSize, frameSize,
+      center - size / 2, feet - size - lift, size, size);
+  }
+}
+
+function drawBunting(ctx: CanvasRenderingContext2D) {
+  const left = 34;
+  const right = WIDTH - left;
+  const endY = 32;
+  const sag = 24;
+  function ropeY(x: number) {
+    const t = (x - left) / (right - left);
+    return endY + 4 * sag * t * (1 - t);
+  }
+
+  ctx.save();
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#4d4845';
+  for (let i = 0; i < 20; i++) {
+    const x = 55 + 43 * i;
+    ctx.fillStyle = FLAG_COLORS[i % FLAG_COLORS.length];
+    ctx.beginPath();
+    ctx.moveTo(x, ropeY(x));
+    ctx.lineTo(x + 33, ropeY(x + 33));
+    ctx.lineTo(x + 16.5, ropeY(x + 16.5) + 26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(left, endY);
+  ctx.quadraticCurveTo(WIDTH / 2, endY + 2 * sag, right, endY);
+  ctx.lineWidth = 2.3;
+  ctx.stroke();
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = '#f1d9a2';
+  ctx.stroke();
+  ctx.restore();
+}
 
 function fillStandPanel(ctx: CanvasRenderingContext2D, top: number, bottom: number, inset: number, base: number, color: string) {
   ctx.fillStyle = color;
@@ -127,23 +211,120 @@ function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, radius
   ctx.restore();
 }
 
+function drawFireworkBurst(
+  ctx: CanvasRenderingContext2D, x: number, y: number, radius: number,
+  color: string, rotation: number, progress: number, reduced: boolean,
+) {
+  const trails = new Path2D();
+  const sparks = new Path2D();
+  const expand = (t: number) => 1 - (1 - t) ** 2;
+  const gravity = reduced ? 28 : 43;
+  const fade = 1 - progress ** 2;
+
+  for (const [i, { angle, reach, trail }] of FIREWORK_SPARKS.entries()) {
+    const direction = angle + rotation;
+    const dx = Math.cos(direction) * radius * reach;
+    const dy = Math.sin(direction) * radius * reach;
+    const tail = Math.max(0, progress - trail);
+    for (let step = 0; step <= 5; step++) {
+      const t = tail + (progress - tail) * step / 5;
+      const distance = expand(t);
+      const px = x + dx * distance;
+      const py = y + dy * distance + gravity * t ** 2;
+      if (step === 0) trails.moveTo(px, py);
+      else trails.lineTo(px, py);
+    }
+
+    if (progress > 0.2) {
+      const t = Math.max(0, progress - 0.03 - (i % 6) * 0.036);
+      const px = x + dx * expand(t);
+      const py = y + dy * expand(t) + gravity * t ** 2 + (i % 5) * 1.7;
+      const size = i % 3 === 0 ? 3.3 : 2;
+      sparks.rect(px - size / 2, py - size / 2, size, size);
+    }
+  }
+
+  const plume = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  plume.addColorStop(0, '#fffbea');
+  plume.addColorStop(0.18, '#fff1c0');
+  plume.addColorStop(0.55, color);
+  plume.addColorStop(1, color);
+  ctx.globalAlpha = fade * 0.8;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3.4;
+  ctx.stroke(trails);
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = fade;
+  ctx.strokeStyle = plume;
+  ctx.lineWidth = 1.7;
+  ctx.stroke(trails);
+  ctx.fillStyle = '#fff5d6';
+  ctx.fill(sparks);
+
+  const coreSize = 5 + 13 * (1 - progress);
+  drawSparkle(ctx, x, y, coreSize, '#fff9dc', 0.9 * fade);
+}
+
+function drawFireworks(ctx: CanvasRenderingContext2D, seconds: number, accent: string, reduced: boolean) {
+  const launchDuration = 0.48;
+  const burstDuration = 1.65;
+  const showTime = (seconds / (reduced ? 1.6 : 1)) % 5;
+
+  const twilight = ctx.createLinearGradient(0, 0, 0, 274);
+  twilight.addColorStop(0, 'rgba(9, 17, 45, 0.64)');
+  twilight.addColorStop(0.52, 'rgba(12, 24, 55, 0.43)');
+  twilight.addColorStop(1, 'transparent');
+  ctx.fillStyle = twilight;
+  ctx.fillRect(0, 0, WIDTH, 274);
+
+  for (const { x, y, start, radius, gold } of FIREWORKS) {
+    const age = showTime - start;
+    if (age < 0 || age >= launchDuration + burstDuration) continue;
+    const color = gold ? '#ffd86a' : accent;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = color;
+
+    if (age < launchDuration) {
+      const trailY = y + (227 - y) * (1 - age / launchDuration);
+      ctx.beginPath();
+      ctx.moveTo(x, trailY);
+      ctx.lineTo(x, trailY + 22);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#29324d';
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      drawSparkle(ctx, x, trailY, 7, '#fff7d4', 1);
+      ctx.restore();
+      continue;
+    }
+
+    const progress = (age - launchDuration) / burstDuration;
+    drawFireworkBurst(ctx, x, y, radius * 1.22, color, start, progress, reduced);
+    ctx.restore();
+  }
+}
+
 function drawVictoryTeam(
   ctx: CanvasRenderingContext2D,
-  sprites: HTMLImageElement,
+  poses: { crouch: HTMLImageElement; jump: HTMLImageElement; land: HTMLImageElement },
   winner: TugTeam,
   seconds: number,
   reduced: boolean,
 ) {
-  if (!sprites.naturalWidth) return;
-  const cellW = sprites.naturalWidth / VICTORY_COLS;
-  const cellH = sprites.naturalHeight / VICTORY_ROWS;
-  const baseCol = winner === 'blue' ? 0 : VICTORY_WINNERS;
+  // Each row follows its team's left-to-right lineup from the match atlas.
+  const teamRow = winner === 'blue' ? 0 : 1;
   const drawW = 172;
-  const drawH = (drawW * cellH) / cellW;
   const groundY = 496;
   const startX = 246;
   const gapX = 156;
-  const accent = winner === 'blue' ? '#60a5fa' : '#fb7185';
+  const accent = winner === 'blue' ? '#77c7ff' : '#ff777e';
+  drawFireworks(ctx, seconds, accent, reduced);
+  if (!poses.jump.naturalWidth) return;
 
   // Sunny celebratory spotlight on the grass behind the winning team
   const glow = ctx.createRadialGradient(WIDTH / 2, 430, 30, WIDTH / 2, 440, 330);
@@ -155,41 +336,15 @@ function drawVictoryTeam(
 
   for (let i = 0; i < VICTORY_WINNERS; i++) {
     const centerX = startX + i * gapX;
-    const cycle = (seconds * 1.55 + i * 0.23) % 1;
+    const cycle = (seconds / (reduced ? 2.3 : 1.05) + i * 0.16) % 1;
+    const airborne = cycle >= 0.22 && cycle < 0.73;
+    const pose = airborne ? poses.jump : cycle < 0.22 ? poses.crouch : poses.land;
+    const sprites = pose.naturalWidth ? pose : poses.jump;
+    const cellW = sprites.naturalWidth / VICTORY_WINNERS;
+    const cellH = sprites.naturalHeight / VICTORY_ROWS;
+    const jumpRatio = airborne ? Math.sin(Math.PI * (cycle - 0.22) / 0.51) : 0;
 
-    let frame = i % 2 === 0 ? 3 : 2;
-    let jumpRatio = 0;
-    let scaleX = 1;
-    let scaleY = 1;
-
-    if (!reduced) {
-      if (cycle < 0.16) {
-        // Crouch anticipation before jumping
-        const t = cycle / 0.16;
-        const squash = Math.sin(t * Math.PI);
-        frame = 0;
-        jumpRatio = 0;
-        scaleX = 1 + 0.045 * squash;
-        scaleY = 1 - 0.055 * squash;
-      } else if (cycle < 0.84) {
-        // Airborne jump arc
-        const airT = (cycle - 0.16) / 0.68;
-        jumpRatio = Math.sin(airT * Math.PI);
-        frame = airT < 0.36 ? 1 : airT < 0.78 ? 2 : 3;
-        scaleX = 1 - 0.025 * jumpRatio;
-        scaleY = 1 + 0.03 * jumpRatio;
-      } else {
-        // Happy landing bounce
-        const landT = (cycle - 0.84) / 0.16;
-        const squash = Math.sin(landT * Math.PI);
-        frame = 3;
-        jumpRatio = 0;
-        scaleX = 1 + 0.03 * squash;
-        scaleY = 1 - 0.035 * squash;
-      }
-    }
-
-    const jumpOffset = jumpRatio * 38;
+    const jumpOffset = jumpRatio * (reduced ? 14 : 52);
 
     // Dynamic shadow on the grass that shrinks as the kid leaps higher
     ctx.save();
@@ -207,22 +362,21 @@ function drawVictoryTeam(
     ctx.fill();
     ctx.restore();
 
-    const w = drawW * scaleX;
-    const h = drawH * scaleY;
-    // Foot baseline inside the 336px cell sits near 93% of cellH
-    const footAnchor = h * 0.93;
-    const drawX = centerX - w / 2;
+    const h = (drawW * cellH) / cellW;
+    // The four players in each atlas row share the same foot baseline.
+    const footAnchor = h * 0.95;
+    const drawX = centerX - drawW / 2;
     const drawY = groundY - footAnchor - jumpOffset;
 
     ctx.drawImage(
       sprites,
-      (baseCol + i) * cellW,
-      frame * cellH,
+      i * cellW,
+      teamRow * cellH,
       cellW,
       cellH,
       drawX,
       drawY,
-      w,
+      drawW,
       h,
     );
 
@@ -239,11 +393,12 @@ export function TugArena({
   clock,
   winner = null,
 }: {
-  motion: TugMotion;
+  motion?: TugMotion;
   clock: string;
   winner?: TugTeam | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const preview = !motion;
   const motionRef = useRef(motion);
   const clockRef = useRef(clock);
   const winnerRef = useRef(winner);
@@ -268,10 +423,16 @@ export function TugArena({
     resizeCanvas();
     const resize = new ResizeObserver(resizeCanvas);
     resize.observe(canvas);
-    const field = getCachedImage(TUG_FIELD);
+    const field = getCachedImage(ARENA_FIELD);
+    const fallbackField = getCachedImage(TUG_FIELD);
     const crowd = getCachedImage(`${ART}stadium-crowd.webp`);
-    const matchSprites = getCachedImage(MATCH_SPRITES);
-    const victorySprites = getCachedImage(VICTORY_SPRITES);
+    const cheerleaderSprites = preview ? getCachedImage(CHEERLEADER_SPRITES) : null;
+    const matchSprites = preview ? null : getCachedImage(MATCH_SPRITES);
+    const victoryPoses = preview ? null : {
+      crouch: getCachedImage(VICTORY_CROUCH),
+      jump: getCachedImage(VICTORY_SPRITES),
+      land: getCachedImage(VICTORY_LAND),
+    };
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let raf = 0;
@@ -280,15 +441,44 @@ export function TugArena({
     let lastPullId = 0;
     let currentPull: TugPull | undefined;
     let ambientFrame = 0;
-    let settledLead = motionRef.current.lead;
+    let settledLead = motionRef.current?.lead ?? 0;
     let shift = -settledLead * 13;
+    let victoryStart: number | null = null;
+    let cheerStart: number | null = null;
 
     function render(time: number) {
       if (!ctx) return;
-      const { lead, pulls } = motionRef.current;
+      raf = requestAnimationFrame(render);
       const reduced = motionPreference.matches;
-      const elapsed = Math.max(0, Math.min(time - last, FRAME_MS));
-      const pullFrameMs = reduced ? FRAME_MS * 1.5 : FRAME_MS;
+      const seconds = time / 1000;
+      const activeWinner = winnerRef.current;
+
+      ctx.fillStyle = '#9bc856';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      if (field.naturalWidth) {
+        ctx.drawImage(field, 0, 0, WIDTH, HEIGHT);
+        drawBunting(ctx);
+      } else if (fallbackField.naturalWidth) {
+        ctx.drawImage(fallbackField, 0, 0, WIDTH, HEIGHT);
+      }
+      drawClockTower(ctx, clockRef.current);
+      const crowdSeconds = preview && reduced ? 0 : seconds;
+      drawGrandstand(ctx, crowd, activeWinner && !reduced ? crowdSeconds * 1.45 : crowdSeconds, reduced);
+
+      if (cheerleaderSprites) {
+        if (cheerleaderSprites.naturalWidth) {
+          cheerStart ??= time;
+          drawCheerleaders(ctx, cheerleaderSprites, (time - cheerStart) / 1000, reduced);
+        }
+        return;
+      }
+      const matchMotion = motionRef.current;
+      if (!matchMotion || !matchSprites || !victoryPoses) return;
+      const { lead, pulls } = matchMotion;
+      // Use elapsed time so a dropped frame skips a pose instead of slowing the animation.
+      const elapsed = Math.max(0, Math.min(time - last, MAX_FRAME_DELTA_MS));
+      const pullFrameMs = reduced ? PULL_FRAME_MS * 1.35 : PULL_FRAME_MS;
+      const ambientFrameMs = reduced ? AMBIENT_FRAME_MS * 1.35 : AMBIENT_FRAME_MS;
       const cycleLength = FRAME_COUNT * 2;
       if (pulls.length === 0) {
         lastPullId = 0;
@@ -305,7 +495,7 @@ export function TugArena({
       if (matchSprites.naturalWidth && !currentPull) {
         const nextPull = pulls.find(({ id }) => id > lastPullId);
         if (!nextPull) {
-          ambientFrame = (ambientFrame + elapsed / (reduced ? AMBIENT_FRAME_MS * 2 : AMBIENT_FRAME_MS)) % cycleLength;
+          ambientFrame = (ambientFrame + elapsed / ambientFrameMs) % cycleLength;
         } else {
           const phase = ambientFrame % FRAME_COUNT;
           const side = ambientFrame < FRAME_COUNT ? 'blue' : 'red';
@@ -314,28 +504,21 @@ export function TugArena({
             lastPullId = nextPull.id;
             pullFrame = phase;
           } else {
-            // Finish the movement in its current direction before changing sides.
+            // Return to the shared stance sooner when a scored pull is waiting.
             const start = ambientFrame - phase;
-            const step = elapsed / pullFrameMs;
+            const step = elapsed / (pullFrameMs * 0.7);
             ambientFrame = Math.min(start + FRAME_COUNT, ambientFrame + step) % cycleLength;
           }
         }
       }
       const target = -(currentPull?.lead ?? settledLead) * 13;
-      shift = reduced ? target : target + (shift - target) * Math.exp(-elapsed / 95);
+      shift = reduced ? target : target + (shift - target) * Math.exp(-elapsed / 75);
       last = time;
-      const seconds = time / 1000;
+      if (!activeWinner) victoryStart = null;
 
-      ctx.fillStyle = '#9bc856';
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      if (field.naturalWidth) ctx.drawImage(field, 0, 0, WIDTH, HEIGHT);
-
-      const activeWinner = winnerRef.current;
-      drawClockTower(ctx, clockRef.current);
-      drawGrandstand(ctx, crowd, activeWinner && !reduced ? seconds * 1.45 : seconds, reduced);
-
-      if (activeWinner && victorySprites.naturalWidth) {
-        drawVictoryTeam(ctx, victorySprites, activeWinner, seconds, reduced);
+      if (activeWinner) {
+        victoryStart ??= time;
+        drawVictoryTeam(ctx, victoryPoses, activeWinner, (time - victoryStart) / 1000, reduced);
       } else if (matchSprites.naturalWidth) {
         const frameWidth = matchSprites.naturalWidth / ATLAS_COLUMNS;
         const frameHeight = matchSprites.naturalHeight / ATLAS_ROWS;
@@ -347,18 +530,19 @@ export function TugArena({
           frame % ATLAS_COLUMNS * frameWidth, Math.floor(frame / ATLAS_COLUMNS) * frameHeight, frameWidth, frameHeight,
           shift + 48, 310, 864, 152);
       }
-      raf = requestAnimationFrame(render);
     }
     raf = requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(raf);
       resize.disconnect();
     };
-  }, []);
+  }, [preview]);
 
-  const arenaLabel = winner
-    ? `สนามชักเย่อ ${winner === 'blue' ? 'ทีมฟ้า' : 'ทีมแดง'} 4 คนกระโดดดีใจฉลองชัยชนะหน้ากองเชียร์บนสแตนด์`
-    : 'สนามชักเย่อ ทีมฟ้าและทีมแดงทีมละ 4 คน มีกองเชียร์ 20 คนบนสแตนด์สามแถว';
+  const arenaLabel = preview
+    ? 'เชียร์ลีดเดอร์ 5 คนเต้นโบกปอมปอมบนสนามกีฬาหน้ากองเชียร์'
+    : winner
+      ? `สนามชักเย่อ ${winner === 'blue' ? 'ทีมฟ้า' : 'ทีมแดง'} 4 คนกระโดดดีใจฉลองชัยชนะหน้ากองเชียร์บนสแตนด์`
+      : 'สนามชักเย่อ ทีมฟ้าและทีมแดงทีมละ 4 คน มีกองเชียร์ 20 คนบนสแตนด์สามแถว';
 
   return <canvas className="tug-field" ref={canvasRef} role="img"
     aria-label={arenaLabel}

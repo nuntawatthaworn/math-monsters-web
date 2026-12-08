@@ -1,12 +1,12 @@
 import type React from 'react';
 import { MathMonstersGame } from './mathmonsters/MathMonstersGame';
-import { TugOfWarGame, TUG_FIELD } from './tug-of-war/TugOfWarGame';
+import { TugOfWarGame } from './tug-of-war/TugOfWarGame';
 
 export interface GameDef {
   id: string;
   title: string;
   description: string;
-  cover: { monster: string } | { image: string };
+  cover: string;
   /** room = multi-device via Socket.IO, local = one screen */
   kinds: ('room' | 'local')[];
   players?: [number, number];
@@ -20,8 +20,9 @@ export const GAMES: GameDef[] = [
     id: 'mathmonsters',
     title: 'Math Monsters',
     description: 'ตอบโจทย์คณิต เลี้ยงและวิวัฒนาการมอนสเตอร์ แข่งกันในลานประลอง',
-    cover: { monster: 'Abyss' },
-    kinds: ['room'],
+    cover: '/assets/covers/math-monsters.webp',
+    kinds: ['room', 'local'],
+    players: [1, 2],
     priceThb: null,
     component: MathMonstersGame,
   },
@@ -29,7 +30,7 @@ export const GAMES: GameDef[] = [
     id: 'tug-of-war',
     title: 'ชักเย่อคณิต',
     description: 'ดวลโจทย์คณิต ป.3 ในสนามกีฬาสี แข่งสองทีมบนจอเดียวหรือฝึกเล่นคนเดียว',
-    cover: { image: TUG_FIELD },
+    cover: '/assets/covers/tug-of-war.webp',
     kinds: ['local'],
     players: [1, 2],
     priceThb: null,

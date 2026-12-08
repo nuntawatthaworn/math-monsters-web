@@ -1,7 +1,6 @@
 import React from 'react';
 import type { AppUser } from '../data/auth';
 import { GAMES, type GameDef } from '../games/registry';
-import { getMonster } from '../../shared/monsters';
 
 const kindLabel = (g: GameDef) =>
   g.kinds.map((k) => (k === 'room' ? 'หลายเครื่อง' : 'หน้าจอเดียว')).join(' / ') +
@@ -29,13 +28,7 @@ export const GameHub: React.FC<{
       <div className="hub-grid">
         {GAMES.map((g) => (
           <button key={g.id} className="hub-card" onClick={() => onPlay(g.id)}>
-            <span className="hub-art" aria-hidden="true">
-              {'image' in g.cover ? (
-                <img className="hub-cover-photo" src={g.cover.image} alt="" draggable={false} />
-              ) : (
-                <img src={getMonster(g.cover.monster).sprites[3]} alt="" draggable={false} />
-              )}
-            </span>
+            <img className="hub-cover" src={g.cover} alt="" draggable={false} />
             <span className="hub-body">
               <span className="hub-title">{g.title}</span>
               <span className="hub-desc">{g.description}</span>
