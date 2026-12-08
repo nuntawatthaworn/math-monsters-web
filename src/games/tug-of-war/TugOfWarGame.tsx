@@ -12,7 +12,9 @@ const FEEDBACK_MS = 2_000;
 const TEACHER_REVEAL_MS = 4_000;
 const TEACHER_USES_PER_MATCH = 2;
 const TEACHER_SIGN_IMAGE = '/assets/teacher-beam/answer-sign.png';
-const DISHWASH_MS = 5_000;
+const DISHWASH_SECONDS = 8;
+const DISHWASH_MS = DISHWASH_SECONDS * 1_000;
+const DISHWASH_DESCRIPTION = `ล็อกปุ่มคู่แข่ง ${DISHWASH_SECONDS} วินาที`;
 const MOTHER_CALL_MS = 1_400;
 const MOTHER_IMAGE = '/assets/arena/school-tug-of-war-mother-calls.webp';
 const DISHWASH_IMAGE = '/assets/arena/school-tug-of-war-dishwashing.webp';
@@ -21,6 +23,8 @@ const GOAL = 3;
 const DURATION_PRESETS = [3, 5, 10] as const;
 const TEAM_NAMES = { blue: 'ทีมฟ้า', red: 'ทีมแดง' } as const;
 type Mode = 'solo' | 'versus';
+type Skill = 'teacher' | 'banana' | 'dishwashing';
+type SkillConfirmation = { skill: Skill; question: TugQuestion; dishwashingUntil?: number };
 
 type TeamFeedback = { text: string; tone: 'correct' | 'wrong'; expiresAt: number };
 type TeamState = {
@@ -92,7 +96,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [targetScore, setTargetScore] = useState('10');
   const [muted, setMuted] = useState(soundManager.isMuted());
   const [match, setMatch] = useState<Match | null>(null);
-  const [pendingTeacher, setPendingTeacher] = useState<{ team: Team; question: TugQuestion } | null>(null);
+  const [pendingSkills, setPendingSkills] = useState<Partial<Record<Team, SkillConfirmation>>>({});
   const [now, setNow] = useState(0);
   const finished = match !== null && isFinished(match);
   const active = match !== null && !finished;
@@ -133,7 +137,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     soundManager.unlock();
     const time = Date.now();
     const settings = { topic, operations, format };
-    setPendingTeacher(null);
+    setPendingSkills({});
     setNow(time);
     setMatch({
       mode, settings, closed: false, target: useTarget ? target : null, deadline: time + durationSeconds * 1000, questionDeadline: time + SOLO_ROUND_MS,
@@ -317,8 +321,51 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     const state = match?.teams[team];
     const opponent = team === 'red' && match?.mode === 'solo';
     const locked = dishwashingTarget === team;
-    const confirming = !locked && !teacherReveal && pendingTeacher?.team === team && pendingTeacher.question === state?.question;
     const opponentHasPoints = (match?.teams[OPPONENT[team]].score ?? 0) > 0;
+    const pending = pendingSkills[team];
+    const skillDisabled: Record<Skill, boolean> = {
+      teacher: locked || !state?.teacherUsesLeft || Boolean(teacherReveal),
+      banana: locked || state?.bananaUsed === true || !opponentHasPoints,
+      dishwashing: locked || state?.dishwashingUsed === true,
+    };
+    const confirming = pending && pending.question === state?.question &&
+      pending.dishwashingUntil === state.dishwashingUntil && !skillDisabled[pending.skill] ? pending : undefined;
+    const confirmationId = `tug-skill-confirm-${team}`;
+    const confirmationText: Record<Skill, string> = {
+      teacher: `ใช้ครูบีมเฉลยข้อนี้ไหม? เหลือ ${state?.teacherUsesLeft} ครั้งในรอบนี้`,
+      banana: 'ใช้สกิลโยนเปลือกกล้วยไหม? คู่แข่งจะเสีย 1 คะแนน',
+      dishwashing: `ใช้สกิลแม่ใช้ล้างจานไหม? ${DISHWASH_DESCRIPTION}`,
+    };
+
+    function confirmationProps(skill: Skill) {
+      const expanded = confirming?.skill === skill;
+      return {
+        disabled: skillDisabled[skill],
+        'aria-expanded': expanded,
+        'aria-controls': expanded ? confirmationId : undefined,
+        onClick: () => {
+          if (!state) return;
+          setPendingSkills((current) => ({
+            ...current,
+            [team]: expanded ? undefined : { skill, question: state.question, dishwashingUntil: state.dishwashingUntil },
+          }));
+        },
+      };
+    }
+
+    function cancelConfirmation() {
+      setPendingSkills((current) => ({ ...current, [team]: undefined }));
+    }
+
+    function confirmSkill() {
+      if (!confirming) return;
+      cancelConfirmation();
+      switch (confirming.skill) {
+        case 'teacher': revealAnswer(team, confirming.question); break;
+        case 'banana': throwBanana(team); break;
+        case 'dishwashing': sendToWashDishes(team); break;
+      }
+    }
 
     return (
       <section className={`tug-team tug-team-${team}`} aria-label={TEAM_NAMES[team]}>
@@ -360,22 +407,17 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         {active && state && !opponent && (
           <div className="tug-skills" role="group" aria-label={`สกิล${TEAM_NAMES[team]}`}>
             <div className="tug-skill-bar">
-              <button type="button" className="tug-skill" aria-expanded={confirming}
-                aria-controls={confirming ? `tug-skill-confirm-${team}` : undefined}
-                aria-label={`ครูบีมเฉลย เหลือ ${state.teacherUsesLeft} ครั้ง`}
-                disabled={locked || state.teacherUsesLeft === 0 || Boolean(teacherReveal)}
-                onClick={() => setPendingTeacher(confirming ? null : { team, question: state.question })}>
+              <button type="button" className="tug-skill" {...confirmationProps('teacher')}
+                aria-label={`ครูบีมเฉลย เหลือ ${state.teacherUsesLeft} ครั้ง`}>
                 <span className="tug-skill-art" aria-hidden="true">
                   <span className="tug-skill-icon"><img src="/assets/teacher-beam/arms-crossed.webp" alt="" draggable={false} /></span>
                   <span className="tug-skill-count">x{state.teacherUsesLeft}</span>
                 </span>
                 <strong>ครูบีมเฉลย</strong>
               </button>
-              <button type="button" className="tug-skill"
+              <button type="button" className="tug-skill" {...confirmationProps('banana')}
                 aria-label={state.bananaUsed ? 'โยนเปลือกกล้วย ใช้แล้ว' : 'โยนเปลือกกล้วย ลดคะแนนคู่แข่ง 1 คะแนน เหลือ 1 ครั้ง'}
-                title={!opponentHasPoints && !state.bananaUsed ? 'ใช้ได้เมื่อคู่แข่งมีคะแนน' : 'ลดคะแนนคู่แข่ง 1 คะแนน'}
-                disabled={locked || state.bananaUsed || !opponentHasPoints}
-                onClick={() => throwBanana(team)}>
+                title={!opponentHasPoints && !state.bananaUsed ? 'ใช้ได้เมื่อคู่แข่งมีคะแนน' : 'ลดคะแนนคู่แข่ง 1 คะแนน'}>
                 <span className="tug-skill-art" aria-hidden="true">
                   <span className="tug-skill-icon tug-banana-icon">
                     <img src="/assets/arena/school-tug-of-war-banana-peel-icon.webp" alt="" draggable={false} />
@@ -384,11 +426,9 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
                 </span>
                 <strong>โยนเปลือกกล้วย</strong>
               </button>
-              <button type="button" className="tug-skill"
-                aria-label={state.dishwashingUsed ? 'แม่ใช้ล้างจาน ใช้แล้ว' : 'แม่ใช้ล้างจาน ล็อกปุ่มคู่แข่ง 5 วินาที เหลือ 1 ครั้ง'}
-                title="ล็อกปุ่มคู่แข่ง 5 วินาที"
-                disabled={locked || state.dishwashingUsed}
-                onClick={() => sendToWashDishes(team)}>
+              <button type="button" className="tug-skill" {...confirmationProps('dishwashing')}
+                aria-label={state.dishwashingUsed ? 'แม่ใช้ล้างจาน ใช้แล้ว' : `แม่ใช้ล้างจาน ${DISHWASH_DESCRIPTION} เหลือ 1 ครั้ง`}
+                title={DISHWASH_DESCRIPTION}>
                 <span className="tug-skill-art" aria-hidden="true">
                   <span className="tug-skill-icon tug-dish-icon"><img src={DISHWASH_ICON} alt="" draggable={false} /></span>
                   <span className="tug-skill-count">x{Number(!state.dishwashingUsed)}</span>
@@ -397,14 +437,11 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               </button>
             </div>
             {confirming && (
-              <div className="tug-skill-confirm" id={`tug-skill-confirm-${team}`} role="group" aria-label="ยืนยันใช้สกิลครูบีมเฉลย">
-                <p>ใช้ครูบีมเฉลยข้อนี้ไหม? เหลือ {state.teacherUsesLeft} ครั้งในรอบนี้</p>
+              <div className="tug-skill-confirm" id={confirmationId} role="group" aria-labelledby={`${confirmationId}-prompt`}>
+                <p id={`${confirmationId}-prompt`}>{confirmationText[confirming.skill]}</p>
                 <div className="tug-skill-actions">
-                  <button type="button" className="btn-ghost" onClick={() => {
-                    setPendingTeacher(null);
-                    revealAnswer(team, state.question);
-                  }}>ยืนยันใช้</button>
-                  <button type="button" className="btn-ghost" onClick={() => setPendingTeacher(null)}>ยกเลิก</button>
+                  <button type="button" className="btn-ghost" onClick={confirmSkill}>ยืนยันใช้</button>
+                  <button type="button" className="btn-ghost" onClick={cancelConfirmation}>ยกเลิก</button>
                 </div>
               </div>
             )}
@@ -574,7 +611,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
             )}
             <p>ตอบผิดสะสม 2 ข้อ หัก 1 คะแนน {useTarget ? 'ทีมที่ทำคะแนนถึงเป้าหมายก่อนเป็นฝ่ายชนะ ถ้าหมดเวลาก่อน ทีมที่คะแนนนำชนะ' : 'แข่งจนหมดเวลา ทีมที่คะแนนนำเป็นฝ่ายชนะ'}</p>
             <p>โยนเปลือกกล้วยได้ทีมละ 1 ครั้งเมื่อคู่แข่งมีคะแนน ใช้แล้วคู่แข่งเสีย 1 คะแนน</p>
-            <p>แม่ใช้ล้างจานได้ทีมละ 1 ครั้ง ล็อกปุ่มคู่แข่ง 5 วินาที</p>
+            <p>แม่ใช้ล้างจานได้ทีมละ 1 ครั้ง {DISHWASH_DESCRIPTION}</p>
             <button className="btn-green" onClick={start} disabled={!durationValid || !targetValid}>เริ่มเล่น</button>
           </section>
           <TugArena clock={clock} />
