@@ -1,4 +1,6 @@
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
+import { formatTugNumber, pick, random, shuffle, type Exercise } from './exerciseKit';
+import { LENGTH_SUBTOPICS } from './lengthTopics';
 
 export const TUG_TOPICS = [
   { id: 'practice', label: 'ฝึกคำนวณตามหมวด', operations: CONFIG.QUESTION_OPS },
@@ -10,34 +12,40 @@ export const TUG_TOPICS = [
   { id: 'fractions', label: 'เศษส่วน' },
   { id: 'multiply', label: 'การคูณ', operations: ['mul'] },
   { id: 'divide', label: 'การหาร', operations: ['div'] },
-  { id: 'length', label: 'การวัดความยาว' },
+  { id: 'length', label: 'การวัดความยาว', subtopics: LENGTH_SUBTOPICS },
   { id: 'weight', label: 'การวัดน้ำหนัก' },
   { id: 'volume', label: 'การวัดปริมาตร' },
   { id: 'money', label: 'เงินและบันทึกรายรับรายจ่าย' },
   { id: 'mixed', label: 'การบวก ลบ คูณ หารระคน', operations: CONFIG.QUESTION_OPS },
-] as const satisfies readonly { id: string; label: string; operations?: readonly MathOp[] }[];
+] as const satisfies readonly { id: string; label: string; operations?: readonly MathOp[]; subtopics?: readonly { id: string; label: string }[] }[];
 
 export type TopicId = (typeof TUG_TOPICS)[number]['id'];
 export type QuestionFormat = 'equation' | 'word' | 'both';
-export type TugQuestionSettings = { topic: TopicId; operations: readonly MathOp[]; format: QuestionFormat };
+export type TugQuestionSettings = { topic: TopicId; operations: readonly MathOp[]; format: QuestionFormat; subtopics: readonly string[] };
 export type TugQuestion = {
   label: string;
   answer: number;
   choices: number[];
+  // คำตอบแบบข้อความ: choices/answer เป็นลำดับ (index) ของข้อความในอาร์เรย์นี้
+  choiceLabels?: readonly string[];
   graphic?: 'rectangle' | 'square' | 'triangle';
+  rulerMm?: number; // วาดไม้บรรทัดพร้อมของที่ยาวเท่านี้ (มม.) ให้ผู้เล่นอ่านค่า
   table?: readonly [string, number][];
   tableHeaders?: readonly [string, string];
 };
 
-const numbers = new Intl.NumberFormat('en-US');
-export const formatTugNumber = (n: number) => numbers.format(n);
-const random = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
-const pick = <T>(items: readonly T[]) => items[random(0, items.length - 1)];
 const n = formatTugNumber;
+export const tugChoiceLabel = (q: Pick<TugQuestion, 'choiceLabels'>, value: number) => q.choiceLabels?.[value] ?? formatTugNumber(value);
+export { formatTugNumber };
 
 export function topicOperations(id: TopicId): readonly MathOp[] {
   const topic = TUG_TOPICS.find((candidate) => candidate.id === id);
   return topic && 'operations' in topic ? topic.operations : [];
+}
+
+export function topicSubtopics(id: TopicId): readonly { id: string; label: string }[] {
+  const topic = TUG_TOPICS.find((candidate) => candidate.id === id);
+  return topic && 'subtopics' in topic ? topic.subtopics : [];
 }
 
 const words: Record<MathOp, (a: number, b: number) => string> = {
@@ -46,8 +54,6 @@ const words: Record<MathOp, (a: number, b: number) => string> = {
   mul: (a, b) => `มีดินสอ ${n(a)} กล่อง กล่องละ ${n(b)} แท่ง รวมกี่แท่ง`,
   div: (a, b) => `แบ่งสติกเกอร์ ${n(a)} ดวงให้เด็ก ${n(b)} คนเท่า ๆ กัน แต่ละคนได้กี่ดวง`,
 };
-
-type Exercise = Omit<TugQuestion, 'choices'>;
 
 function arithmetic(topic: TopicId, op: MathOp, word: boolean): Exercise {
   const chapter = topic !== 'practice';
@@ -148,8 +154,6 @@ function chapterExercise(topic: TopicId): Exercise {
       const d = a + b + 1;
       return { label: `${a}/${d} + ${b}/${d} เมื่อเขียนคำตอบโดยใช้ตัวส่วนเดิม ตัวเศษเป็นเท่าไร`, answer: a + b };
     }
-    case 'length':
-      return { label: `เชือกยาว ${a} เมตร ${b * 5} เซนติเมตร ยาวทั้งหมดกี่เซนติเมตร`, answer: a * 100 + b * 5 };
     case 'weight':
       return { label: `ข้าวหนัก ${a} กิโลกรัม ${b * 50} กรัม หนักทั้งหมดกี่กรัม`, answer: a * 1000 + b * 50 };
     case 'volume':
@@ -161,19 +165,23 @@ function chapterExercise(topic: TopicId): Exercise {
   }
 }
 
-export function makeTugQuestion({ topic, operations, format }: TugQuestionSettings): TugQuestion {
+function lengthExercise(selected: readonly string[]): Exercise {
+  const chosen = LENGTH_SUBTOPICS.filter((subtopic) => selected.includes(subtopic.id));
+  return pick(chosen.length ? chosen : LENGTH_SUBTOPICS).generate();
+}
+
+export function makeTugQuestion({ topic, operations, format, subtopics }: TugQuestionSettings): TugQuestion {
   const allowed = topicOperations(topic);
   const requested = allowed.filter((op) => operations.includes(op));
   const ops = requested.length ? requested : allowed;
   const word = format === 'word' || (format === 'both' && Math.random() < 0.5);
-  const exercise = topic === 'mixed' ? mixed(ops, word) : ops.length ? arithmetic(topic, pick(ops), word) : chapterExercise(topic);
+  const exercise = topic === 'mixed' ? mixed(ops, word)
+    : topic === 'length' ? lengthExercise(subtopics)
+    : ops.length ? arithmetic(topic, pick(ops), word) : chapterExercise(topic);
   const { answer } = exercise;
+  if (exercise.choiceLabels) return { ...exercise, choices: shuffle(exercise.choiceLabels.map((_, index) => index)) };
   const step = answer >= 2000 ? 100 : answer >= 100 ? 10 : 1;
   const low = Math.max(0, answer - random(0, Math.min(3, Math.floor(answer / step))) * step);
-  const choices = Array.from({ length: 4 }, (_, index) => low + index * step);
-  for (let i = choices.length - 1; i > 0; i--) {
-    const j = random(0, i);
-    [choices[i], choices[j]] = [choices[j], choices[i]];
-  }
+  const choices = shuffle(Array.from({ length: 4 }, (_, index) => low + index * step));
   return { ...exercise, choices };
 }

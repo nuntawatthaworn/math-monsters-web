@@ -3,6 +3,7 @@ dist/
 .env
 .env.*
 !.env.example
+game/
 tools_anim/done/
 tools_anim/inbox/
 tools_anim/chrome_profile/

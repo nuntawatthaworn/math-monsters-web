@@ -123,6 +123,7 @@
 .tug-panel-note { margin: 12px 4px 0; }
 .tug-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-inline: 12px; }
 .tug-answers button { min-width: 0; min-height: clamp(54px, 8dvh, 82px); padding-inline: 4px; cursor: pointer; border: 1px solid currentColor; border-radius: 10px; color: var(--team-ink); background: #fff; font: inherit; font-size: clamp(1.12rem, 2.15vw, 1.8rem); font-weight: 800; transition: transform .12s ease; }
+.tug-answers button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tug-answers button:not(:disabled):is(:hover, :focus-visible) { background: var(--team); color: #fff; }
 .tug-answers button:disabled { opacity: .5; cursor: default; }
 .tug-feedback { display: grid; align-content: center; min-height: 1.75em; margin: 10px 10px 6px; border-radius: 10px; font-size: clamp(1.3rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.2; }
@@ -274,6 +275,7 @@
 }
 .tug-teacher-sign span { color: color-mix(in srgb, var(--teacher-team) 70%, #100b23); font-size: clamp(.7rem, 7cqw, 1.45rem); font-weight: 800; }
 .tug-teacher-sign strong { font-size: clamp(1.1rem, 17cqw, 3.6rem); }
+.tug-teacher-sign-text strong { font-size: clamp(.8rem, 8cqw, 1.7rem); white-space: normal; text-align: center; }
 .tug-teacher-countdown {
   position: absolute;
   top: 5%;

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { soundManager } from '../../engine/soundManager';
 import { TugArena, type TugMotion, type TugTeam as Team } from './TugArena';
-import { formatTugNumber, makeTugQuestion, topicOperations, TUG_TOPICS, type QuestionFormat, type TopicId, type TugQuestion, type TugQuestionSettings } from './tugQuestions';
+import { RulerPicture } from './RulerPicture';
+import { formatTugNumber, makeTugQuestion, tugChoiceLabel, topicOperations, topicSubtopics, TUG_TOPICS, type QuestionFormat, type TopicId, type TugQuestion, type TugQuestionSettings } from './tugQuestions';
 import './tug-of-war.css';
 
 export { TUG_FIELD } from './TugArena';
@@ -37,7 +38,8 @@ type TeamState = {
   dishwashingUsed: boolean;
   dishwashingUntil?: number;
 };
-type TeacherReveal = { team: Team; answer: number; expiresAt: number };
+const DEFAULT_TOPIC: TopicId = 'length'; // หัวข้อที่เลือกไว้ตอนเปิดหน้าตั้งค่า
+type TeacherReveal ={ team: Team; answer: string; text: boolean; expiresAt: number };
 type Match = {
   mode: Mode;
   settings: TugQuestionSettings;
@@ -89,9 +91,10 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [mode, setMode] = useState<Mode>('versus');
   const [duration, setDuration] = useState<(typeof DURATION_PRESETS)[number] | 'custom'>(5);
   const [customMinutes, setCustomMinutes] = useState('');
-  const [topic, setTopic] = useState<TopicId>('practice');
-  const [operations, setOperations] = useState<readonly MathOp[]>(CONFIG.QUESTION_OPS);
+  const [topic, setTopic] = useState<TopicId>(DEFAULT_TOPIC);
+  const [operations, setOperations] = useState<readonly MathOp[]>(topicOperations(DEFAULT_TOPIC));
   const [format, setFormat] = useState<QuestionFormat>('equation');
+  const [subtopics, setSubtopics] = useState<readonly string[]>(() => topicSubtopics(DEFAULT_TOPIC).map((subtopic) => subtopic.id));
   const [useTarget, setUseTarget] = useState(false);
   const [targetScore, setTargetScore] = useState('10');
   const [muted, setMuted] = useState(soundManager.isMuted());
@@ -112,6 +115,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const target = Math.floor(Number(targetScore));
   const targetValid = !useTarget || (target >= 1 && target <= 999);
   const availableOps = topicOperations(topic);
+  const availableSubtopics = topicSubtopics(topic);
   const durationSeconds = Math.round(Number(duration === 'custom' ? customMinutes : duration) * 60);
   const durationValid = Number.isSafeInteger(durationSeconds) && durationSeconds > 0 && durationSeconds <= 2_147_483;
 
@@ -136,7 +140,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     if (!durationValid || !targetValid) return;
     soundManager.unlock();
     const time = Date.now();
-    const settings = { topic, operations, format };
+    const settings = { topic, operations, format, subtopics };
     setPendingSkills({});
     setNow(time);
     setMatch({
@@ -207,7 +211,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       return {
         ...current,
         teams: { ...current.teams, [team]: { ...state, teacherUsesLeft: state.teacherUsesLeft - 1 } },
-        teacherReveal: { team, answer: expected.answer, expiresAt: time + TEACHER_REVEAL_MS },
+        teacherReveal: { team, answer: tugChoiceLabel(expected, expected.answer), text: Boolean(expected.choiceLabels), expiresAt: time + TEACHER_REVEAL_MS },
       };
     });
   }
@@ -384,6 +388,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
                   aria-label={state.question.graphic === 'square' ? 'รูปสี่เหลี่ยมจัตุรัส' : state.question.graphic === 'triangle' ? 'รูปสามเหลี่ยมหน้าจั่ว' : 'รูปสี่เหลี่ยมผืนผ้า'}
                 />
               )}
+              {state.question.rulerMm && <RulerPicture mm={state.question.rulerMm} />}
               {state.question.table && (
                 <table className="tug-question-table">
                   <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
@@ -395,7 +400,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               {match.mode === 'solo' && <small>เวลาข้อนี้ {Math.max(0, Math.ceil((Math.min(match.questionDeadline, match.deadline) - now) / 1000))} วิ</small>}
               <div className="tug-answers">
                 {state.question.choices.map((choice) => (
-                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{formatTugNumber(choice)}</button>
+                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{tugChoiceLabel(state.question, choice)}</button>
                 ))}
               </div>
             </>
@@ -477,9 +482,9 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               <div className={`tug-teacher-reveal tug-team-${teacherReveal.team}`} role="status">
                 <div className="tug-teacher-figure">
                   <img src={TEACHER_SIGN_IMAGE} width={805} height={1953} alt="ครูบีมชูป้าย" draggable={false} />
-                  <div className="tug-teacher-sign">
+                  <div className={`tug-teacher-sign${teacherReveal.text ? ' tug-teacher-sign-text' : ''}`}>
                     <span>{TEAM_NAMES[teacherReveal.team]}</span>
-                    <strong aria-label={`คำตอบ ${formatTugNumber(teacherReveal.answer)}`}>{formatTugNumber(teacherReveal.answer)}</strong>
+                    <strong aria-label={`คำตอบ ${teacherReveal.answer}`}>{teacherReveal.answer}</strong>
                   </div>
                   <span className="tug-teacher-countdown" aria-hidden="true">{Math.max(1, Math.ceil((teacherReveal.expiresAt - now) / 1000))}</span>
                 </div>
@@ -576,6 +581,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
                 const id = event.target.value as TopicId;
                 setTopic(id);
                 setOperations(topicOperations(id));
+                setSubtopics(topicSubtopics(id).map((subtopic) => subtopic.id));
               }}>
                 <option value="practice">{TUG_TOPICS[0].label}</option>
                 {[TUG_TOPICS.slice(1, 8), TUG_TOPICS.slice(8)].map((chapters, volume) => (
@@ -587,6 +593,21 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
                 ))}
               </select>
             </label>
+            {availableSubtopics.length > 0 && (
+              <fieldset>
+                <legend>หัวข้อย่อย</legend>
+                {availableSubtopics.map(({ id, label }) => {
+                  const checked = subtopics.includes(id);
+                  return (
+                    <label className="tug-check" key={id}>
+                      <input type="checkbox" checked={checked} disabled={checked && subtopics.length === 1}
+                        onChange={() => setSubtopics((selected) => checked ? selected.filter((item) => item !== id) : [...selected, id])} />
+                      {label}
+                    </label>
+                  );
+                })}
+              </fieldset>
+            )}
             {availableOps.length > 0 && (
               <>
                 <label className="tug-setting">

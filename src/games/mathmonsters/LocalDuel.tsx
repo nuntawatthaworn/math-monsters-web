@@ -73,7 +73,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     if (!targetValid) return;
     soundManager.unlock();
     const time = Date.now();
-    const settings: TugQuestionSettings = { topic: 'practice', operations, format: 'equation' };
+    const settings: TugQuestionSettings = { topic: 'practice', operations, format: 'equation', subtopics: [] };
     const player = (): PlayerState => ({ question: makeTugQuestion(settings), correct: 0, streak: 0, feedback: '', lockUntil: 0, feedbackUntil: 0 });
     setNow(time);
     setMatch({ settings, deadline: time + minutes * 60_000, target: useTarget ? target : null, push: 0, shots: [], winner: null, players: { left: player(), right: player() } });
