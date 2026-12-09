@@ -1,4 +1,5 @@
 import { pick, random, type Exercise } from './exerciseKit';
+import type { QuestionArt } from './questionArt';
 
 // 9.1 การวัดความยาวเป็นเซนติเมตรและมิลลิเมตร (แบบฝึกหน้า 47-49): อ่านความยาวของสิ่งของจากไม้บรรทัดในภาพ
 // [ชื่อ, คำกริยา, ความยาวเป็นมม.] ค่าตรงกับเฉลยในหนังสือ (เช่น หลอดยาสีฟัน 19 ซม. 7 มม.)
@@ -16,10 +17,10 @@ export function ruler(): Exercise {
     ? pick(BOOK_ITEMS)
     : [pick(RANDOM_ITEMS), 'ยาว', random(21, 190)] as const;
   const cm = Math.floor(mm / 10);
-  const rulerMm = mm;
+  const art: QuestionArt = { kind: 'ruler', item: name, mm };
   return pick<Exercise>([
-    { label: `${name}${verb}กี่มิลลิเมตร`, answer: mm, rulerMm },
-    { label: `${name}${verb}กี่เซนติเมตรเต็ม (ไม่รวมมิลลิเมตรที่เหลือ)`, answer: cm, rulerMm },
-    { label: `${name}${verb} ${cm} เซนติเมตร กับอีกกี่มิลลิเมตร`, answer: mm % 10, rulerMm },
+    { label: `${name}${verb}กี่มิลลิเมตร`, answer: mm, art },
+    { label: `${name}${verb}กี่เซนติเมตรเต็ม (ไม่รวมมิลลิเมตรที่เหลือ)`, answer: cm, art },
+    { label: `${name}${verb} ${cm} เซนติเมตร กับอีกกี่มิลลิเมตร`, answer: mm % 10, art },
   ]);
 }

@@ -1,6 +1,7 @@
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { formatTugNumber, pick, random, shuffle, type Exercise } from './exerciseKit';
 import { LENGTH_SUBTOPICS } from './lengthTopics';
+import type { QuestionArt } from './questionArt';
 
 export const TUG_TOPICS = [
   { id: 'practice', label: 'ฝึกคำนวณตามหมวด', operations: CONFIG.QUESTION_OPS },
@@ -29,7 +30,7 @@ export type TugQuestion = {
   // คำตอบแบบข้อความ: choices/answer เป็นลำดับ (index) ของข้อความในอาร์เรย์นี้
   choiceLabels?: readonly string[];
   graphic?: 'rectangle' | 'square' | 'triangle';
-  rulerMm?: number; // วาดไม้บรรทัดพร้อมของที่ยาวเท่านี้ (มม.) ให้ผู้เล่นอ่านค่า
+  art?: QuestionArt; // ภาพประกอบ: ไม้บรรทัดวัดของ (ไปแสดงบนสนาม) หรือไอคอนของ (ใต้โจทย์)
   table?: readonly [string, number][];
   tableHeaders?: readonly [string, string];
 };

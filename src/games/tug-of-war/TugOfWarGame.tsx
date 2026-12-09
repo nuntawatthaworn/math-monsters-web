@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { soundManager } from '../../engine/soundManager';
 import { TugArena, type TugMotion, type TugTeam as Team } from './TugArena';
-import { RulerPicture } from './RulerPicture';
+import { QuestionPicture, hasPicture } from './QuestionPicture';
 import { formatTugNumber, makeTugQuestion, tugChoiceLabel, topicOperations, topicSubtopics, TUG_TOPICS, type QuestionFormat, type TopicId, type TugQuestion, type TugQuestionSettings } from './tugQuestions';
 import './tug-of-war.css';
 
@@ -321,6 +321,12 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const seconds = match ? Math.max(0, Math.ceil((match.deadline - now) / 1000)) : Math.max(0, durationValid ? durationSeconds : 0);
   const clock = clockText(seconds);
 
+  // โจทย์ที่แสดงให้ทีมนั้นเห็น (ตรงกับเงื่อนไขใน renderTeam) ใช้วาดภาพประกอบโจทย์ทับครึ่งสนามของทีม
+  function visibleQuestion(team: Team) {
+    if (!active || !match || (team === 'red' && match.mode === 'solo')) return undefined;
+    return match.teams[team]?.question;
+  }
+
   function renderTeam(team: Team) {
     const state = match?.teams[team];
     const opponent = team === 'red' && match?.mode === 'solo';
@@ -383,12 +389,6 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
           ) : active && match && state ? (
             <>
               <h3 className="tug-question">{state.question.label}</h3>
-              {state.question.graphic && (
-                <span className={`tug-shape tug-shape-${state.question.graphic}`} role="img"
-                  aria-label={state.question.graphic === 'square' ? 'รูปสี่เหลี่ยมจัตุรัส' : state.question.graphic === 'triangle' ? 'รูปสามเหลี่ยมหน้าจั่ว' : 'รูปสี่เหลี่ยมผืนผ้า'}
-                />
-              )}
-              {state.question.rulerMm && <RulerPicture mm={state.question.rulerMm} />}
               {state.question.table && (
                 <table className="tug-question-table">
                   <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
@@ -478,6 +478,14 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         <div className="tug-center">
           <div className="tug-stage">
             <TugArena motion={match.motion} clock={clock} winner={winner} />
+            {(['blue', 'red'] as const).map((team) => {
+              const question = visibleQuestion(team);
+              return question && hasPicture(question) ? (
+                <div key={team} className={`tug-picture-card tug-picture-card-${team}`} aria-hidden="true">
+                  <QuestionPicture question={question} />
+                </div>
+              ) : null;
+            })}
             {teacherReveal && (
               <div className={`tug-teacher-reveal tug-team-${teacherReveal.team}`} role="status">
                 <div className="tug-teacher-figure">

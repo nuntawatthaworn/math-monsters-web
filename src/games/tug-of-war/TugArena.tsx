@@ -6,6 +6,9 @@ const ART = '/assets/arena/school-tug-of-war-';
 const ARENA_FIELD = `${ART}field-clear-sky.webp`;
 const WIDTH = 960;
 const HEIGHT = 540;
+// แถบนักกีฬาและเชือก (เฟรม 864×152): ค่าเดียวที่ควบคุมตำแหน่งแนวตั้ง เท้าอยู่ที่ MATCH_TOP + 146 หัวสูงสุดประมาณ MATCH_TOP + 8
+// ลดลงมาให้ใช้หญ้าด้านล่าง ปลายเท้าไม่เกิน 540 และการ์ดรูปโจทย์ (tug-of-war.css) ต้องอยู่เหนือหัวที่ MATCH_TOP + 8
+const MATCH_TOP = 356;
 const MATCH_SPRITES = `${ART}match-compact.webp`;
 const CHEERLEADER_SPRITES = '/assets/arena/school-cheerleader-dance.webp?v=5';
 const VICTORY_SPRITES = `${ART}victory-lineup.webp`;
@@ -226,10 +229,10 @@ function drawBananaSlip(
   sprites: HTMLImageElement,
   team: TugTeam,
   age: number,
-  reduced: boolean,
   split: boolean,
 ) {
-  const frame = reduced ? BANANA_FRAME_END_MS.length - 1 : BANANA_FRAME_END_MS.findIndex((end) => age < end);
+  // Reduced motion must still show the slip: the frames are the effect, so the sitting pose is never forced early.
+  const frame = BANANA_FRAME_END_MS.findIndex((end) => age < end);
   const cellW = sprites.naturalWidth / 2;
   const cellH = sprites.naturalHeight / 2;
   const groundY = 504;
@@ -575,8 +578,8 @@ export function TugArena({
         const blueHit = blueAge < BANANA_EFFECT_MS && bananaSprites.blue.naturalWidth > 0;
         const redHit = redAge < BANANA_EFFECT_MS && bananaSprites.red.naturalWidth > 0;
         const split = blueHit && redHit;
-        if (blueHit) drawBananaSlip(ctx, bananaSprites.blue, 'blue', blueAge, reduced, split);
-        if (redHit) drawBananaSlip(ctx, bananaSprites.red, 'red', redAge, reduced, split);
+        if (blueHit) drawBananaSlip(ctx, bananaSprites.blue, 'blue', blueAge, split);
+        if (redHit) drawBananaSlip(ctx, bananaSprites.red, 'red', redAge, split);
         if (blueHit || redHit) return;
       }
 
@@ -589,7 +592,7 @@ export function TugArena({
           : Math.floor(ambientFrame);
         ctx.drawImage(matchSprites,
           frame % ATLAS_COLUMNS * frameWidth, Math.floor(frame / ATLAS_COLUMNS) * frameHeight, frameWidth, frameHeight,
-          shift + 48, 310, 864, 152);
+          shift + 48, MATCH_TOP, 864, 152);
       }
     }
     raf = requestAnimationFrame(render);

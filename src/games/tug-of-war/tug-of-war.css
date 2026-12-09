@@ -114,10 +114,6 @@
   overflow-wrap: anywhere;
 }
 .tug-panel small { display: block; margin: 0 0 6px; }
-/* gold, not --team: a team-coloured shape blends into the panel and looks like an empty box */
-.tug-shape { display: block; width: 120px; height: 72px; margin: 0 auto 14px; background: #ffc533; border-radius: 4px; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
-.tug-shape-square { width: 80px; height: 80px; }
-.tug-shape-triangle { width: 110px; height: 80px; border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .tug-question-table { width: calc(100% - 24px); margin: 0 auto 10px; border-collapse: collapse; background: #fff; }
 .tug-question-table th, .tug-question-table td { padding: 4px; border: 1px solid currentColor; }
 .tug-panel-note { margin: 12px 4px 0; }
@@ -178,10 +174,20 @@
   .tug-answers { margin-inline: 8px; gap: 6px; }
   .tug-answers button { padding-inline: 1px; font-size: clamp(1rem, 4vw, 1.4rem); }
   .tug-panel { min-height: 270px; }
+  /* จอแคบ: แผงของสองทีมอยู่แถวเดียวกันจึงสูงเท่ากันเสมอ ปุ่มสกิลอยู่แถวที่ 3 ใต้แผงของทีมนั้น */
+  .tug-board { align-items: stretch; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .tug-team { display: contents; }
+  .tug-team > * { min-width: 0; grid-row: 2; }
+  .tug-team > .tug-skills { grid-row: 3; }
+  .tug-team-blue > * { grid-column: 1; }
+  .tug-team-red > * { grid-column: 2; }
 }
 @media (max-height: 500px) and (orientation: landscape) and (min-width: 640px) {
   .tug-game { --tug-vertical-space: 105px; --tug-panel-width: clamp(112px, 16vw, 160px); }
-  .tug-board { grid-template-columns: var(--tug-panel-width) minmax(0, 1fr) var(--tug-panel-width); }
+  .tug-board { grid-template-columns: var(--tug-panel-width) minmax(0, 1fr) var(--tug-panel-width); align-items: start; }
+  .tug-board { grid-template-rows: none; }
+  .tug-team { display: block; }
+  .tug-team > *, .tug-team-blue > *, .tug-team-red > * { grid-row: auto; grid-column: auto; }
   .tug-center { grid-column: auto; grid-row: auto; }
   .tug-panel { min-height: 0; }
   .tug-answers button { min-height: 42px; }
@@ -193,17 +199,22 @@
 .tug-check { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 600; cursor: pointer; }
 .tug-check input { width: 22px; height: 22px; accent-color: #38bdf8; }
 .tug-stage { position: relative; }
+/* ฉากแม่ใช้ล้างจานคลุมครึ่งสนามของทีมที่ถูกโจมตีเท่านั้น (ฟ้า = ซ้าย, แดง = ขวา) เพื่อไม่บังการ์ดรูปของอีกทีม */
 .tug-dish-scene {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 16px 0 0 16px;
   background: #133c40;
   color: #fff;
   pointer-events: none;
 }
+.tug-dish-scene.tug-team-red { left: auto; right: 0; border-radius: 0 16px 16px 0; }
 .tug-dish-scene img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .tug-dish-team, .tug-dish-countdown, .tug-dish-dialogue {
   position: absolute;
@@ -338,3 +349,16 @@
 .duel-side p { margin: 0 0 8px; font-weight: 700; color: #93c5fd; }
 .duel-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
 .tug-center > .tug-controls { margin-bottom: 12px; }
+
+/* ภาพประกอบโจทย์ทั้งหมด (ไม้บรรทัด ของ รูปทรง) วางทับครึ่งสนามของทีมตัวเอง (บนอัฒจันทร์) ไม่บังเชือกและนักกีฬาด้านล่าง
+   ขนาดภายในใช้ container query (cqw/cqh) จึงย่อตามการ์ดทั้งจอคอมและมือถือ */
+.tug-picture-card { position: absolute; top: 4%; width: 50%; height: 62%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 6px 10px; container-type: size; overflow: hidden; pointer-events: none; border: 3px solid var(--tug-blue); border-radius: 12px; background: rgb(255 255 255 / .86); box-shadow: 0 2px 8px rgb(0 0 0 / .25); color: #0f172a; }
+.tug-picture-card-blue { left: 0; }
+.tug-picture-card-red { right: 0; border-color: var(--tug-red); }
+.tug-picture-svg { display: block; width: 100%; height: 100%; }
+.tug-picture-items { display: flex; align-items: center; justify-content: center; gap: 5cqw; width: 100%; height: 100%; --slot: 42cqw; --icon: min(var(--slot), 54cqh); }
+.tug-picture-items-1 { --slot: 62cqw; }
+.tug-picture-items figure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--slot); min-width: 0; max-height: 100%; margin: 0; }
+.tug-item-icon { display: grid; place-items: center; flex: none; width: var(--icon); height: var(--icon); font-size: calc(var(--icon) * .8); line-height: 1; }
+.tug-item-icon svg { width: 100%; height: 100%; }
+.tug-picture-items figcaption { font-size: clamp(.75rem, 8cqw, 1.4rem); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }

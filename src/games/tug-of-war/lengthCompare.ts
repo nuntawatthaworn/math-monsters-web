@@ -1,4 +1,5 @@
 import { formatTugNumber as n, pick, random, shuffle, type Exercise } from './exerciseKit';
+import type { QuestionArt } from './questionArt';
 
 // 9.6 การเปรียบเทียบความยาว (แบบฝึกหัด สสวท. ป.3 เล่ม 2 หน้า 58-59) ข้อ 1 เลือกสิ่งที่ยาว/สูงกว่า ข้อ 2 เติมคำเปรียบเทียบ
 // ทุกค่าเก็บเป็นหน่วยเล็กสุดของตระกูลหน่วย (มม. / ซม. / ม.) แล้วเขียนออกมาคนละรูปแบบ ผู้เล่นต้องแปลงหน่วยก่อนเทียบ
@@ -45,7 +46,8 @@ function makePair(allowEqual: boolean): Pair {
 export function compareLonger(): Exercise {
   const { attr, names, amounts, sign } = makePair(false);
   const choiceLabels = names.map((name, i) => `${name}${attr} ${amounts[i]}`);
-  return { label: `สิ่งใดมีความ${attr}มากกว่า`, choiceLabels, answer: sign > 0 ? 0 : 1 };
+  const art: QuestionArt = { kind: 'items', items: names };
+  return { label: `สิ่งใดมีความ${attr}มากกว่า`, choiceLabels, answer: sign > 0 ? 0 : 1, art };
 }
 
 // ข้อ 2: เติมคำ ยาวกว่า/สั้นกว่า/ยาวเท่ากับ หรือ สูงกว่า/เตี้ยกว่า/สูงเท่ากับ
@@ -56,6 +58,7 @@ export function compareWord(): Exercise {
     label: `${names[0]}${attr} ${amounts[0]} ${names[1]}${attr} ${amounts[1]} เติมคำ: ${names[0]} ______ ${names[1]}`,
     choiceLabels,
     answer: sign > 0 ? 0 : sign < 0 ? 1 : 2,
+    art: { kind: 'items', items: names },
   };
 }
 
