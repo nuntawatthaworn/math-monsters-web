@@ -12,6 +12,7 @@ import {
   SKILL_WINDUP,
   skillPalette,
 } from './skillPresentation';
+import { SKILL_RENDERERS } from './skills';
 
 export type MonsterActionKind =
   | 'cheer'
@@ -89,6 +90,13 @@ export interface SkillEffect {
   startedAt: number;
   duration: number;
   fireballRadius?: number;
+  visualScale?: number;
+}
+
+export const BATTLE_SKILL_VISUAL_SCALE = 0.8;
+
+export function skillImpactTime(effect: SkillEffect): number {
+  return effect.startedAt + effect.duration;
 }
 
 const TAU = Math.PI * 2;
@@ -552,16 +560,28 @@ export function drawElementalSkill(
   const skill = effect.skill;
   const palette = skillPalette(effect.element, skill);
   const { primary, secondary, accent, tier, scale: sc } = palette;
+  const visualScale = effect.visualScale ?? 1;
+  const scaleAt = (x: number, y: number) => {
+    ctx.translate(x, y);
+    ctx.scale(visualScale, visualScale);
+    ctx.translate(-x, -y);
+  };
   if (nowSec < 0) {
     if (nowSec >= -SKILL_WINDUP) {
+      ctx.save();
+      scaleAt(effect.startX, effect.startY);
       drawSkillCharge(ctx, effect.startX, effect.startY, 1 + nowSec / SKILL_WINDUP, palette);
+      ctx.restore();
     }
     return false;
   }
-  const impactAge = nowSec - effect.duration;
+  const impactAge = clock - skillImpactTime(effect);
   if (impactAge >= 0) {
     if (impactAge >= SKILL_IMPACT_DURATION) return true;
+    ctx.save();
+    scaleAt(effect.targetX, effect.targetY);
     drawSkillImpact(ctx, effect.targetX, effect.targetY, impactAge / SKILL_IMPACT_DURATION, palette);
+    ctx.restore();
     return false;
   }
 
@@ -573,68 +593,33 @@ export function drawElementalSkill(
   const y = effect.startY + (effect.targetY - effect.startY) * u + Math.sin(t * Math.PI) * arc;
   const dir = effect.targetX >= effect.startX ? 1 : -1;
   const vfx = skill?.vfx ?? 'jelly_orb';
+  // Beam renderers can span back to the launch point. Keep that endpoint anchored.
+  const originX = x + (effect.startX - x) / visualScale;
+  const originY = y + (effect.startY - y) / visualScale;
 
-  drawSkillTrail(ctx, x, y, dir, u, palette, Math.abs(effect.targetX - effect.startX), -arc * 0.48);
   ctx.save();
+  scaleAt(x, y);
+  drawSkillTrail(ctx, x, y, dir, u, palette, Math.abs(effect.targetX - effect.startX), -arc * 0.48);
+
+  const customRenderer = SKILL_RENDERERS[vfx];
+  if (customRenderer) {
+    customRenderer({
+      ctx,
+      effect: effect.visualScale === undefined ? effect : { ...effect, startX: originX, startY: originY },
+      palette,
+      x,
+      y,
+      dir,
+      t,
+      u,
+      nowSec,
+      duration: effect.duration,
+    });
+    ctx.restore();
+    return false;
+  }
 
   switch (vfx) {
-    case 'jelly_orb': {
-      // Stage 1: glossy wobbling jelly droplet + trailing mini droplets
-      for (let k = 3; k >= 1; k--) {
-        const tx = x - dir * k * 14 * sc;
-        const ty = y + Math.sin(nowSec * 22 + k) * 4;
-        ctx.fillStyle = k % 2 === 0 ? primary : secondary;
-        ctx.globalAlpha = 0.55 - k * 0.12;
-        ctx.beginPath();
-        ctx.arc(tx, ty, (13 - k * 2.5) * sc, 0, TAU);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.translate(x, y - Math.sin(u * Math.PI) * 14);
-      const wob = Math.sin(nowSec * 26) * 0.12;
-      ctx.scale(dir * (1 + wob), 1 - wob);
-      const r = 20 * sc;
-      const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r * 1.15);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.35, secondary);
-      g.addColorStop(0.85, primary);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.15, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.28, -r * 0.32, r * 0.28, r * 0.16, -0.5, 0, TAU);
-      ctx.fill();
-      break;
-    }
-
-    case 'claw_slash': {
-      // Bear claws, cyber raptor claws, void predator claws
-      ctx.translate(x, y);
-      ctx.scale(dir, 1);
-      ctx.shadowColor = primary;
-      ctx.shadowBlur = 16;
-      const count = tier >= 4 ? 4 : 3;
-      const spacing = 12 * sc;
-      for (let i = 0; i < count; i++) {
-        const oy = (i - (count - 1) / 2) * spacing;
-        const ox = (count / 2 - Math.abs(i - (count - 1) / 2)) * 7 * sc;
-        ctx.fillStyle = i % 2 === 0 ? secondary : accent;
-        ctx.strokeStyle = primary;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-22 * sc + ox, oy - 13 * sc);
-        ctx.quadraticCurveTo(18 * sc + ox, oy - 2 * sc, 28 * sc + ox, oy + 5 * sc);
-        ctx.quadraticCurveTo(10 * sc + ox, oy + 6 * sc, -20 * sc + ox, oy + 12 * sc);
-        ctx.quadraticCurveTo(4 * sc + ox, oy, -22 * sc + ox, oy - 13 * sc);
-        ctx.fill();
-        ctx.stroke();
-      }
-      break;
-    }
-
     case 'scythe_cross': {
       // Twin mantis blades (Bloodthorn, Jadeleaf, Petal) / crystal whip / twin reaper scythes (Skull)
       ctx.translate(x, y);
@@ -832,38 +817,6 @@ export function drawElementalSkill(
       break;
     }
 
-    case 'tidal_serpent': {
-      ctx.translate(x, y);
-      ctx.scale(dir * sc, sc);
-      const turn = Math.sin(nowSec * 16) * 13;
-      const tint = ctx.createLinearGradient(-92, 0, 24, 0);
-      tint.addColorStop(0, 'transparent');
-      tint.addColorStop(0.37, primary);
-      tint.addColorStop(0.86, secondary);
-      tint.addColorStop(1, accent);
-      ctx.fillStyle = tint;
-      ctx.beginPath();
-      ctx.moveTo(-92, turn);
-      ctx.bezierCurveTo(-52, turn + 26, -35, -38, 3, -25);
-      ctx.bezierCurveTo(26, -20, 30, 3, 15, 13);
-      ctx.quadraticCurveTo(22, -12, 2, -9);
-      ctx.bezierCurveTo(-24, -8, -48, 30, -92, turn);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-78, -turn);
-      ctx.bezierCurveTo(-52, -turn - 20, -23, 34, 19, 7);
-      ctx.bezierCurveTo(-8, 39, -38, 6, -78, -turn);
-      ctx.fill();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-40, -8);
-      ctx.bezierCurveTo(-17, -28, 10, -33, 22, -9);
-      ctx.stroke();
-      break;
-    }
-
     case 'pincer_snap': {
       // Riptide shrimp/lobster pincers & Cobalt beetle mandibles
       ctx.translate(x, y);
@@ -897,28 +850,6 @@ export function drawElementalSkill(
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-      }
-      break;
-    }
-
-    case 'fire_breath': {
-      const radius = Math.min(effect.fireballRadius ?? 28 * sc, 37 * sc);
-      ctx.translate(x, y);
-      ctx.scale(dir * radius, radius);
-      for (let i = 0; i < 3; i++) {
-        const sweep = Math.sin(nowSec * 21 + i * 2.1) * 0.25;
-        const tail = -3 + i * 0.5;
-        const heat = ctx.createLinearGradient(tail, 0, 0.94, 0);
-        heat.addColorStop(0, 'transparent');
-        heat.addColorStop(0.38, primary);
-        heat.addColorStop(0.74, i === 0 ? accent : secondary);
-        heat.addColorStop(1, '#fff9ed');
-        ctx.fillStyle = heat;
-        ctx.beginPath();
-        ctx.moveTo(tail, sweep + (i - 1) * 0.66);
-        ctx.bezierCurveTo(-1.4, -1 + sweep, 0.91, -1.22 + i * 0.31, 0.94, 0);
-        ctx.bezierCurveTo(0.87, 1.11 - i * 0.34, -0.94, 0.66, tail, sweep + (i - 1) * 0.66);
-        ctx.fill();
       }
       break;
     }
@@ -1319,8 +1250,8 @@ export function drawElementalSkill(
         ctx.lineWidth = (idx === 3 ? 1.8 : 4.4) * sc;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(effect.startX, effect.startY + oy * 0.4);
-        ctx.quadraticCurveTo((effect.startX + x) / 2, y + oy * 2, x, y + oy * 0.35);
+        ctx.moveTo(originX, originY + oy * 0.4);
+        ctx.quadraticCurveTo((originX + x) / 2, y + oy * 2, x, y + oy * 0.35);
         ctx.stroke();
       });
 
@@ -1429,38 +1360,6 @@ export function drawElementalSkill(
         ctx.stroke();
         ctx.restore();
       }
-      break;
-    }
-
-    case 'thunder_bolt': {
-      // Tempest chick/thunderbird, Thunder bull/titan, Cloud storm ram
-      const bolts = tier >= 4 ? [-10, 0, 10] : tier === 3 ? [-6, 6] : [0];
-      ctx.shadowColor = primary;
-      ctx.shadowBlur = 18;
-      bolts.forEach((oy, bIdx) => {
-        ctx.strokeStyle = bIdx % 2 === 0 ? primary : secondary;
-        ctx.lineWidth = (bIdx === 1 || bolts.length === 1 ? 5.5 : 3.5) * sc;
-        ctx.beginPath();
-        ctx.moveTo(effect.startX, effect.startY + oy * 0.4);
-        const segs = 7;
-        for (let i = 1; i <= segs; i++) {
-          const f = i / segs;
-          const bx = effect.startX + (x - effect.startX) * f;
-          const by =
-            effect.startY +
-            (y + oy - effect.startY) * f +
-            (i < segs ? Math.sin(nowSec * 42 + i * 2.65 + bIdx * 2) * 13 * sc * Math.sin(f * Math.PI) : 0);
-          ctx.lineTo(bx, by);
-        }
-        ctx.stroke();
-        ctx.strokeStyle = '#fff9e5';
-        ctx.lineWidth = 1.4 * sc;
-        ctx.stroke();
-      });
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(x, y, 10 * sc, 0, TAU);
-      ctx.fill();
       break;
     }
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
-import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
 import { MONSTERS, getMonster } from '../../../shared/monsters';
 import { DurationPicker } from '../../components/DurationPicker';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { soundManager } from '../../engine/soundManager';
 import { useIsAdmin } from '../../data/adminContext';
-import { formatTugNumber, makeTugQuestion, type TugQuestion, type TugQuestionSettings } from '../tug-of-war/tugQuestions';
+import { QuestionPicture, hasPicture } from '../../shared-questions/QuestionPicture';
+import { QuestionSettings } from '../../shared-questions/QuestionSettings';
+import { defaultQuestionSettings, makeTugQuestion, tugChoiceLabel, type TugQuestion, type TugQuestionSettings } from '../../shared-questions/tugQuestions';
 // shortcut: reuses the tug-of-war panel/setup styles instead of a duel-specific stylesheet; split them out if the two games' looks diverge
 import '../tug-of-war/tug-of-war.css';
 import { DuelArenaCanvas, type DuelSide } from './DuelArenaCanvas';
@@ -41,16 +42,17 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
   const [minutes, setMinutes] = useState(3);
   const [useTarget, setUseTarget] = useState(false);
   const [targetScore, setTargetScore] = useState('10');
-  const [operations, setOperations] = useState<readonly MathOp[]>(['add']);
+  const [settings, setSettings] = useState<TugQuestionSettings>(defaultQuestionSettings);
   const [muted, setMuted] = useState(soundManager.isMuted());
   const [match, setMatch] = useState<Match | null>(null);
+  const [presentedWinner, setPresentedWinner] = useState<Match['winner']>(null);
   const [now, setNow] = useState(0);
   const screenRef = useRef<HTMLElement | null>(null);
   const live = match !== null && match.winner === null;
 
   useEffect(() => {
     if (!live) return;
-    soundManager.startMatchMusic();
+    soundManager.startMatchMusic('battle');
     const tick = window.setInterval(() => {
       const time = Date.now();
       setNow(time);
@@ -63,8 +65,8 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
   }, [live]);
 
   useEffect(() => {
-    if (match?.winner && match.winner !== 'draw') soundManager.playTugVictory();
-  }, [match?.winner]);
+    if (presentedWinner && presentedWinner !== 'draw') soundManager.playTugVictory();
+  }, [presentedWinner]);
 
   const target = Math.floor(Number(targetScore));
   const targetValid = !useTarget || (target >= 1 && target <= 999);
@@ -73,9 +75,9 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     if (!targetValid) return;
     soundManager.unlock();
     const time = Date.now();
-    const settings: TugQuestionSettings = { topic: 'practice', operations, format: 'equation', subtopics: [] };
     const player = (): PlayerState => ({ question: makeTugQuestion(settings), correct: 0, streak: 0, feedback: '', lockUntil: 0, feedbackUntil: 0 });
     setNow(time);
+    setPresentedWinner(null);
     setMatch({ settings, deadline: time + minutes * 60_000, target: useTarget ? target : null, push: 0, shots: [], winner: null, players: { left: player(), right: player() } });
   }
 
@@ -118,7 +120,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     winner: match?.winner ?? null,
   };
   const seconds = match ? Math.max(0, Math.ceil((match.deadline - now) / 1000)) : minutes * 60;
-  const winnerSide = match?.winner && match.winner !== 'draw' ? match.winner : null;
+  const winnerSide = presentedWinner === 'draw' ? null : presentedWinner;
   const nameOf = (side: DuelSide) => `${LABEL[side]} · ${getMonster(monsters[side]).name}`;
 
   // Dev-only test helper: jump a side to its next form.
@@ -154,10 +156,15 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
         {live && state && match && (
           <>
             <h3 className="tug-question">{state.question.label}</h3>
+            {hasPicture(state.question) && (
+              <div className={`tug-picture-card tug-picture-card-${side === 'left' ? 'blue' : 'red'} duel-picture`} aria-hidden="true">
+                <QuestionPicture question={state.question} />
+              </div>
+            )}
             <div className="tug-answers">
               {state.question.choices.map((choice) => (
                 <button type="button" key={choice} disabled={now < state.lockUntil} onClick={() => answer(side, choice)}>
-                  {formatTugNumber(choice)}
+                  {tugChoiceLabel(state.question, choice)}
                 </button>
               ))}
             </div>
@@ -195,7 +202,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
           {renderPanel('left')}
           <div className="tug-center">
             <div className="tug-stage">
-              <DuelArenaCanvas view={view} />
+              <DuelArenaCanvas view={view} onFinish={setPresentedWinner} />
               {winnerSide && (
                 <div className={`tug-victory tug-victory-${winnerSide === 'left' ? 'blue' : 'red'}`} aria-hidden="true">
                   <div className="tug-confetti">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
@@ -209,7 +216,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
                 </div>
               )}
             </div>
-            {match.winner && (
+            {presentedWinner && (
               <section className="tug-result" aria-label="ผลการแข่งขัน">
                 <h2>{winnerSide ? `${nameOf(winnerSide)} ชนะ!` : 'เสมอกัน!'}</h2>
                 <div className="tug-modes">
@@ -231,18 +238,9 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
                   <legend>เวลาในการเล่น</legend>
                   <DurationPicker value={minutes} onChange={setMinutes} />
                 </fieldset>
-                <fieldset>
-                  <legend>หมวดคำนวณ</legend>
-                  <div className="tug-modes">
-                    {CONFIG.QUESTION_OPS.map((op) => (
-                      <button
-                        className="btn-chip" key={op} aria-pressed={operations.includes(op)}
-                        disabled={operations.length === 1 && operations.includes(op)}
-                        onClick={() => setOperations((sel) => sel.includes(op) ? sel.filter((o) => o !== op) : [...sel, op])}
-                      >{OP_META[op].symbol} {OP_META[op].label}</button>
-                    ))}
-                  </div>
-                </fieldset>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <QuestionSettings value={settings} onChange={setSettings} />
+                </div>
                 <fieldset>
                   <legend>เงื่อนไขชนะ</legend>
                   <label>

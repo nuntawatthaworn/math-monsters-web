@@ -1,5 +1,6 @@
 import React, { useEffect, useImperativeHandle, useRef } from 'react';
 import { getMonster } from '../../shared/monsters';
+import { shouldFlipBattleSprite } from '../engine/battleSpriteFacing';
 import {
   applyActionOverlay,
   computeIdlePose,
@@ -216,7 +217,7 @@ export const MonsterStage = React.forwardRef<MonsterStageHandle, MonsterStagePro
           footY,
           boxSize,
           flipX ? { ...pose, rot: -pose.rot } : pose,
-          flipX,
+          shouldFlipBattleSprite(monster.id, displayForm, flipX ? 'left' : 'right'),
           now,
           true,
           sheet

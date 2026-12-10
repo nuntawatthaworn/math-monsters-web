@@ -1,14 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Swords, Trophy } from 'lucide-react';
 import { getMonster } from '../../shared/monsters';
 import type { RoomSnapshot } from '../../shared/types';
 import { BattleArenaCanvas } from '../components/BattleArenaCanvas';
+import { soundManager } from '../engine/soundManager';
 
 interface BattleScreenProps {
   room: RoomSnapshot;
 }
 
 export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
+  useEffect(() => {
+    soundManager.startMatchMusic('battle');
+    return () => soundManager.stopMusic();
+  }, []);
+
   const battle = room.battleState;
   if (!battle || !battle.match) {
     return (

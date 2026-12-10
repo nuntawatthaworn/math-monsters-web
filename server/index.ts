@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import { Server, type Socket } from 'socket.io';
 import type { MathOp } from '../shared/config';
+import type { TutorReview } from '../shared/types';
 import { RoomManager } from './roomManager';
 import { isAdminToken } from './adminAuth';
 
@@ -142,6 +143,11 @@ io.on('connection', (socket) => {
 
   socket.on('quiz:endEarly', () => {
     rooms.endQuizEarly(socket);
+  });
+
+  socket.on('tutor:review', async (reply: (review: TutorReview | null) => void) => {
+    if (typeof reply !== 'function') return;
+    reply(await rooms.getTutorReview(socket));
   });
 
   socket.on('quiz:debugAddScore', (amount?: number) => {

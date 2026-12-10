@@ -3,12 +3,14 @@ import { getMonster } from '../../../shared/monsters';
 import type { AttackMotionStyle } from '../../../shared/skills';
 import {
   applyActionOverlay,
+  BATTLE_SKILL_VISUAL_SCALE,
   computeIdlePose,
   drawElementalSkill,
   drawMonsterSprite,
   FORM_DISPLAY_SCALE,
   getCachedImage,
   getReadySpriteSheet,
+  skillImpactTime,
   spawnElementalParticles,
   updateAndDrawParticles,
   type MonsterActionKind,
@@ -45,8 +47,13 @@ const H = 500;
 const FOOT_Y = 370;
 const BEAM_Y = FOOT_Y + 50; // below the fighters' feet, near the front edge of the stage
 const SIDES: DuelSide[] = ['left', 'right'];
+const SKILL_WINDUP = 0.24;
+const SKILL_FLIGHT = 1.2;
 
-export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
+export const DuelArenaCanvas: React.FC<{
+  view: DuelView;
+  onFinish?: (winner: NonNullable<DuelView['winner']>) => void;
+}> = ({ view, onFinish }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -65,7 +72,8 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
     const makeFighter = (side: DuelSide, mon: ReturnType<typeof getMonster>, form: number) => {
       const skill = mon.skills[form];
       const size = 225 * FORM_DISPLAY_SCALE[form];
-      const x = side === 'left' ? W * 0.16 : W * 0.84;
+      // Leave room behind each fighter for the widest final-form wings and tails.
+      const x = side === 'left' ? W * 0.21 : W * 0.79;
       return {
         side, mon, form, skill, size, x,
         launchX: side === 'left' ? x + size * 0.4 : x - size * 0.4,
@@ -93,10 +101,11 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
     const evolutions: Record<DuelSide, Evolution | null> = { left: null, right: null };
 
     const actions: Record<DuelSide, Action> = { left: null, right: null };
-    const projectiles: SkillEffect[] = [];
-    const pendingHits: { at: number; from: Fighter; to: Fighter }[] = [];
+    type Projectile = { effect: SkillEffect; from: Fighter; to: Fighter; landed: boolean };
+    const projectiles: Projectile[] = [];
     let seenShot = viewRef.current.shots.at(-1)?.id ?? 0;
     let finished = false;
+    let decidingShot: Projectile | undefined;
     let pos = viewRef.current.push;
     let sparkAcc = 0;
     let ambientAcc = 0;
@@ -104,7 +113,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
     let raf = 0;
 
     const beam = (x0: number, x1: number, f: Fighter, now: number) => {
-      const width = 16 + 5 * Math.sin(now * 14 + (f.side === 'left' ? 0 : 2));
+      const width = BATTLE_SKILL_VISUAL_SCALE * (16 + 5 * Math.sin(now * 14 + (f.side === 'left' ? 0 : 2)));
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
@@ -120,6 +129,23 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       ctx.strokeStyle = '#fff8db';
       ctx.stroke();
       ctx.restore();
+    };
+
+    const launch = (f: Fighter, t: Fighter, now: number) => {
+      actions[f.side] = { kind: 'attack', startedAt: now, motion: f.motion };
+      const effect: SkillEffect = {
+        element: f.mon.element, skill: f.skill, startX: f.launchX, startY: f.launchY,
+        // Stomp skills travel along the floor.
+        targetX: t.hitX, targetY: f.motion === 'stomp' ? FOOT_Y - 27 : t.hitY,
+        startedAt: now + SKILL_WINDUP, duration: SKILL_FLIGHT,
+        fireballRadius: f.mon.profiles[f.form].fireballRadius,
+        visualScale: BATTLE_SKILL_VISUAL_SCALE,
+      };
+      const projectile = { effect, from: f, to: t, landed: false };
+      projectiles.push(projectile);
+      soundManager.playAttack(f.skill.sfx, f.skill.tier, f.side === 'left' ? -0.55 : 0.55, SKILL_WINDUP);
+      spawnElementalParticles(particlesRef.current, f.mon.element, f.launchX, f.launchY, 29, 12, true, f.skill);
+      return projectile;
     };
 
     const render = () => {
@@ -153,42 +179,42 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
         seenShot = shot.id;
         const f = shot.side === 'left' ? L : R;
         const t = f.side === 'left' ? R : L;
-        actions[shot.side] = { kind: 'attack', startedAt: now, motion: f.motion };
-        projectiles.push({
-          element: f.mon.element, skill: f.skill, startX: f.launchX, startY: f.launchY,
-          // ground skills (stomp) skim the floor; everything else flies to the opponent's chest
-          targetX: t.hitX, targetY: f.motion === 'stomp' ? FOOT_Y - 27 : t.hitY, startedAt: now + 0.1, duration: 0.4,
-          fireballRadius: f.mon.profiles[f.form].fireballRadius,
-        });
-        pendingHits.push({ at: now + 0.5, from: f, to: t });
-        soundManager.playAttack(f.skill.sfx, f.skill.tier, f.side === 'left' ? -0.55 : 0.55);
-        spawnElementalParticles(particlesRef.current, f.mon.element, f.launchX, f.launchY, 36, 16, true, f.skill);
+        launch(f, t, now);
       }
 
-      // the opponent reacts (red flash + shake + burst) when the skill arrives
-      for (let i = pendingHits.length - 1; i >= 0; i--) {
-        const h = pendingHits[i];
-        if (now < h.at) continue;
-        pendingHits.splice(i, 1);
-        if (viewRef.current.winner) continue;
-        const busy = actions[h.to.side];
-        if (!busy || busy.kind === 'hit') actions[h.to.side] = { kind: 'hit', startedAt: now };
-        soundManager.playImpact(0.7);
-        spawnElementalParticles(particlesRef.current, h.from.mon.element, h.to.hitX, h.to.hitY, 40, 18, true, h.from.skill);
+      const winner = v.winner;
+      if (winner && winner !== 'draw' && !decidingShot) {
+        const winningFighter = fighters[winner];
+        const losingFighter = winner === 'left' ? R : L;
+        // A timed match can end with no winning projectile in flight.
+        decidingShot = projectiles.filter((shot) => !shot.landed && shot.from.side === winner).at(-1)
+          ?? launch(winningFighter, losingFighter, now);
       }
 
-      if (v.winner && !finished) {
+      for (const shot of projectiles) {
+        if (shot.landed || now < skillImpactTime(shot.effect)) continue;
+        shot.landed = true;
+        const busy = actions[shot.to.side];
+        if (!finished && (!busy || busy.kind === 'hit')) actions[shot.to.side] = { kind: 'hit', startedAt: now };
+        soundManager.playImpact(shot === decidingShot ? 1.2 : 0.7);
+        spawnElementalParticles(
+          particlesRef.current, shot.from.mon.element, shot.effect.targetX, shot.effect.targetY,
+          shot === decidingShot ? 52 : 32, shot === decidingShot ? 24 : 14, true, shot.from.skill,
+        );
+      }
+
+      const readyToFinish = winner === 'draw' ? projectiles.every((shot) => shot.landed) : decidingShot?.landed;
+      if (winner && !finished && readyToFinish) {
         finished = true;
-        soundManager.playImpact(1.2);
-        if (v.winner === 'draw') {
+        if (winner === 'draw') {
+          soundManager.playImpact(1.2);
           actions.left = actions.right = { kind: 'cheer', startedAt: now };
         } else {
-          const win = v.winner === 'left' ? L : R;
-          const lose = v.winner === 'left' ? R : L;
-          actions[win.side] = { kind: 'victory', startedAt: now };
-          actions[lose.side] = { kind: 'defeat', startedAt: now };
-          spawnElementalParticles(particlesRef.current, win.mon.element, lose.x, FOOT_Y - 90, 70, 40, true, win.skill);
+          const loser = winner === 'left' ? 'right' : 'left';
+          actions[winner] = { kind: 'victory', startedAt: now };
+          actions[loser] = { kind: 'defeat', startedAt: now };
         }
+        onFinish?.(winner);
       }
       for (const side of SIDES) {
         const a = actions[side];
@@ -215,10 +241,10 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       ctx.lineWidth = 4;
       ctx.stroke();
 
-      if (!v.winner) {
+      if (!finished) {
         beam(L.launchX, cx, L, now);
         beam(R.launchX, cx, R, now);
-        const glow = ctx.createRadialGradient(cx, BEAM_Y, 0, cx, BEAM_Y, 55 + 8 * Math.sin(now * 18));
+        const glow = ctx.createRadialGradient(cx, BEAM_Y, 0, cx, BEAM_Y, BATTLE_SKILL_VISUAL_SCALE * (55 + 8 * Math.sin(now * 18)));
         glow.addColorStop(0, 'rgba(255,255,255,0.95)');
         glow.addColorStop(0.4, 'rgba(255,230,150,0.45)');
         glow.addColorStop(1, 'rgba(255,200,80,0)');
@@ -243,7 +269,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
 
       for (const side of SIDES) {
         const f = fighters[side];
-        const evolution = evolutions[side];
+        const evolution = finished ? null : evolutions[side];
         const elapsed = evolution ? now - evolution.startedAt : 0;
         const targetForm = evolution?.to ?? f.form;
         const evolutionSize = 225 * FORM_DISPLAY_SCALE[targetForm];
@@ -268,7 +294,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
       }
 
       for (let i = projectiles.length - 1; i >= 0; i--) {
-        if (drawElementalSkill(ctx, projectiles[i], now)) projectiles.splice(i, 1);
+        if (drawElementalSkill(ctx, projectiles[i].effect, now)) projectiles.splice(i, 1);
       }
       updateAndDrawParticles(ctx, particlesRef.current, dt);
       raf = requestAnimationFrame(render);
@@ -276,7 +302,7 @@ export const DuelArenaCanvas: React.FC<{ view: DuelView }> = ({ view }) => {
 
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-  }, [left.monster, right.monster]);
+  }, [left.monster, right.monster, onFinish]);
 
   return <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 16 }} />;
 };

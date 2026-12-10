@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
-import { RotateCcw, Trophy } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen, RotateCcw, Trophy } from 'lucide-react';
 import { getMonster } from '../../shared/monsters';
-import type { RoomSnapshot } from '../../shared/types';
+import type { RoomSnapshot, TutorReview } from '../../shared/types';
 import { MonsterStage } from '../components/MonsterStage';
 import { soundManager } from '../engine/soundManager';
 
@@ -9,16 +9,27 @@ interface ResultsScreenProps {
   room: RoomSnapshot;
   myPlayerId: string;
   onReturnLobby: () => void;
+  onTutorReview: () => Promise<TutorReview | null>;
 }
 
 export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   room,
   myPlayerId,
   onReturnLobby,
+  onTutorReview,
 }) => {
   const isHost = room.hostId === myPlayerId;
   const standings = room.standings;
   const playedVictory = useRef(false);
+  const [review, setReview] = useState<TutorReview | null>(null);
+  const [reviewStatus, setReviewStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  async function loadReview() {
+    setReviewStatus('loading');
+    const result = await onTutorReview().catch(() => null);
+    setReview(result);
+    setReviewStatus(result ? 'idle' : 'error');
+  }
 
   useEffect(() => {
     if (playedVictory.current) return;
@@ -116,6 +127,27 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           })}
         </div>
       </div>
+
+      {room.canReviewMistake && (
+        <section className="result-tutor" aria-label="ทบทวนโจทย์คณิต">
+          {review ? (
+            <div className="glass-card result-tutor-card" role="status">
+              <h2>{review.source === 'ai' ? 'AI ติวเตอร์' : 'ทบทวนจากบทเรียน'}</h2>
+              <p>{review.question}</p>
+              <p>คุณตอบ {review.selectedAnswer.toLocaleString('en-US')} · คำตอบที่ถูก {review.correctAnswer.toLocaleString('en-US')}</p>
+              <p className="result-tutor-equation">{review.equation}</p>
+              <p>{review.explanation}</p>
+              <small>บทเรียน{review.source === 'ai' ? 'ที่ใช้อ้างอิง' : ''} · {review.lesson}</small>
+            </div>
+          ) : (
+            <button type="button" className="btn-ghost" disabled={reviewStatus === 'loading'} onClick={loadReview}>
+              <BookOpen size={18} aria-hidden="true" />
+              {reviewStatus === 'loading' ? 'กำลังเตรียมคำอธิบาย…' : 'ทบทวนข้อที่ตอบผิด'}
+            </button>
+          )}
+          {reviewStatus === 'error' && <p role="status">เปิดคำอธิบายไม่ได้ ลองกดทบทวนอีกครั้ง</p>}
+        </section>
+      )}
 
       {isHost ? (
         <button

@@ -44,3 +44,11 @@
 - `tools_anim/gen_sheet_api.py` — ยิงเจน Sprite Sheet อัตโนมัติผ่าน `GEMINI_API_KEY` หรือ `OPENAI_API_KEY` (อ่านจาก `.env`) แล้วส่งเข้า `process_sheet.py` จบในคำสั่งเดียว
 - `tools_anim/pack_dragon_atlas.py` — แยกภาพมังกรจากแอตลาส ImageGen โปร่งใส 4×4 (แถวละหนึ่งร่าง) แล้วแพ็กแอนิเมชัน 4 เฟรม (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) พรอมป์กับภาพอ้างอิงอยู่ใน `tools_anim/dragon_art_prompts.json`
 - `tools_anim/status.py` — เช็กสถานะ Sprite Sheet ของมอนสเตอร์ทุกร่างที่มีแอนิเมชัน (`python tools_anim/status.py`)
+
+## 5. กติกาประหยัด token (ใช้ทุกครั้งที่มีงานใหม่ ถ้าผู้ใช้สั่ง)
+- ก่อนเริ่มงานใหม่: archive session ทีม BA / dev / test ของงานเก่า (หรือสั่ง /compact) แล้วเปิดชุดใหม่ ไม่ใช้แชทเก่าต่อ
+- ทีม = sub session แยก: `ba` (วิเคราะห์) -> `dev` (เขียนโค้ด) -> `test` (เทสในเบราว์เซอร์) ใช้ haiku, effort medium, `use_worktree: false`
+- ทำต่อเนื่องอัตโนมัติ ไม่ต้องถามระหว่างขั้น: เปิด ba/dev/test ให้ครบตั้งแต่รอบที่ผู้ใช้สั่ง (ตัวที่ยังไม่ถึงคิวให้รอข้อความ) แล้วส่งงานต่อด้วย SendMessage เพราะแอปไม่ให้เปิด session ใหม่จากรอบที่ระบบปลุก
+- test เจอที่ผิด -> ส่งกลับ dev แก้แล้วเทสซ้ำ; test เจอที่ไม่ชัดเจน -> ส่งกลับ BA วิเคราะห์ใหม่
+- brief ให้สั้น ระบุไฟล์ + เกณฑ์ว่าเสร็จ ไม่เล่าประวัติยาว; ห้าม commit/deploy ถ้าผู้ใช้ไม่สั่ง
+- ไฟล์ที่ session อื่นแก้ค้างอยู่ ห้าม revert/commit รวม

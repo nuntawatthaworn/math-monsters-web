@@ -14,7 +14,9 @@ import type {
   RoomSettings,
   RoomSnapshot,
   StandingEntry,
+  TutorReview,
 } from '../shared/types';
+import { reviewMistake } from './mathTutor';
 import {
   generateQuestion,
   toPublicQuestion,
@@ -50,6 +52,8 @@ interface Room {
   battleTimers: NodeJS.Timeout[];
   battleState: BattlePublicState | null;
   standings: StandingEntry[];
+  lastMistake?: { question: ServerQuestion; selectedAnswer: number };
+  tutorReview?: Promise<TutorReview>;
 }
 
 const BOT_NAMES = ['บอทสายฟ้า', 'บอทนักคิด', 'บอทมังกร', 'บอทอัจฉริยะ'];
@@ -122,6 +126,7 @@ export class RoomManager {
       quizEndsAt: room.quizEndsAt,
       battleState: room.battleState,
       standings: room.standings,
+      canReviewMistake: room.isSolo && room.phase === 'results' && Boolean(room.lastMistake),
     };
   }
 
@@ -307,6 +312,8 @@ export class RoomManager {
 
     const { room } = ctx;
     this.clearTimers(room);
+    room.lastMistake = undefined;
+    room.tutorReview = undefined;
 
     // Remove any leftover bots from previous rounds
     for (const [id, p] of room.players) {
@@ -353,6 +360,7 @@ export class RoomManager {
     if (now < player.lockedUntil) return;
 
     const q = player.currentQuestion;
+    if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= q.choices.length) return;
     const correct = selectedIndex === q.answerIndex;
     const prevForm = formForScore(player.score);
     let delta = 0;
@@ -363,6 +371,9 @@ export class RoomManager {
       player.lastScoreTime = now;
       player.streak += 1;
     } else {
+      if (room.isSolo) {
+        room.lastMistake = { question: q, selectedAnswer: q.choices[selectedIndex] };
+      }
       player.streak = 0;
       player.wrongCount += 1;
       if (player.wrongCount >= CONFIG.WRONG_ANSWERS_PER_PENALTY) {
@@ -605,6 +616,17 @@ export class RoomManager {
     );
   }
 
+  getTutorReview(socket: Socket): Promise<TutorReview> | null {
+    const ctx = this.getRoomAndPlayer(socket);
+    if (!ctx || !ctx.room.isSolo || ctx.room.phase !== 'results') return null;
+
+    const { room } = ctx;
+    if (!room.lastMistake) return null;
+
+    room.tutorReview ??= reviewMistake(room.lastMistake.question, room.lastMistake.selectedAnswer);
+    return room.tutorReview;
+  }
+
   returnToLobby(socket: Socket) {
     const ctx = this.getRoomAndPlayer(socket);
     if (!ctx) return;
@@ -625,6 +647,8 @@ export class RoomManager {
     }
 
     room.phase = 'lobby';
+    room.lastMistake = undefined;
+    room.tutorReview = undefined;
     room.quizEndsAt = null;
     room.battleState = null;
     room.standings = [];

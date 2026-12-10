@@ -1,6 +1,7 @@
-import { CONFIG, OP_META, type MathOp } from '../../../shared/config';
+import { CONFIG, OP_META, type MathOp } from '../../shared/config';
 import { formatTugNumber, pick, random, shuffle, type Exercise } from './exerciseKit';
 import { LENGTH_SUBTOPICS } from './lengthTopics';
+import { WEIGHT_SUBTOPICS } from './weightTopics';
 import type { QuestionArt } from './questionArt';
 
 export const TUG_TOPICS = [
@@ -14,7 +15,7 @@ export const TUG_TOPICS = [
   { id: 'multiply', label: 'การคูณ', operations: ['mul'] },
   { id: 'divide', label: 'การหาร', operations: ['div'] },
   { id: 'length', label: 'การวัดความยาว', subtopics: LENGTH_SUBTOPICS },
-  { id: 'weight', label: 'การวัดน้ำหนัก' },
+  { id: 'weight', label: 'การวัดน้ำหนัก', subtopics: WEIGHT_SUBTOPICS },
   { id: 'volume', label: 'การวัดปริมาตร' },
   { id: 'money', label: 'เงินและบันทึกรายรับรายจ่าย' },
   { id: 'mixed', label: 'การบวก ลบ คูณ หารระคน', operations: CONFIG.QUESTION_OPS },
@@ -47,6 +48,12 @@ export function topicOperations(id: TopicId): readonly MathOp[] {
 export function topicSubtopics(id: TopicId): readonly { id: string; label: string }[] {
   const topic = TUG_TOPICS.find((candidate) => candidate.id === id);
   return topic && 'subtopics' in topic ? topic.subtopics : [];
+}
+
+// ค่าเริ่มต้นของทั้งชักกะเย่อและ Math Monsters: บทที่ 9 การวัดความยาว เลือกทุกหัวข้อย่อย
+export const DEFAULT_TOPIC: TopicId = 'length';
+export function defaultQuestionSettings(): TugQuestionSettings {
+  return { topic: DEFAULT_TOPIC, operations: topicOperations(DEFAULT_TOPIC), format: 'equation', subtopics: topicSubtopics(DEFAULT_TOPIC).map((subtopic) => subtopic.id) };
 }
 
 const words: Record<MathOp, (a: number, b: number) => string> = {
@@ -155,8 +162,6 @@ function chapterExercise(topic: TopicId): Exercise {
       const d = a + b + 1;
       return { label: `${a}/${d} + ${b}/${d} เมื่อเขียนคำตอบโดยใช้ตัวส่วนเดิม ตัวเศษเป็นเท่าไร`, answer: a + b };
     }
-    case 'weight':
-      return { label: `ข้าวหนัก ${a} กิโลกรัม ${b * 50} กรัม หนักทั้งหมดกี่กรัม`, answer: a * 1000 + b * 50 };
     case 'volume':
       return { label: `น้ำ ${a} ลิตร ${b * 50} มิลลิลิตร รวมกี่มิลลิลิตร`, answer: a * 1000 + b * 50 };
     case 'money':
@@ -166,9 +171,10 @@ function chapterExercise(topic: TopicId): Exercise {
   }
 }
 
-function lengthExercise(selected: readonly string[]): Exercise {
-  const chosen = LENGTH_SUBTOPICS.filter((subtopic) => selected.includes(subtopic.id));
-  return pick(chosen.length ? chosen : LENGTH_SUBTOPICS).generate();
+// หัวข้อย่อยที่เลือกไว้ (ถ้าไม่มีเลยจะสุ่มทั้งบท)
+function subtopicExercise(all: readonly { id: string; generate: () => Exercise }[], selected: readonly string[]): Exercise {
+  const chosen = all.filter((subtopic) => selected.includes(subtopic.id));
+  return pick(chosen.length ? chosen : all).generate();
 }
 
 export function makeTugQuestion({ topic, operations, format, subtopics }: TugQuestionSettings): TugQuestion {
@@ -177,7 +183,8 @@ export function makeTugQuestion({ topic, operations, format, subtopics }: TugQue
   const ops = requested.length ? requested : allowed;
   const word = format === 'word' || (format === 'both' && Math.random() < 0.5);
   const exercise = topic === 'mixed' ? mixed(ops, word)
-    : topic === 'length' ? lengthExercise(subtopics)
+    : topic === 'length' ? subtopicExercise(LENGTH_SUBTOPICS, subtopics)
+    : topic === 'weight' ? subtopicExercise(WEIGHT_SUBTOPICS, subtopics)
     : ops.length ? arithmetic(topic, pick(ops), word) : chapterExercise(topic);
   const { answer } = exercise;
   if (exercise.choiceLabels) return { ...exercise, choices: shuffle(exercise.choiceLabels.map((_, index) => index)) };

@@ -361,4 +361,18 @@
 .tug-picture-items figure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--slot); min-width: 0; max-height: 100%; margin: 0; }
 .tug-item-icon { display: grid; place-items: center; flex: none; width: var(--icon); height: var(--icon); font-size: calc(var(--icon) * .8); line-height: 1; }
 .tug-item-icon svg { width: 100%; height: 100%; }
+/* หน้าปัดเข็มต้องอ่านค่าได้บนจอ 375px จึงใช้ไอคอนใหญ่กว่าของชิ้นทั่วไป */
+.tug-picture-dial { --slot: 80cqw; --icon: min(var(--slot), 100cqh); }
+/* คำบรรยายเครื่องชั่งต้องไม่ตัดกลางคำหรือขึ้นบรรทัดใหม่ ย่อตัวอักษรตามความกว้างการ์ด */
+/* จอดิจิทัล 10.1: ตัวเลขใหญ่อ่านง่ายและขนาดตามไอคอน */
+.tug-digital { display: grid; place-items: center; }
+.tug-digital-screen { display: inline-flex; align-items: baseline; gap: .2em; padding: .2em .45em; background: #0f172a; border: 3px solid #334155; border-radius: .25em; color: #4ade80; font-family: Consolas, 'Courier New', monospace; font-size: calc(var(--icon) * .2); line-height: 1.1; white-space: nowrap; }
+.tug-digital-value { font-weight: 800; font-size: 1em; }
+.tug-digital-unit { font-size: .5em; font-weight: 700; }
+.tug-picture-items .tug-dial-caption { white-space: nowrap; overflow-wrap: normal; font-size: clamp(.6rem, 6.5cqw, 1.1rem); }
 .tug-picture-items figcaption { font-size: clamp(.75rem, 8cqw, 1.4rem); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+
+/* Math Monsters: ภาพประกอบโจทย์วางในการ์ดของผู้เล่นใต้โจทย์ ไม่ทับจอประลอง */
+.duel-picture { position: relative; top: auto; left: auto; width: 100%; height: 170px; margin: 0 0 10px; }
+/* ป้ายตัวเลขไม้บรรทัดในการ์ด duel ใหญ่ขึ้น (ชักกะเย่อคงขนาดเดิม); 11 หน่วยยังไม่ชนกันเพราะเลขห่างอย่างน้อย 10 หน่วย */
+.duel-picture text { font-size: 11px; }

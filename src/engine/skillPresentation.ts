@@ -1,5 +1,12 @@
 import { ELEMENT_META, type ElementType } from '../../shared/config';
 import type { MonsterStageSkill, SkillVfxKind } from '../../shared/skills';
+import {
+  drawFourPointStar,
+  drawSpeedSpikes,
+  hexToRgba,
+  radialBloom,
+  strokeDoublePass,
+} from './skills/primitives';
 
 const TAU = Math.PI * 2;
 export const EVOLUTION_REVEAL_AT = 2;
@@ -307,21 +314,121 @@ function mark(
   ctx.restore();
 }
 
+function epicScale(palette: Palette): number {
+  return (1.18 + (palette.tier - 1) * 0.14) * palette.scale;
+}
+
 export function drawSkillCharge(
   ctx: CanvasRenderingContext2D, x: number, y: number, power: number, palette: Palette
 ) {
-  const radius = (25 - power * 13) * palette.scale;
+  const p = Math.max(0, Math.min(1, power));
+  const ep = epicScale(palette);
+  const rx = (38 - p * 16) * ep;
+  const ry = rx * 0.72;
+
   ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = power * 0.6;
-  glow(ctx, x, y, radius * 1.7, palette.secondary, palette.primary);
-  ctx.fillStyle = 'transparent';
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = 1.5;
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Pass 1: Wide tinted ambient aura (no white center washout)
+  const bloomR = (52 + palette.tier * 11) * ep * (0.72 + 0.38 * p);
+  radialBloom(
+    ctx,
+    x,
+    y,
+    bloomR,
+    hexToRgba(palette.secondary, 0.34 * p),
+    hexToRgba(palette.primary, 0.28 * p)
+  );
+
+  // Pass 2: Sweeping inward spiral vortex arcs
+  const streaks = 6 + palette.tier * 3;
+  const rOut = (56 - p * 36) * ep;
+  const rIn = (8 - p * 5) * ep;
   ctx.beginPath();
-  ctx.ellipse(x, y, radius, radius * 0.68, power * 1.7, 0, TAU);
-  ctx.stroke();
-  mark(ctx, palette.motif, x, y, radius * 0.48, 0);
+  for (let i = 0; i < streaks; i++) {
+    const a0 = (i / streaks) * TAU + p * 2.4;
+    const ac = a0 - 0.65;
+    const a1 = a0 - 1.35;
+    ctx.moveTo(x + Math.cos(a0) * rOut, y + Math.sin(a0) * rOut);
+    ctx.quadraticCurveTo(
+      x + Math.cos(ac) * (rOut * 0.5),
+      y + Math.sin(ac) * (rOut * 0.5),
+      x + Math.cos(a1) * rIn,
+      y + Math.sin(a1) * rIn
+    );
+  }
+  strokeDoublePass(ctx, palette.primary, 3.6 * ep, 0.55 * p, palette.accent, 1.3 * ep, 0.9 * p);
+
+  // Pass 3: Rotating double magic rings + Tier 3+ runes + converging white pulse ring
+  const outerRot = p * 1.65;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, outerRot, 0, TAU);
+  strokeDoublePass(ctx, palette.primary, 3.4 * ep, 0.58 * p, palette.accent, 1.35 * ep, 0.88 * p);
+
+  if (palette.tier >= 3) {
+    // 8 radial tick-marks/runes around outer ring
+    const cosR = Math.cos(outerRot);
+    const sinR = Math.sin(outerRot);
+    ctx.beginPath();
+    for (let t = 0; t < 8; t++) {
+      const a = (t / 8) * TAU;
+      const lx0 = Math.cos(a) * rx * 0.92;
+      const ly0 = Math.sin(a) * ry * 0.92;
+      const lx1 = Math.cos(a) * rx * 1.12;
+      const ly1 = Math.sin(a) * ry * 1.12;
+      ctx.moveTo(x + lx0 * cosR - ly0 * sinR, y + lx0 * sinR + ly0 * cosR);
+      ctx.lineTo(x + lx1 * cosR - ly1 * sinR, y + lx1 * sinR + ly1 * cosR);
+    }
+    strokeDoublePass(ctx, palette.secondary, 2.6 * ep, 0.55 * p, '#ffffff', 1.1 * ep, 0.85 * p);
+
+    ctx.setLineDash([5 * ep, 7 * ep]);
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * 0.66, ry * 0.66, -p * 2.15, 0, TAU);
+    strokeDoublePass(ctx, palette.secondary, 2.4 * ep, 0.54 * p, '#ffffff', 1.0 * ep, 0.88 * p);
+    ctx.setLineDash([]);
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * 0.66, ry * 0.66, -p * 2.15, 0, TAU);
+    strokeDoublePass(ctx, palette.secondary, 2.2 * ep, 0.5 * p, palette.accent, 1.0 * ep, 0.82 * p);
+  }
+
+  // Pulsing converging white shockwave ring
+  const cp = (p * 1.6) % 1;
+  const cR = (58 - cp * 46) * ep;
+  ctx.globalAlpha = (1 - cp) * 0.75 * p;
+  ctx.beginPath();
+  ctx.ellipse(x, y, cR, cR * 0.72, -p * 0.9, 0, TAU);
+  strokeDoublePass(ctx, palette.secondary, 2.4 * ep, 0.52, '#ffffff', 1.1 * ep, 0.92);
+
+  // Pass 4: Rising vertical energy wisps + crossed lens-flare glint + inner mark
+  const wisps = 3 + palette.tier * 2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < wisps; i++) {
+    const wp = (p * 1.8 + i / wisps) % 1;
+    const frac = (i / Math.max(1, wisps - 1)) * 2 - 1;
+    const wx = x + frac * rx * 0.85;
+    const wy = y + rx * 0.45 - wp * rx * 1.4;
+    ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.78 * p;
+    ctx.strokeStyle = i % 2 === 0 ? '#ffffff' : palette.accent;
+    ctx.lineWidth = 1.5 * ep;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy);
+    ctx.lineTo(wx, wy - (8 + palette.tier * 2) * ep);
+    ctx.stroke();
+  }
+
+  const glintR = (10 + p * 10) * ep;
+  ctx.globalAlpha = 0.9 * p;
+  ctx.fillStyle = '#ffffff';
+  drawFourPointStar(ctx, x, y, glintR * 1.25, glintR * 0.48, p * 0.75);
+  ctx.fill();
+  drawFourPointStar(ctx, x, y, glintR * 0.48, glintR * 1.25, p * 0.75);
+  ctx.fill();
+
+  ctx.globalAlpha = 0.62 * p;
+  ctx.fillStyle = palette.secondary;
+  ctx.strokeStyle = palette.accent;
+  mark(ctx, palette.motif, x, y, Math.max(5, rx * 0.36), 0);
   ctx.restore();
 }
 
@@ -329,31 +436,171 @@ export function drawSkillTrail(
   ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, progress: number,
   palette: Palette, width: number, bend: number
 ) {
-  const length = Math.min(width * 0.66, 80 * palette.scale) * Math.min(1, progress * 4);
-  const spread = (7 + palette.tier * 2) * palette.scale;
-  const tail = x - dir * length;
+  const ep = epicScale(palette);
+  const len = Math.min(width * 0.84, (105 + palette.tier * 22) * ep) * Math.min(1, progress * 4.5);
+  const spread = (12 + palette.tier * 3.4) * ep;
+  const tailX = x - dir * len;
+  const tailY = y + bend;
+
   ctx.save();
+
+  // Pass 1: Wide layered outer aura sheath ('screen' preserves saturated hue)
   ctx.globalCompositeOperation = 'screen';
-  const ribbon = ctx.createLinearGradient(tail, y, x, y);
-  ribbon.addColorStop(0, 'transparent');
-  ribbon.addColorStop(0.55, palette.primary);
-  ribbon.addColorStop(1, palette.secondary);
-  ctx.globalAlpha = 0.67;
-  ctx.fillStyle = ribbon;
+  const outerGrad = ctx.createLinearGradient(tailX, tailY, x, y);
+  outerGrad.addColorStop(0, 'rgba(0,0,0,0)');
+  outerGrad.addColorStop(0.3, hexToRgba(palette.primary, 0.52));
+  outerGrad.addColorStop(0.72, hexToRgba(palette.secondary, 0.72));
+  outerGrad.addColorStop(1, hexToRgba(palette.accent, 0.85));
+  ctx.fillStyle = outerGrad;
+  const sheath = spread * 1.55;
   ctx.beginPath();
-  ctx.moveTo(tail, y + bend);
-  ctx.bezierCurveTo(tail + (x - tail) * 0.36, y + bend - spread * 2, x, y - spread, x, y);
-  ctx.bezierCurveTo(x, y + spread, tail + (x - tail) * 0.52, y + bend + spread, tail, y + bend);
+  ctx.moveTo(tailX, tailY);
+  ctx.bezierCurveTo(
+    tailX + (x - tailX) * 0.34,
+    tailY - sheath * 1.4,
+    x - dir * len * 0.12,
+    y - sheath,
+    x,
+    y
+  );
+  ctx.bezierCurveTo(
+    x - dir * len * 0.12,
+    y + sheath,
+    tailX + (x - tailX) * 0.48,
+    tailY + sheath,
+    tailX,
+    tailY
+  );
+  ctx.closePath();
   ctx.fill();
-  ctx.globalAlpha = 0.26;
-  glow(ctx, x, y, spread * 2.6, palette.secondary, palette.primary);
-  ctx.fillStyle = palette.primary;
-  ctx.strokeStyle = palette.accent;
-  for (let i = 1; i <= palette.tier + 1; i++) {
-    const f = i / (palette.tier + 2);
-    const py = y + bend * f + Math.sin(progress * 16 + i * 2.4) * spread * f;
-    ctx.globalAlpha = (1 - f) * 0.73;
-    mark(ctx, palette.motif, x - dir * length * f, py, (1 - f * 0.65) * spread * 0.42, dir * (f - 0.5));
+
+  // Pass 2 ('lighter', tier >= 3): Silky curved twin twisting ribbon tendrils fading smoothly at tail
+  ctx.globalCompositeOperation = 'lighter';
+  if (palette.tier >= 3) {
+    const amp = spread * 0.95;
+    const segs = 20;
+    const outerRibbonGrad = ctx.createLinearGradient(tailX, tailY, x, y);
+    outerRibbonGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    outerRibbonGrad.addColorStop(0.35, hexToRgba(palette.primary, 0.55));
+    outerRibbonGrad.addColorStop(0.85, hexToRgba(palette.accent, 0.85));
+    outerRibbonGrad.addColorStop(1, '#ffffff');
+
+    const innerRibbonGrad = ctx.createLinearGradient(tailX, tailY, x, y);
+    innerRibbonGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    innerRibbonGrad.addColorStop(0.35, hexToRgba(palette.primary, 0.55));
+    innerRibbonGrad.addColorStop(0.85, hexToRgba(palette.accent, 0.85));
+    innerRibbonGrad.addColorStop(1, '#ffffff');
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const sgn of [-1, 1]) {
+      const pts: [number, number][] = [];
+      for (let s = 0; s <= segs; s++) {
+        const f = s / segs;
+        const px = x - dir * len * f;
+        const py =
+          y +
+          bend * f +
+          sgn * Math.sin(f * Math.PI * 3 + progress * 18) * amp * Math.sin(f * Math.PI);
+        pts.push([px, py]);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let s = 1; s < pts.length - 1; s++) {
+        const mx = (pts[s][0] + pts[s + 1][0]) * 0.5;
+        const my = (pts[s][1] + pts[s + 1][1]) * 0.5;
+        ctx.quadraticCurveTo(pts[s][0], pts[s][1], mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0], last[1]);
+
+      ctx.globalAlpha = 0.52;
+      ctx.strokeStyle = outerRibbonGrad;
+      ctx.lineWidth = 3.2 * ep;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = innerRibbonGrad;
+      ctx.lineWidth = 1.25 * ep;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Pass 3: Tapered inner core filament + razor-thin white centerline speed-line
+  const innerLen = len * 0.9;
+  const innerTailX = x - dir * innerLen;
+  const innerTailY = y + bend * 0.9;
+  const coreSpread = spread * 0.28;
+  const innerGrad = ctx.createLinearGradient(innerTailX, innerTailY, x, y);
+  innerGrad.addColorStop(0, 'rgba(0,0,0,0)');
+  innerGrad.addColorStop(0.4, hexToRgba(palette.secondary, 0.72));
+  innerGrad.addColorStop(1, hexToRgba('#ffffff', 0.9));
+  ctx.fillStyle = innerGrad;
+  ctx.beginPath();
+  ctx.moveTo(innerTailX, innerTailY);
+  ctx.bezierCurveTo(
+    innerTailX + (x - innerTailX) * 0.4,
+    innerTailY - coreSpread,
+    x - dir * innerLen * 0.1,
+    y - coreSpread,
+    x,
+    y
+  );
+  ctx.bezierCurveTo(
+    x - dir * innerLen * 0.1,
+    y + coreSpread,
+    innerTailX + (x - innerTailX) * 0.45,
+    innerTailY + coreSpread,
+    innerTailX,
+    innerTailY
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  const speedLen = len * 0.68;
+  ctx.globalAlpha = 0.88;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.6 * ep;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - dir * speedLen, y + bend * 0.68);
+  ctx.stroke();
+
+  // Pass 4: Glowing spark/ember flecks + subtle mark accents at tier >= 2
+  const sparkCount = 6 + palette.tier * 3;
+  for (let i = 0; i < sparkCount; i++) {
+    const f = (i + 1) / (sparkCount + 1);
+    const sx = x - dir * len * f;
+    const sy = y + bend * f + Math.sin(progress * 20 + i * 2.15) * spread * 0.92 * f;
+    ctx.globalAlpha = (1 - f * 0.62) * 0.86;
+    if (i % 2 === 0) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5 * ep;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - dir * (7 + palette.tier * 1.8) * ep, sy + Math.cos(i * 1.7) * 2.5 * ep);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = i % 4 === 1 ? palette.accent : palette.secondary;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (2.3 - f * 1.1) * ep, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  if (palette.tier >= 2) {
+    const markFactors = palette.tier >= 3 ? [0.42, 0.72] : [0.48];
+    ctx.fillStyle = palette.primary;
+    ctx.strokeStyle = palette.accent;
+    for (let i = 0; i < markFactors.length; i++) {
+      const f = markFactors[i];
+      const py = y + bend * f + Math.sin(progress * 16 + i * 2.4) * spread * f * 0.7;
+      ctx.globalAlpha = (1 - f) * 0.45;
+      mark(ctx, palette.motif, x - dir * len * f, py, (1 - f * 0.55) * spread * 0.34, dir * (f - 0.5));
+    }
   }
   ctx.restore();
 }
@@ -362,27 +609,166 @@ export function drawSkillImpact(
   ctx: CanvasRenderingContext2D, x: number, y: number, progress: number,
   palette: Palette, multiplier = 1
 ) {
-  const p = 1 - (1 - progress) ** 2;
-  const radius = (24 + p * (37 + palette.tier * 5)) * palette.scale * multiplier;
-  const fade = (1 - progress) ** 1.5;
+  const pr = Math.max(0, Math.min(1, progress));
+  const p = 1 - (1 - pr) ** 2.4;
+  const fade = (1 - pr) ** 1.45;
+  const sc = epicScale(palette) * multiplier;
+  const baseR = (34 + p * (48 + palette.tier * 6)) * sc;
+
   ctx.save();
+
+  // Pass 1: Tinted shock-bloom ('screen') + initial 4-ray screen-popping cross-flare ('lighter')
   ctx.globalCompositeOperation = 'screen';
-  ctx.globalAlpha = fade * 0.57;
-  glow(ctx, x, y, radius, palette.secondary, palette.primary);
-  ctx.globalAlpha = fade * 0.78;
-  ctx.strokeStyle = palette.secondary;
-  ctx.lineWidth = 1 + (1 - progress) * 2.4;
+  radialBloom(
+    ctx,
+    x,
+    y,
+    baseR * 1.35,
+    hexToRgba(palette.secondary, fade * 0.55),
+    hexToRgba(palette.primary, fade * 0.42)
+  );
+
+  ctx.globalCompositeOperation = 'lighter';
+  if (pr < 0.38) {
+    const flash = 1 - pr / 0.38;
+    ctx.globalAlpha = flash * 0.94;
+    ctx.fillStyle = '#ffffff';
+    drawFourPointStar(ctx, x, y, baseR * 1.18, baseR * 0.22, 0);
+    ctx.fill();
+    drawFourPointStar(ctx, x, y, baseR * 0.22, baseR * 0.95, 0);
+    ctx.fill();
+    drawFourPointStar(ctx, x, y, baseR * 0.78, baseR * 0.16, Math.PI / 4);
+    ctx.fill();
+    drawFourPointStar(ctx, x, y, baseR * 0.78, baseR * 0.16, -Math.PI / 4);
+    ctx.fill();
+  }
+
+  // Pass 2: Triple staggered perspective shockwave rings
+  ctx.globalAlpha = 1;
   ctx.beginPath();
-  ctx.ellipse(x, y, radius * 0.71, radius * 0.5, -0.26, 0, TAU);
-  ctx.stroke();
+  ctx.ellipse(x, y, baseR * 1.02, baseR * 0.6, -0.22, 0, TAU);
+  strokeDoublePass(
+    ctx,
+    palette.primary,
+    (5.6 - pr * 3.4) * sc,
+    fade * 0.72,
+    palette.accent,
+    (2.1 - pr * 1.1) * sc,
+    fade * 0.9
+  );
+
+  if (pr > 0.08) {
+    const p2 = (pr - 0.08) / 0.92;
+    const e2 = 1 - (1 - p2) ** 2;
+    const r2 = (22 + e2 * (42 + palette.tier * 5)) * sc;
+    const fade2 = (1 - p2) ** 1.4;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r2 * 0.96, r2 * 0.58, 0.18, 0, TAU);
+    strokeDoublePass(
+      ctx,
+      palette.secondary,
+      (4.4 - p2 * 2.6) * sc,
+      fade2 * 0.68,
+      '#ffffff',
+      (1.6 - p2 * 0.8) * sc,
+      fade2 * 0.92
+    );
+  }
+
+  if (pr < 0.65) {
+    const p3 = pr / 0.65;
+    const r3 = (10 + p3 * (32 + palette.tier * 4)) * sc;
+    const fade3 = (1 - p3) ** 1.3;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r3 * 0.92, r3 * 0.56, -0.08, 0, TAU);
+    strokeDoublePass(
+      ctx,
+      palette.accent,
+      (3.2 - p3 * 1.8) * sc,
+      fade3 * 0.7,
+      '#ffffff',
+      (1.3 - p3 * 0.6) * sc,
+      fade3 * 0.95
+    );
+  }
+
+  // Pass 3: Piercing alternating long/short speed spikes (0.86 vertical scale for 440px arena headroom)
+  const spikeCount = 10 + palette.tier * 3;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, 0.86);
+
+  ctx.globalAlpha = fade * 0.76;
+  ctx.fillStyle = palette.accent;
+  drawSpeedSpikes(
+    ctx,
+    0,
+    0,
+    baseR * 0.3,
+    baseR * 1.24,
+    spikeCount,
+    pr * 0.55,
+    (5.2 + palette.tier) * sc
+  );
+  ctx.fill();
+
+  ctx.globalAlpha = fade * 0.68;
+  ctx.fillStyle = '#ffffff';
+  drawSpeedSpikes(
+    ctx,
+    0,
+    0,
+    baseR * 0.34,
+    baseR * 0.98,
+    spikeCount,
+    pr * 0.55,
+    (2.3 + palette.tier * 0.4) * sc
+  );
+  ctx.fill();
+  ctx.restore();
+
+  // Pass 4: Outward radial spark streaks + glowing accent embers + spiraling motif marks
+  const sparkCount = 8 + palette.tier * 3;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < sparkCount; i++) {
+    const a = (i / sparkCount) * TAU + pr * 0.75;
+    const r0 = baseR * (0.48 + (i % 3) * 0.12);
+    const r1 = r0 + baseR * (0.28 + (i % 2) * 0.14);
+    ctx.globalAlpha = fade * 0.86;
+    ctx.strokeStyle = i % 2 === 0 ? '#ffffff' : palette.secondary;
+    ctx.lineWidth = (1.9 - (i % 2) * 0.4) * sc;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0 * 0.78);
+    ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 0.78);
+    ctx.stroke();
+
+    ctx.fillStyle = palette.accent;
+    ctx.beginPath();
+    ctx.arc(
+      x + Math.cos(a + 0.12) * (r0 * 1.12),
+      y + Math.sin(a + 0.12) * (r0 * 1.12) * 0.78,
+      (2.1 + (i % 2) * 1.1) * sc,
+      0,
+      TAU
+    );
+    ctx.fill();
+  }
+
+  const markCount = 4 + palette.tier;
   ctx.strokeStyle = palette.accent;
   ctx.fillStyle = palette.primary;
-  const count = 5 + palette.tier * 2;
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * TAU + 0.18;
-    const r = radius * (0.65 + (i % 3) * 0.13);
-    mark(ctx, palette.motif, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.77,
-      (3 + (i % 3) * 1.5 + palette.tier) * multiplier, a + progress * 1.4);
+  for (let i = 0; i < markCount; i++) {
+    const a = (i / markCount) * TAU + 0.18 + pr * 0.85;
+    const r = baseR * (0.68 + (i % 3) * 0.13);
+    ctx.globalAlpha = fade * 0.78;
+    mark(
+      ctx,
+      palette.motif,
+      x + Math.cos(a) * r,
+      y + Math.sin(a) * r * 0.75,
+      (3.4 + (i % 3) * 1.4 + palette.tier) * multiplier,
+      a + pr * 1.4
+    );
   }
   ctx.restore();
 }

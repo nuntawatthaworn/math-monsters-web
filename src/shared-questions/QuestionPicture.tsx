@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TugQuestion } from './tugQuestions';
 import { RulerPicture } from './RulerPicture';
+import { digitalText, dialWindowKg } from './weightTopics';
 
 // ภาพประกอบโจทย์ทั้งหมดแสดงในการ์ดทับครึ่งสนามของทีม (ไม้บรรทัด ของ 1–2 ชิ้น รูปทรง)
 // ไอคอนของ: emoji เฉพาะที่เป็น Unicode 11 หรือเก่ากว่า (Windows 10 แสดงได้) ที่เหลือวาด SVG viewBox 40×40 เส้นหนา สีแบน
@@ -251,6 +252,87 @@ export function ItemsPicture({ items }: { items: readonly string[] }) {
   );
 }
 
+// จุดบนวงหน้าปัด: มุมวัดตามเข็มนาฬิกาจากเลข 12 (องศา) รัศมีเป็นหน่วย viewBox 100
+const polar = (deg: number, r: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return [50 + r * Math.sin(rad), 50 - r * Math.cos(rad)] as const;
+};
+
+// หน้าปัดกลม ขีดทุก 100 ก. (100 ขีดต่อรอบ) ขีดหนาทุก 1 กก.
+function DialFace() {
+  return (
+    <>
+      <circle cx="50" cy="50" r="46" fill="#f8fafc" stroke="#334155" strokeWidth="3" />
+      {Array.from({ length: 100 }, (_, i) => {
+        const major = i % 10 === 0;
+        const [x1, y1] = polar(i * 3.6, major ? 39 : 42);
+        const [x2, y2] = polar(i * 3.6, 46);
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#334155" strokeWidth={major ? 1.8 : 0.7} />;
+      })}
+    </>
+  );
+}
+
+// หน้าปัดอ่านค่า (10.1): ตัวเลขกิโลกรัมทุก 1 กก. ในช่วง 10 กก. และเข็มชี้ตรงค่าของ grams
+export function DialPicture({ grams }: { grams: number }) {
+  const start = dialWindowKg(grams);
+  const [nx, ny] = polar(((grams - start * 1000) / 10000) * 360, 35);
+  return (
+    <div className="tug-picture-items tug-picture-items-1 tug-picture-dial">
+      <figure>
+        <span className="tug-item-icon" role="img" aria-label="หน้าปัดมีเข็ม">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <DialFace />
+            {Array.from({ length: 10 }, (_, k) => {
+              const [x, y] = polar(k * 36, 28);
+              return <text key={k} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="800" fill="#1e293b">{start + k}</text>;
+            })}
+            <line x1="50" y1="50" x2={nx} y2={ny} stroke="#dc2626" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="50" cy="50" r="3.2" fill="#dc2626" />
+          </svg>
+        </span>
+      </figure>
+    </div>
+  );
+}
+
+// จอดิจิทัล (10.1) แสดงตัวเลขกิโลกรัมทศนิยมหนึ่งตำแหน่งให้เด็กอ่าน
+export function DigitalPicture({ grams }: { grams: number }) {
+  return (
+    <div className="tug-picture-items tug-picture-items-1 tug-picture-dial">
+      <figure>
+        <span className="tug-item-icon tug-digital" role="img" aria-label="จอดิจิทัล">
+          <span className="tug-digital-screen">
+            <span className="tug-digital-value">{digitalText(grams)}</span>
+            <span className="tug-digital-unit">กก.</span>
+          </span>
+        </span>
+      </figure>
+    </div>
+  );
+}
+
+// เครื่องชั่งหน้าปัดกลมพร้อมตัวอักษรกำกับและความจุ (บทที่ 10.2) เข็มชี้ 0 ที่ 12 นาฬิกา ใช้เลือกเครื่องชั่ง ไม่ต้องอ่านค่า
+export function DialsPicture({ dials }: { dials: readonly { letter: string; capacity: string }[] }) {
+  return (
+    <div className={`tug-picture-items tug-picture-items-${dials.length}`}>
+      {dials.map(({ letter, capacity }) => (
+        <figure key={letter}>
+          <span className="tug-item-icon" role="img" aria-label={`เครื่องชั่ง ${letter}`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <DialFace />
+              <line x1="50" y1="50" x2={polar(0, 34)[0]} y2={polar(0, 34)[1]} stroke="#334155" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="50" cy="50" r="3.2" fill="#334155" />
+              <text x="50" y="74" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1e293b">{letter}</text>
+            </svg>
+          </span>
+          <figcaption className="tug-dial-caption">{capacity}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 // รูปทรงเรขาคณิต (โจทย์ graphic) ใช้สีและเส้นขอบชัด วาดไม่มีแกนสมมาตรเพื่อไม่ให้เฉลยในภาพ
 const SHAPES: Record<NonNullable<TugQuestion['graphic']>, { name: string; body: ReactNode }> = {
   rectangle: { name: 'รูปสี่เหลี่ยมผืนผ้า', body: <rect x="8" y="26" width="84" height="48" rx="3" /> },
@@ -273,6 +355,9 @@ export function QuestionPicture({ question }: { question: Pick<TugQuestion, 'art
   const { art, graphic } = question;
   if (art?.kind === 'ruler') return <RulerPicture item={art.item} mm={art.mm} />;
   if (art?.kind === 'items') return <ItemsPicture items={art.items} />;
+  if (art?.kind === 'dials') return <DialsPicture dials={art.dials} />;
+  if (art?.kind === 'dial') return <DialPicture grams={art.grams} />;
+  if (art?.kind === 'digital') return <DigitalPicture grams={art.grams} />;
   if (graphic) return <ShapePicture shape={graphic} />;
   return null;
 }

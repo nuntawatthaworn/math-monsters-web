@@ -8,6 +8,7 @@ const EVOLUTION_SOUND = [
 ];
 
 const midiHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+const MASTER_VOLUME = 1.3;
 const MUSIC_STEP = 60 / 160 / 4; // one sixteenth note at 160 bpm
 // 8 bars (I V vi IV I V IV V in C). Melody is eighth notes, 0 = rest.
 const MATCH_MELODY = [
@@ -22,6 +23,21 @@ const MATCH_MELODY = [
 ];
 const MATCH_BASS = [36, 43, 45, 41, 36, 43, 41, 43];
 const MATCH_CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [59, 62, 67]];
+const BATTLE_BASS = [45, 41, 43, 40, 45, 41, 38, 40];
+const BATTLE_CHORDS = [
+  [57, 60, 64], [57, 60, 65], [55, 59, 62], [56, 59, 64],
+  [57, 60, 64], [57, 60, 65], [57, 62, 65], [56, 59, 64],
+];
+const BATTLE_MELODY = [
+  69, 76, 81, 0, 79, 76, 72, 76,
+  77, 0, 81, 84, 81, 77, 76, 0,
+  74, 79, 83, 0, 86, 83, 79, 74,
+  76, 0, 80, 83, 88, 83, 80, 0,
+  81, 81, 84, 88, 86, 84, 81, 76,
+  77, 81, 84, 0, 89, 88, 84, 81,
+  86, 86, 89, 93, 89, 86, 81, 77,
+  76, 80, 83, 88, 92, 88, 83, 80,
+];
 
 // Celebratory 8-bar victory progression: C -> G -> Am7 -> Em7 -> F -> C -> Dm7 -> G7
 const VICTORY_MELODY = [
@@ -69,7 +85,7 @@ class SoundManager {
 
       const ctx = new AudioCtx();
       const master = ctx.createGain();
-      master.gain.value = this.muted ? 0 : 0.85;
+      master.gain.value = this.muted ? 0 : MASTER_VOLUME;
       const compressor = ctx.createDynamicsCompressor();
       compressor.threshold.value = -12;
       compressor.ratio.value = 4;
@@ -98,7 +114,7 @@ class SoundManager {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.ctx && this.master) {
-      this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.008);
+      this.master.gain.setTargetAtTime(m ? 0 : MASTER_VOLUME, this.ctx.currentTime, 0.008);
     }
   }
 
@@ -370,17 +386,24 @@ class SoundManager {
 
   // Looping dance-march: four-on-the-floor drums, bouncy bass, off-beat chord stabs and a chiptune hook.
   // Scheduled a little ahead of the clock so the loop never gaps.
-  startMatchMusic() {
+  startMatchMusic(style: 'match' | 'battle' = 'match') {
     this.stopMusic();
-    const ctx = this.getContext();
+    const ctx = this.ctx;
     if (!ctx || !this.master) return;
+    const battle = style === 'battle';
+    const stepTime = battle ? 60 / 172 / 4 : MUSIC_STEP;
+    const bass = battle ? BATTLE_BASS : MATCH_BASS;
+    const chords = battle ? BATTLE_CHORDS : MATCH_CHORDS;
+    const melody = battle ? BATTLE_MELODY : MATCH_MELODY;
     const bus = ctx.createGain();
-    bus.gain.value = 0.55;
+    bus.gain.value = battle ? 0.68 : 0.55;
     bus.connect(this.master);
     this.musicBus = bus;
     let step = 0;
     let next = ctx.currentTime + 0.05;
     const schedule = () => {
+      if (ctx.state !== 'running') return;
+      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
       while (next < ctx.currentTime + 0.4) {
         const d = Math.max(0, next - ctx.currentTime);
         const pos = step % 16; // sixteenth within the bar
@@ -388,25 +411,31 @@ class SoundManager {
         const tone = (midi: number, dur: number, type: OscillatorType, vol: number, at = d) =>
           this.playTone(midiHz(midi), dur, type, vol, undefined, at, 0, bus);
 
-        if (pos % 4 === 0) this.playTone(130, 0.11, 'sine', 0.24, 42, d, 0, bus); // kick
+        if (pos % 4 === 0 || (battle && pos === 10)) {
+          this.playTone(130, 0.11, 'sine', battle ? 0.32 : 0.24, 42, d, 0, bus);
+        }
         if (pos === 4 || pos === 12 || (bar === 7 && pos > 12)) { // snare, with a roll on the last bar
           this.noiseHit(ctx, bus, d, 0.12, 0.13, 1400);
           this.playTone(200, 0.07, 'triangle', 0.07, 120, d, 0, bus);
         }
         if (pos % 2 === 0) this.noiseHit(ctx, bus, d, pos === 14 ? 0.1 : 0.035, pos === 14 ? 0.045 : 0.03, 6500);
 
-        if (pos % 2 === 0) { // bouncing bass: root, octave, root, octave...
-          const root = MATCH_BASS[bar];
-          tone(root + (pos % 4 === 2 ? 12 : 0), MUSIC_STEP * 1.7, 'triangle', 0.17);
+        if (pos % 2 === 0) {
+          const root = bass[bar];
+          tone(root + (pos % 4 === 2 ? 12 : 0), stepTime * 1.7, 'triangle', 0.17);
+          if (battle && pos % 4 === 0) tone(root + 12, stepTime * 2.2, 'sawtooth', 0.045);
         }
-        if (pos % 4 === 2) MATCH_CHORDS[bar].forEach((m) => tone(m, 0.07, 'square', 0.03)); // "pah" stab
+        if (pos % 4 === 2) chords[bar].forEach((m) => tone(m, 0.07, 'square', 0.03));
+        if (battle && (pos === 0 || pos === 8)) {
+          chords[bar].forEach((note) => this.playBrass(ctx, bus, note, d, stepTime * 4, 0.045));
+        }
 
-        const note = pos % 2 === 0 ? MATCH_MELODY[Math.floor(step / 2) % MATCH_MELODY.length] : 0;
+        const note = pos % 2 === 0 ? melody[Math.floor(step / 2) % melody.length] : 0;
         if (note) {
-          tone(note, MUSIC_STEP * 1.8, 'square', 0.045);
-          tone(note, MUSIC_STEP * 1.8, 'triangle', 0.08);
+          tone(note, stepTime * 1.8, 'square', 0.045);
+          tone(note, stepTime * 1.8, 'triangle', 0.08);
         }
-        next += MUSIC_STEP;
+        next += stepTime;
         step++;
       }
     };

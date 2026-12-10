@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import type { MathOp } from '../../../shared/config';
-import type { AnswerResult, QuestionPublic, RoomSnapshot } from '../../../shared/types';
+import type { AnswerResult, QuestionPublic, RoomSnapshot, TutorReview } from '../../../shared/types';
 import { soundManager } from '../../engine/soundManager';
 import { HomeScreen, type PendingRoomAction, type ServerStatus } from '../../screens/HomeScreen';
 import { LobbyScreen } from '../../screens/LobbyScreen';
@@ -273,6 +273,12 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     socketRef.current?.emit('game:returnLobby');
   }, []);
 
+  const handleTutorReview = useCallback(async (): Promise<TutorReview | null> => {
+    const socket = socketRef.current;
+    if (!socket?.connected) return null;
+    return socket.timeout(12000).emitWithAck('tutor:review');
+  }, []);
+
   const toggleMute = () => {
     const next = soundManager.toggleMute();
     setMuted(next);
@@ -355,6 +361,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
           room={room}
           myPlayerId={myPlayerId}
           onReturnLobby={handleReturnLobby}
+          onTutorReview={handleTutorReview}
         />
       )}
     </div>

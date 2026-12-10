@@ -27,6 +27,17 @@ export interface RoomSnapshot {
   quizEndsAt: number | null;
   battleState: BattlePublicState | null;
   standings: StandingEntry[];
+  canReviewMistake?: boolean;
+}
+
+export interface TutorReview {
+  question: string;
+  equation: string;
+  selectedAnswer: number;
+  correctAnswer: number;
+  lesson: string;
+  explanation: string;
+  source: 'ai' | 'lesson';
 }
 
 export interface QuestionPublic {

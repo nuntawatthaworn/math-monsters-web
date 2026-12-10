@@ -5,6 +5,7 @@ import type { QuestionPublic } from '../shared/types';
 export interface ServerQuestion extends QuestionPublic {
   answer: number;
   answerIndex: number;
+  operands: [number, number];
 }
 
 const MAX_NUMBER = 9999;
@@ -128,6 +129,7 @@ export function generateQuestion(allowedOps: MathOp[], difficulty: 1 | 2 | 3): S
     choices,
     answer,
     answerIndex,
+    operands: [a, b],
     op,
     difficulty,
   };

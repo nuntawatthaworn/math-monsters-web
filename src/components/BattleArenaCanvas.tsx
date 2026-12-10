@@ -1,15 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { getMonster } from '../../shared/monsters';
 import type { BattleMatchInfo, StandingEntry } from '../../shared/types';
-import type { AttackMotionStyle, MonsterStageSkill, SkillVfxKind } from '../../shared/skills';
+import type { AttackMotionStyle } from '../../shared/skills';
 import {
   applyActionOverlay,
+  BATTLE_SKILL_VISUAL_SCALE,
   computeIdlePose,
   drawElementalSkill,
   drawMonsterSprite,
   FORM_DISPLAY_SCALE,
   getCachedImage,
   getReadySpriteSheet,
+  skillImpactTime,
   spawnElementalParticles,
   updateAndDrawParticles,
   type MonsterActionKind,
@@ -21,17 +23,9 @@ import { drawArenaCrowd } from '../engine/arenaCrowd';
 import { shouldFlipBattleSprite } from '../engine/battleSpriteFacing';
 
 const ATTACK_AT = 0.2;
-const SKILL_RELEASE_AT = 0.35;
-const IMPACT_AT = 0.95;
-
-const MELEE_SKILLS: ReadonlySet<SkillVfxKind> = new Set([
-  'claw_slash', 'scythe_cross', 'fang_bite', 'horn_charge', 'pincer_snap', 'venom_stinger',
-]);
-
-function battleAttackMotion(skill: MonsterStageSkill, melee: boolean): AttackMotionStyle {
-  if (melee || skill.motion === 'jelly' || skill.motion === 'stomp') return skill.motion;
-  return 'cast';
-}
+const SKILL_RELEASE_AT = 0.45;
+const IMPACT_AT = 1.8;
+const FINISHER_FLIGHT = 0.34;
 
 interface BattleArenaCanvasProps {
   leftFighter: StandingEntry;
@@ -49,17 +43,13 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
   const skillsRef = useRef<SkillEffect[]>([]);
   const stageStartRef = useRef<number>(performance.now() / 1000);
   const lastStageKeyRef = useRef<string>('');
-  const stageEventsRef = useRef<{ skills?: boolean; cue?: boolean; impact?: boolean }>({});
-
-  useEffect(() => {
-    const key = `${match.matchIndex}-${match.stage}`;
-    if (key !== lastStageKeyRef.current) {
-      lastStageKeyRef.current = key;
-      stageStartRef.current = performance.now() / 1000;
-      stageEventsRef.current = {};
-      skillsRef.current = [];
-    }
-  }, [match.matchIndex, match.stage]);
+  const stageEventsRef = useRef<{
+    skills?: boolean;
+    cue?: boolean;
+    impact?: boolean;
+    finisher?: SkillEffect;
+    finishedAt?: number;
+  }>({});
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -81,17 +71,12 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
     const rightImg = getCachedImage(rightMon.sprites[rightFighter.form]);
     const leftSkill = leftMon.skills[leftFighter.form];
     const rightSkill = rightMon.skills[rightFighter.form];
-    const leftMelee = MELEE_SKILLS.has(leftSkill.vfx);
-    const rightMelee = MELEE_SKILLS.has(rightSkill.vfx);
-    const leftMotion = battleAttackMotion(leftSkill, leftMelee);
-    const rightMotion = battleAttackMotion(rightSkill, rightMelee);
     const leftHomeX = W * 0.24;
     const rightHomeX = W * 0.76;
-    const advance = W * 0.17;
     const leftSize = 225 * FORM_DISPLAY_SCALE[leftFighter.form];
     const rightSize = 225 * FORM_DISPLAY_SCALE[rightFighter.form];
-    const leftLaunchX = leftMelee ? W * 0.34 : leftHomeX + leftSize * 0.4;
-    const rightLaunchX = rightMelee ? W * 0.66 : rightHomeX - rightSize * 0.4;
+    const leftLaunchX = leftHomeX + leftSize * 0.4;
+    const rightLaunchX = rightHomeX - rightSize * 0.4;
 
     let raf = 0;
     let lastTime = performance.now() / 1000;
@@ -101,13 +86,25 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       const now = performance.now() / 1000;
       const dt = Math.min(0.05, Math.max(0.001, now - lastTime));
       lastTime = now;
+      // A server outro may arrive before this client has shown the winning impact.
+      const stage = match.stage === 'outro'
+        && lastStageKeyRef.current === `${match.matchIndex}-clash`
+        && now < (stageEventsRef.current.finishedAt ?? Infinity) + 0.8
+        ? 'clash' : match.stage;
+      const stageKey = `${match.matchIndex}-${stage}`;
+      if (stageKey !== lastStageKeyRef.current) {
+        lastStageKeyRef.current = stageKey;
+        stageStartRef.current = now;
+        stageEventsRef.current = {};
+        skillsRef.current = [];
+      }
       const stageT = now - stageStartRef.current;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       let shakeX = 0;
       let shakeY = 0;
-      if (match.stage === 'clash' && stageT >= IMPACT_AT && stageT < IMPACT_AT + 0.55) {
+      if (stage === 'clash' && stageT >= IMPACT_AT && stageT < IMPACT_AT + 0.55) {
         const mag = 13 * (1 - (stageT - IMPACT_AT) / 0.55);
         shakeX = (Math.random() - 0.5) * mag * 2;
         shakeY = (Math.random() - 0.5) * mag * 2;
@@ -122,7 +119,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
 
       ctx.save();
       ctx.translate(shakeX, shakeY);
-      drawArenaCrowd(ctx, W, now, match.stage !== 'intro');
+      drawArenaCrowd(ctx, W, now, stage !== 'intro');
       ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
       ctx.fillRect(0, 0, W, H);
 
@@ -180,16 +177,16 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       const stageEvents = stageEventsRef.current;
       const clashY = footY - (leftSkill.motion === 'stomp' && rightSkill.motion === 'stomp' ? 27 : 85);
 
-      if (match.stage === 'intro') {
+      if (stage === 'intro') {
         if (!stageEvents.cue && stageT < 0.3) {
           stageEvents.cue = true;
           soundManager.playBattleReady();
         }
         leftAction = { kind: 'charge', startedAt: stageStartRef.current };
         rightAction = { kind: 'charge', startedAt: stageStartRef.current };
-      } else if (match.stage === 'clash') {
+      } else if (stage === 'clash') {
         if (stageT < IMPACT_AT) {
-          if (!stageEvents.cue && stageT >= SKILL_RELEASE_AT && stageT < 0.55) {
+          if (!stageEvents.cue && stageT >= SKILL_RELEASE_AT) {
             stageEvents.cue = true;
             if (leftSkill.sfx === rightSkill.sfx) {
               soundManager.playAttack(leftSkill.sfx, Math.max(leftSkill.tier, rightSkill.tier));
@@ -211,6 +208,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
                 startedAt: stageStartRef.current + SKILL_RELEASE_AT,
                 duration: IMPACT_AT - SKILL_RELEASE_AT,
                 fireballRadius: leftMon.profiles[leftFighter.form].fireballRadius,
+                visualScale: BATTLE_SKILL_VISUAL_SCALE,
               },
               {
                 element: rightMon.element,
@@ -222,22 +220,19 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
                 startedAt: stageStartRef.current + SKILL_RELEASE_AT,
                 duration: IMPACT_AT - SKILL_RELEASE_AT,
                 fireballRadius: rightMon.profiles[rightFighter.form].fireballRadius,
+                visualScale: BATTLE_SKILL_VISUAL_SCALE,
               }
             );
           }
-          const p = Math.min(1, stageT / IMPACT_AT);
-          const ease = p * p * (3 - 2 * p);
-          if (leftMelee) leftX += advance * ease;
-          if (rightMelee) rightX -= advance * ease;
           leftAction = {
             kind: 'attack',
             startedAt: stageStartRef.current + ATTACK_AT,
-            motion: leftMotion,
+            motion: leftSkill.motion,
           };
           rightAction = {
             kind: 'attack',
             startedAt: stageStartRef.current + ATTACK_AT,
-            motion: rightMotion,
+            motion: rightSkill.motion,
           };
         } else {
           if (!stageEvents.impact && stageT < IMPACT_AT + 0.3) {
@@ -245,16 +240,13 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             soundManager.playImpact(0.65 + Math.max(leftSkill.tier, rightSkill.tier) * 0.085);
             spawnElementalParticles(
               particlesRef.current, leftMon.element, W / 2 - 12, clashY,
-              40, (leftWins ? 18 : 10) + leftSkill.tier * 3, true, leftSkill
+              32, (leftWins ? 14 : 8) + leftSkill.tier * 2, true, leftSkill
             );
             spawnElementalParticles(
               particlesRef.current, rightMon.element, W / 2 + 12, clashY,
-              40, (leftWins ? 10 : 18) + rightSkill.tier * 3, true, rightSkill
+              32, (leftWins ? 8 : 14) + rightSkill.tier * 2, true, rightSkill
             );
           }
-
-          if (leftMelee) leftX += advance;
-          if (rightMelee) rightX -= advance;
 
           const shockT = stageT - IMPACT_AT;
           if (shockT < 0.42) {
@@ -268,20 +260,46 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             ctx.globalAlpha = (1 - sp) ** 2 * 0.72;
             ctx.lineWidth = 1 + 5 * (1 - sp);
             ctx.beginPath();
-            ctx.ellipse(W / 2, clashY, 22 + sp * 132, 15 + sp * 77, 0, 0, Math.PI * 2);
+            ctx.ellipse(W / 2, clashY, 18 + sp * 106, 12 + sp * 62, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
 
-          if (leftWins) {
-            leftAction = { kind: 'cheer', startedAt: stageStartRef.current + 1.05 };
-            rightAction = { kind: 'defeat', startedAt: stageStartRef.current + IMPACT_AT };
-          } else {
-            leftAction = { kind: 'defeat', startedAt: stageStartRef.current + IMPACT_AT };
-            rightAction = { kind: 'cheer', startedAt: stageStartRef.current + 1.05 };
+          if (!stageEvents.finisher) {
+            const winner = leftWins ? leftMon : rightMon;
+            const winningForm = leftWins ? leftFighter.form : rightFighter.form;
+            const winningSkill = winner.skills[winningForm];
+            const losingForm = leftWins ? rightFighter.form : leftFighter.form;
+            stageEvents.finisher = {
+              element: winner.element,
+              skill: winningSkill,
+              startX: W / 2,
+              startY: clashY,
+              targetX: leftWins ? rightHomeX - rightSize * 0.12 : leftHomeX + leftSize * 0.12,
+              targetY: footY - (winningSkill.motion === 'stomp' ? 27 : 110 * FORM_DISPLAY_SCALE[losingForm]),
+              startedAt: now,
+              duration: FINISHER_FLIGHT,
+              fireballRadius: winner.profiles[winningForm].fireballRadius,
+              visualScale: BATTLE_SKILL_VISUAL_SCALE,
+            };
+            skillsRef.current.push(stageEvents.finisher);
+          }
+
+          const finisher = stageEvents.finisher;
+          const landing = skillImpactTime(finisher);
+          if (now >= landing) {
+            if (stageEvents.finishedAt === undefined) {
+              stageEvents.finishedAt = now;
+              soundManager.playImpact(1);
+              spawnElementalParticles(particlesRef.current, finisher.element, finisher.targetX, finisher.targetY, 38, 18, true, finisher.skill);
+            }
+            const cheer = { kind: 'cheer' as const, startedAt: stageEvents.finishedAt + 0.1 };
+            const defeat = { kind: 'defeat' as const, startedAt: stageEvents.finishedAt };
+            leftAction = leftWins ? cheer : defeat;
+            rightAction = leftWins ? defeat : cheer;
           }
         }
-      } else if (match.stage === 'outro') {
+      } else if (stage === 'outro') {
         if (!stageEvents.cue && stageT < 0.3) {
           stageEvents.cue = true;
           soundManager.playBattleWin();
@@ -300,7 +318,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       ambientAcc += dt;
       if (ambientAcc > 0.18) {
         ambientAcc = 0;
-        if (match.stage !== 'outro' || leftWins) {
+        if (stage !== 'outro' || leftWins) {
           spawnElementalParticles(
             particlesRef.current,
             leftMon.element,
@@ -312,7 +330,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             leftSkill
           );
         }
-        if (match.stage !== 'outro' || !leftWins) {
+        if (stage !== 'outro' || !leftWins) {
           spawnElementalParticles(
             particlesRef.current,
             rightMon.element,
@@ -341,7 +359,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
         now,
         leftFighter.form
       );
-      if (leftAction?.kind === 'attack' && !leftMelee) leftPose.dx = 0;
+      if (leftAction?.kind === 'attack') leftPose.dx = 0;
       drawMonsterSprite(
         ctx,
         leftImg,
@@ -374,7 +392,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       );
       const mirroredRightPose = {
         ...rightPose,
-        dx: rightAction?.kind === 'attack' && !rightMelee ? 0 : -rightPose.dx,
+        dx: rightAction?.kind === 'attack' ? 0 : -rightPose.dx,
         rot: -rightPose.rot,
       };
       drawMonsterSprite(
