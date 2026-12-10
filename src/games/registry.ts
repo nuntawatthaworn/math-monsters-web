@@ -1,6 +1,7 @@
 import type React from 'react';
 import { MathMonstersGame } from './mathmonsters/MathMonstersGame';
 import { TugOfWarGame } from './tug-of-war/TugOfWarGame';
+import { FightGame } from './fight/FightGame';
 import { MONSTERS } from '../../shared/monsters';
 import { SPRITE_SHEETS } from '../engine/monsterEngine';
 
@@ -60,5 +61,15 @@ export const GAMES: GameDef[] = [
       '/assets/teacher-beam/arms-crossed.webp',
     ],
     component: TugOfWarGame,
+  },
+  {
+    id: 'fight-duel',
+    title: 'ศึกโจทย์รัตติกาล',
+    description: 'ดวลโจทย์คณิต ตอบถูกแล้วตัวละครโจมตีอีกฝั่ง เลือกจอมดาบ จอมเวท พรานเงา หรือหมอ แข่งบนจอเดียว',
+    cover: '/assets/covers/fight-duel.svg',
+    kinds: ['local'],
+    players: [1, 2],
+    priceThb: null,
+    component: FightGame,
   },
 ];

@@ -1,0 +1,7 @@
+import { GROUP1 } from './group1';
+import { GROUP2 } from './group2';
+import { GROUP3 } from './group3';
+import type { FighterId } from '../fightConfig';
+import type { SkillEntry } from './types';
+
+export const SKILLS: Record<FighterId, SkillEntry> = { ...GROUP1, ...GROUP2, ...GROUP3 };

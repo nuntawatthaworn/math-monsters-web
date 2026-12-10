@@ -1,0 +1,142 @@
+/* ศึกโจทย์รัตติกาล: คลาสของตัวเองทั้งหมด (คลาสแผงโจทย์/ปุ่มตอบยืมจาก tug-of-war.css) */
+.fight-game {
+  color-scheme: dark;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px;
+  color: #f4ecff;
+}
+.fight-title { margin: 6px 0 10px; text-align: center; font-size: clamp(1.4rem, 3vw, 2.2rem); color: #ffd34d; }
+.fight-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fight-top-actions { display: flex; gap: 8px; margin-left: auto; }
+
+/* เลือกตัวละคร */
+.fight-picker {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.fight-setup { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 10px; }
+.fight-setup > :not(.fight-select-grid) { flex-shrink: 0; }
+.fight-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fight-slot {
+  display: grid; gap: 4px; padding: 10px 14px; text-align: left; color: inherit;
+  border: 2px solid var(--fight-color); border-radius: 12px; background: #140e24; cursor: pointer;
+}
+.fight-slot:disabled { cursor: default; opacity: .7; }
+.fight-slot span { font-size: .85rem; opacity: .8; }
+.fight-select-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 4px 8px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+.fight-card {
+  display: flex; flex-direction: column; align-items: stretch; min-width: 0;
+  gap: 6px; padding: 10px; text-align: left; color: inherit; cursor: pointer;
+  white-space: normal; overflow-wrap: anywhere;
+  border: 2px solid var(--fight-color); border-radius: 14px; background: #140e24;
+}
+.fight-card[aria-pressed="true"] { box-shadow: inset 0 0 18px var(--fight-color); }
+.fight-picker :focus-visible { outline: 2px solid #ffd34d; outline-offset: -2px; }
+.fight-card span { font-size: .9rem; line-height: 1.35; }
+.fight-portrait { display: block; width: 100%; height: clamp(104px, 23dvh, 184px); border-radius: 10px; object-fit: contain; background: radial-gradient(circle at 50% 30%, #1c1038, #05030d); }
+.fight-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fight-start {
+  min-width: 120px; min-height: 44px; padding: 8px 20px; border-radius: 10px;
+  background: #ffd34d; color: #201431; font-size: 1rem; font-weight: 800;
+}
+.fight-start:not(:disabled):hover { background: #ffe286; }
+.fight-ops { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fight-op {
+  min-height: 44px; padding: 6px 14px; color: inherit; cursor: pointer;
+  border: 2px solid var(--fight-color); border-radius: 999px; background: #140e24; opacity: .5;
+}
+.fight-op[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 14px var(--fight-color); }
+.fight-notice { min-height: 1.4em; margin: 0; text-align: center; color: #ffd34d; font-weight: 700; }
+
+/* ศึก: HUD */
+.fight-hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; margin: 8px 0; }
+.fight-hud-side { min-width: 0; padding: 6px 10px; border: 2px solid var(--fight-color); border-radius: 10px; background: #151026; }
+.fight-hud-right { text-align: right; }
+.fight-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fight-hud small { font-size: .8rem; opacity: .85; }
+.fight-shield-value { color: #a8dcff; }
+.fight-bar { height: 14px; margin: 4px 0 2px; border-radius: 7px; background: #2a2140; overflow: hidden; }
+.fight-bar-fill { height: 100%; background: linear-gradient(90deg, #ff4d5e, #ffb199); transition: width .3s; }
+.fight-gauge { height: 8px; }
+.fight-gauge .fight-bar-fill { background: linear-gradient(90deg, #4a6cff, #8ef4ff); }
+.fight-gauge-ready .fight-bar-fill { box-shadow: 0 0 10px #8ef4ff; }
+.fight-hp-blink .fight-bar-fill { animation: fight-blink .4s steps(2) 2; }
+@keyframes fight-blink { from { background: #5dff9b; } to { background: #ffd34d; } }
+.fight-timer { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+
+/* ศึก: สนามและแผงโจทย์ */
+.fight-stage { position: relative; }
+/* ความสูงสนามพอดีจอ 720 (เดสก์ท็อป) — FightArena คำนวณจากกรอบจริงอยู่แล้ว */
+.fight-canvas-wrap { width: 100%; height: clamp(200px, 36vh, 300px); overflow: hidden; border: 1px solid #3b2a66; border-radius: 16px; }
+.fight-canvas { display: block; width: 100%; height: 100%; }
+.fight-shake { animation: fight-shake .3s linear; }
+@keyframes fight-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(5px, -4px); }
+  60% { transform: translate(-4px, 2px); }
+  80% { transform: translate(3px, -1px); }
+}
+.fight-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.fight-panel { min-width: 0; padding: 10px 12px; border: 2px solid var(--fight-color); border-radius: 14px; background: #120c20; }
+.fight-panel h2 { margin: 0 0 6px; font-size: 1rem; }
+.fight-question { margin: 4px 0 8px; font-size: clamp(18px, 2.2vw, 28px); line-height: 1.3; }
+/* ปุ่มตอบธีมมืด: ไม่ยืมสีพื้นขาวของ tug-of-war.css */
+.fight-panel .tug-answers { margin: 0; gap: 8px; }
+.fight-panel .tug-feedback { min-height: 0; margin: 6px 0 0; padding: 4px 8px; font-size: clamp(.95rem, 1.6vw, 1.2rem); }
+.fight-panel .tug-answers button {
+  min-width: 0; min-height: 56px; padding: 6px 8px; cursor: pointer;
+  border: 2px solid var(--fight-color); border-radius: 10px;
+  background: #1d1633; color: #f4ecff; font: inherit; font-size: clamp(1.1rem, 2.2vw, 1.5rem); font-weight: 800;
+  text-shadow: 0 1px 2px #000;
+}
+.fight-panel .tug-answers button:not(:disabled):is(:hover, :focus-visible) { background: var(--fight-color); color: #0b0716; text-shadow: none; }
+.fight-panel .tug-answers button:disabled { opacity: .45; cursor: default; }
+.fight-panel .tug-answers button:last-child:nth-child(odd) { grid-column: auto; }
+.fight-panel kbd { font-size: .7em; opacity: .7; }
+.fight-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 12px;
+  background: rgb(5 3 12 / .72); border-radius: 16px;
+}
+.fight-result { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.fight-result h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); color: #ffd34d; }
+
+@media (max-width: 900px) {
+  .fight-select-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .fight-card { padding: 7px; }
+  .fight-select-grid { gap: 8px; padding-inline: 3px; }
+  .fight-op { padding-inline: 10px; }
+  .fight-canvas-wrap { height: 230px; }
+  .fight-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fight-timer { grid-column: 1 / -1; grid-row: 1; }
+  .fight-hud-side { padding: 4px 8px; }
+  .fight-name { white-space: normal; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.2; }
+  .fight-panels { gap: 8px; }
+  .fight-panel { padding: 8px; }
+  .fight-question { font-size: 18px; margin: 2px 0 6px; }
+  .fight-panel .tug-answers button { min-height: 56px; font-size: 1.15rem; }
+  .fight-actions button, .fight-result button { white-space: normal; min-height: 44px; padding: 8px 12px; line-height: 1.25; }
+  .fight-result { width: 100%; }
+  .fight-result .fight-actions { flex-direction: column; width: 100%; }
+  .fight-result .fight-actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fight-shake { animation: none; }
+  .fight-hp-blink .fight-bar-fill { animation: none; }
+}
