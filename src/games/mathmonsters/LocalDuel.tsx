@@ -4,6 +4,7 @@ import { DurationPicker } from '../../components/DurationPicker';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { soundManager } from '../../engine/soundManager';
 import { useIsAdmin } from '../../data/adminContext';
+import { useMusic } from '../../engine/useMusic';
 import { QuestionPicture, hasPicture } from '../../shared-questions/QuestionPicture';
 import { QuestionSettings } from '../../shared-questions/QuestionSettings';
 import { defaultQuestionSettings, makeTugQuestion, tugChoiceLabel, type TugQuestion, type TugQuestionSettings } from '../../shared-questions/tugQuestions';
@@ -49,6 +50,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
   const [now, setNow] = useState(0);
   const screenRef = useRef<HTMLElement | null>(null);
   const live = match !== null && match.winner === null;
+  useMusic(match === null ? 'monster-select' : null);
 
   useEffect(() => {
     if (!live) return;

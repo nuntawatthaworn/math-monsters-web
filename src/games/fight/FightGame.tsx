@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FC } from 'react';
+import { useMusic } from '../../engine/useMusic';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FullscreenButton } from '../../components/FullscreenButton';
@@ -175,6 +176,8 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     if (next !== m) commit(next);
     setNow(t);
   }
+
+  useMusic(match === null ? 'select' : null);
 
   useEffect(() => {
     if (!live) return;

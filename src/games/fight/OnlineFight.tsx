@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useMusic } from '../../engine/useMusic';
 import { io, type Socket } from 'socket.io-client';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { OP_META } from '../../../shared/config';
@@ -91,6 +92,7 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   }
 
   const socket = room && socketRef.current;
+  useMusic(room?.round ? null : 'select');
   useEffect(() => {
     if (!socket) return;
     function syncClock() {

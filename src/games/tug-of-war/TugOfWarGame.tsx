@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
+import { useMusic } from '../../engine/useMusic';
 import { soundManager } from '../../engine/soundManager';
 import { TugArena, type TugMotion, type TugTeam as Team } from './TugArena';
 import { QuestionPicture, hasPicture } from '../../shared-questions/QuestionPicture';
@@ -297,11 +298,8 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     };
   }, [match, finished]);
 
-  useEffect(() => {
-    if (!active) return;
-    soundManager.startMatchMusic();
-    return () => soundManager.stopMusic();
-  }, [active]);
+  // หน้าตั้งค่าและตอนแข่งใช้คนละเพลง; จบเกมแล้วเงียบให้เสียงผู้ชนะ
+  useMusic(match === null ? 'tug-setup' : active ? 'match' : null);
 
   const { lead } = match?.motion ?? idleMotion;
   const blueScore = match?.teams.blue.score ?? 0;

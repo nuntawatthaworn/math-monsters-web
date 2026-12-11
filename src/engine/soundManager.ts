@@ -9,36 +9,7 @@ const EVOLUTION_SOUND = [
 
 const midiHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 const MASTER_VOLUME = 1.3;
-const MUSIC_STEP = 60 / 160 / 4; // one sixteenth note at 160 bpm
 // 8 bars (I V vi IV I V IV V in C). Melody is eighth notes, 0 = rest.
-const MATCH_MELODY = [
-  76, 79, 84, 79, 76, 79, 84, 0,
-  83, 79, 74, 79, 83, 79, 86, 0,
-  81, 0, 76, 81, 84, 0, 81, 76,
-  77, 81, 84, 81, 77, 81, 84, 0,
-  79, 79, 84, 0, 79, 79, 88, 0,
-  86, 0, 83, 0, 79, 0, 83, 86,
-  84, 0, 81, 0, 77, 0, 81, 84,
-  74, 79, 83, 86, 83, 86, 91, 0,
-];
-const MATCH_BASS = [36, 43, 45, 41, 36, 43, 41, 43];
-const MATCH_CHORDS = [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [59, 62, 67]];
-const BATTLE_BASS = [45, 41, 43, 40, 45, 41, 38, 40];
-const BATTLE_CHORDS = [
-  [57, 60, 64], [57, 60, 65], [55, 59, 62], [56, 59, 64],
-  [57, 60, 64], [57, 60, 65], [57, 62, 65], [56, 59, 64],
-];
-const BATTLE_MELODY = [
-  69, 76, 81, 0, 79, 76, 72, 76,
-  77, 0, 81, 84, 81, 77, 76, 0,
-  74, 79, 83, 0, 86, 83, 79, 74,
-  76, 0, 80, 83, 88, 83, 80, 0,
-  81, 81, 84, 88, 86, 84, 81, 76,
-  77, 81, 84, 0, 89, 88, 84, 81,
-  86, 86, 89, 93, 89, 86, 81, 77,
-  76, 80, 83, 88, 92, 88, 83, 80,
-];
-
 // Celebratory 8-bar victory progression: C -> G -> Am7 -> Em7 -> F -> C -> Dm7 -> G7
 const VICTORY_MELODY = [
   84, 0, 88, 86, 84, 79, 81, 84,
@@ -62,8 +33,20 @@ const VICTORY_CHORDS = [
   [55, 59, 62, 67],
 ];
 
+export type MusicStyle = 'match' | 'battle' | 'fight' | 'select' | 'monster-select' | 'tug-setup';
+const MUSIC_FILES = {
+  match: 'tug-battle',
+  'tug-setup': 'tug-setup',
+  battle: 'monster-battle',
+  'monster-select': 'monster-select',
+  fight: 'fight-battle',
+  select: 'fight-select',
+} as const;
+
 class SoundManager {
   private musicTimer = 0;
+  private musicSource: AudioBufferSourceNode | null = null;
+  private tracks = new Map<string, Promise<AudioBuffer>>();
   private musicBus: GainNode | null = null;
   private musicNoise: AudioBuffer | null = null;
   private ctx: AudioContext | null = null;
@@ -386,177 +369,41 @@ class SoundManager {
 
   // Looping dance-march: four-on-the-floor drums, bouncy bass, off-beat chord stabs and a chiptune hook.
   // Scheduled a little ahead of the clock so the loop never gaps.
-  startMatchMusic(style: 'match' | 'battle' | 'fight' = 'match') {
+  startMatchMusic(style: MusicStyle) {
     this.stopMusic();
     const ctx = this.ctx;
     if (!ctx || !this.master) return;
-    if (style === 'fight') {
-      this.startFightMusic(ctx, this.master);
-      return;
-    }
-    const battle = style === 'battle';
-    const stepTime = battle ? 60 / 172 / 4 : MUSIC_STEP;
-    const bass = battle ? BATTLE_BASS : MATCH_BASS;
-    const chords = battle ? BATTLE_CHORDS : MATCH_CHORDS;
-    const melody = battle ? BATTLE_MELODY : MATCH_MELODY;
-    const bus = ctx.createGain();
-    bus.gain.value = battle ? 0.68 : 0.55;
-    bus.connect(this.master);
-    this.musicBus = bus;
-    let step = 0;
-    let next = ctx.currentTime + 0.05;
-    const schedule = () => {
-      if (ctx.state !== 'running') return;
-      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-      while (next < ctx.currentTime + 0.4) {
-        const d = Math.max(0, next - ctx.currentTime);
-        const pos = step % 16; // sixteenth within the bar
-        const bar = Math.floor(step / 16) % 8;
-        const tone = (midi: number, dur: number, type: OscillatorType, vol: number, at = d) =>
-          this.playTone(midiHz(midi), dur, type, vol, undefined, at, 0, bus);
-
-        if (pos % 4 === 0 || (battle && pos === 10)) {
-          this.playTone(130, 0.11, 'sine', battle ? 0.32 : 0.24, 42, d, 0, bus);
-        }
-        if (pos === 4 || pos === 12 || (bar === 7 && pos > 12)) { // snare, with a roll on the last bar
-          this.noiseHit(ctx, bus, d, 0.12, 0.13, 1400);
-          this.playTone(200, 0.07, 'triangle', 0.07, 120, d, 0, bus);
-        }
-        if (pos % 2 === 0) this.noiseHit(ctx, bus, d, pos === 14 ? 0.1 : 0.035, pos === 14 ? 0.045 : 0.03, 6500);
-
-        if (pos % 2 === 0) {
-          const root = bass[bar];
-          tone(root + (pos % 4 === 2 ? 12 : 0), stepTime * 1.7, 'triangle', 0.17);
-          if (battle && pos % 4 === 0) tone(root + 12, stepTime * 2.2, 'sawtooth', 0.045);
-        }
-        if (pos % 4 === 2) chords[bar].forEach((m) => tone(m, 0.07, 'square', 0.03));
-        if (battle && (pos === 0 || pos === 8)) {
-          chords[bar].forEach((note) => this.playBrass(ctx, bus, note, d, stepTime * 4, 0.045));
-        }
-
-        const note = pos % 2 === 0 ? melody[Math.floor(step / 2) % melody.length] : 0;
-        if (note) {
-          tone(note, stepTime * 1.8, 'square', 0.045);
-          tone(note, stepTime * 1.8, 'triangle', 0.08);
-        }
-        next += stepTime;
-        step++;
-      }
-    };
-    schedule();
-    this.musicTimer = window.setInterval(schedule, 100);
+    this.startTrack(ctx, this.master, `/assets/music/${MUSIC_FILES[style]}.mp3`);
   }
 
-  // Dark-fantasy fight theme: 162 bpm, A minor (harmonic), 8-bar loop with double-kick, snare, hats,
-  // driving saw bass, distorted gallop riff, minor power chords and a lead line in the second half.
-  private startFightMusic(ctx: AudioContext, master: GainNode) {
-    const stepTime = 60 / 162 / 4;
-    const BASS = [33, 33, 29, 31, 33, 33, 26, 28]; // Am Am F G | Am Am Dm E
-    const CHORDS = [
-      [57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62],
-      [57, 60, 64], [57, 60, 64], [50, 53, 57], [52, 56, 59],
-    ];
-    // Lead (eighth notes per bar, 0 = rest) – only bars 4-7 for variation.
-    const LEAD: number[][] = [
-      [], [], [], [],
-      [81, 0, 80, 81, 84, 0, 81, 0],
-      [81, 0, 79, 81, 76, 0, 79, 0],
-      [77, 0, 81, 77, 74, 0, 77, 81],
-      [80, 0, 83, 80, 76, 80, 83, 88],
-    ];
+  // เพลงจาก Pixabay: AtlasAudio "Game Trailer", NastelBom "Game - Game Music" (ศึกโจทย์รัตติกาล),
+  // Kulakovka "Action Battle", vespidaze "Upbeat RPG Battle" (มอนสเตอร์),
+  // Tatamusic "Chiptune Video Game Games Music", bluelike_u "0 TOP Battle Game BGM" (ชักเย่อ)
+  private startTrack(ctx: AudioContext, master: GainNode, url: string) {
     const bus = ctx.createGain();
-    bus.gain.value = 0.62;
+    bus.gain.value = /(monster|tug)-battle/.test(url) ? 0.75 : 0.45; // ผู้ใช้ขอให้เพลงแข่ง Monster และชักเย่อดังขึ้น
     bus.connect(master);
     this.musicBus = bus;
-
-    // Distortion chain for the guitar-like voices.
-    const shaper = ctx.createWaveShaper();
-    const curve = new Float32Array(1024);
-    for (let i = 0; i < curve.length; i++) {
-      const x = (i / (curve.length - 1)) * 2 - 1;
-      curve[i] = Math.tanh(x * 5);
+    let track = this.tracks.get(url);
+    if (!track) {
+      track = fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data));
+      this.tracks.set(url, track);
     }
-    shaper.curve = curve;
-    shaper.oversample = '2x';
-    const tone = ctx.createBiquadFilter();
-    tone.type = 'lowpass';
-    tone.frequency.value = 2600;
-    const guitarGain = ctx.createGain();
-    guitarGain.gain.value = 0.55;
-    shaper.connect(tone).connect(guitarGain).connect(bus);
-
-    let step = 0;
-    let next = ctx.currentTime + 0.05;
-    const schedule = () => {
-      if (ctx.state !== 'running') return;
-      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-      while (next < ctx.currentTime + 0.4) {
-        const d = Math.max(0, next - ctx.currentTime);
-        const pos = step % 16;
-        const bar = Math.floor(step / 16) % 8;
-        const root = BASS[bar];
-        const fill = bar === 7 && pos >= 12;
-
-        // Kick: heavy on the 1, double-kick pattern, busier in the second half.
-        const kickSteps = bar < 4 ? [0, 3, 6, 8, 11] : [0, 2, 3, 6, 8, 10, 11, 14];
-        if (kickSteps.includes(pos) && !fill) {
-          this.playTone(150, 0.12, 'sine', 0.3, 40, d, 0, bus);
-          this.noiseHit(ctx, bus, d, 0.015, 0.05, 3000);
-        }
-        // Snare on 2 and 4, with a roll fill on the last beat of the loop.
-        if (pos === 4 || pos === 12 || fill) {
-          this.noiseHit(ctx, bus, d, 0.14, fill ? 0.09 + (pos - 12) * 0.012 : 0.13, 1500);
-          this.playTone(220, 0.08, 'triangle', 0.08, 130, d, 0, bus);
-        }
-        // Hi-hat eighths, accented open hat on the off-beat in the second half.
-        if (pos % 2 === 0) {
-          const open = bar >= 4 && pos % 4 === 2;
-          this.noiseHit(ctx, bus, d, open ? 0.09 : 0.03, open ? 0.04 : 0.028, 7000);
-        }
-        // Crash at the start of the loop and of the second half.
-        if (pos === 0 && (bar === 0 || bar === 4)) this.noiseHit(ctx, bus, d, 0.9, 0.05, 4500);
-
-        // Driving saw bass: eighths, octave jump on the gallop.
-        if (pos % 2 === 0 && !fill) {
-          const up = pos % 8 === 6 ? 12 : 0;
-          this.playTone(midiHz(root + up), stepTime * 1.8, 'sawtooth', 0.085, undefined, d, 0, bus);
-          this.playTone(midiHz(root), stepTime * 1.8, 'sine', 0.12, undefined, d, 0, bus);
-        }
-
-        // Gallop riff (palm-muted, distorted): x . x x pattern on the root, accent riff on the 3rd beat.
-        const gallop = [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14];
-        if (gallop.includes(pos) && !fill) {
-          const accent = pos === 0 || pos === 8;
-          const lift = pos === 14 ? 3 : pos === 6 ? 7 : 0;
-          this.playTone(midiHz(root + 24 + lift), stepTime * (accent ? 2.4 : 0.9), 'sawtooth',
-            accent ? 0.16 : 0.11, undefined, d, 0, shaper as unknown as GainNode);
-        }
-        // Minor power chords sustained on beats 1 and 3 (dark pad under the riff).
-        if (pos === 0 || pos === 8) {
-          CHORDS[bar].forEach((m) =>
-            this.playTone(midiHz(m), stepTime * 6, 'sawtooth', 0.04, undefined, d, 0, shaper as unknown as GainNode));
-          CHORDS[bar].forEach((m) =>
-            this.playTone(midiHz(m), stepTime * 6, 'triangle', 0.035, undefined, d, 0, bus));
-        }
-        // Lead line.
-        const lead = LEAD[bar];
-        if (lead.length && pos % 2 === 0) {
-          const note = lead[pos / 2];
-          if (note) {
-            this.playTone(midiHz(note), stepTime * 1.9, 'square', 0.035, undefined, d, 0, bus);
-            this.playTone(midiHz(note), stepTime * 1.9, 'sawtooth', 0.05, undefined, d, 0, shaper as unknown as GainNode);
-          }
-        }
-        next += stepTime;
-        step++;
-      }
-    };
-    schedule();
-    this.musicTimer = window.setInterval(schedule, 100);
+    track.then((buffer) => {
+      if (this.musicBus !== bus) return; // ถูกหยุดหรือเปลี่ยนเพลงระหว่างโหลด
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(bus);
+      source.start();
+      this.musicSource = source;
+    }).catch(() => this.tracks.delete(url));
   }
 
   stopMusic() {
     window.clearInterval(this.musicTimer);
+    this.musicSource?.stop(this.ctx ? this.ctx.currentTime + 0.3 : 0);
+    this.musicSource = null;
     const bus = this.musicBus;
     this.musicBus = null;
     if (!bus || !this.ctx) return;

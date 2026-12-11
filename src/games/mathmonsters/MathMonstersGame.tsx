@@ -10,6 +10,7 @@ import { QuizScreen } from '../../screens/QuizScreen';
 import { BattleScreen } from '../../screens/BattleScreen';
 import { ResultsScreen } from '../../screens/ResultsScreen';
 import { FullscreenButton } from '../../components/FullscreenButton';
+import { useMusic } from '../../engine/useMusic';
 import { LocalDuel } from './LocalDuel';
 import { useIsAdmin } from '../../data/adminContext';
 import { auth } from '../../data/auth';
@@ -283,6 +284,10 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     const next = soundManager.toggleMute();
     setMuted(next);
   };
+
+  // หน้าเลือกห้อง/เลือกตัวใช้เพลงหนึ่ง ตอนแข่ง (ตอบโจทย์และประลอง) อีกเพลง; ดวลเครื่องเดียวคุมเองใน LocalDuel
+  const phase = room?.phase;
+  useMusic(localDuel || phase === 'results' ? null : phase === 'quiz' || phase === 'battle' ? 'battle' : 'monster-select');
 
   if (localDuel) return <LocalDuel onBack={() => setLocalDuel(false)} onExit={onExit} />;
 
