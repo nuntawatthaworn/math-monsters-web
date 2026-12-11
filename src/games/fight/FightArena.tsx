@@ -1,9 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { drawBasicAttackDetails } from './basicAttackEffects';
-import { drawFightFxArt, drawFighter, FIGHTER_ANCHOR, preloadFightArt, type FighterPose } from './fighterArt';
+import { drawFightFxArt, drawFighter, FIGHTER_ANCHOR, loadedFightBackground } from './fighterArt';
 import { drawDamage, drawImpact, drawShot, drawSkillWindup, drawUltimateBlast, drawWard, SHOT_LIFE, type Env, type Impact, type Shot } from './fightEffects';
 import { FIGHTERS, HIT_SPACING_MS, IMPACT_MS, MELEE_MOVES, SLOW, type FighterId } from './fightConfig';
-import { FIGHTER_FRAMING } from './fighterFraming';
+import { FIGHTER_FRAMING, MAX_POSE_REACH, STANDARD_BODY_HEIGHT, fighterPoseBounds, type FighterPose } from './fighterFraming';
 import { comboBonus, type Move, type Side } from './fightRules';
 import { drawSignatureSkill } from './signatureSkillEffects';
 
@@ -22,7 +22,7 @@ type Props = {
 
 // พิกัดตรรกะ: กว้าง 1280 หน่วยเสมอ; ความสูงตามอัตราส่วนของกรอบ (ดูด้านล่าง)
 const LW = 1280;
-const SIDE_X = [330, 950] as const;
+const SIDE_X = [275, 1005] as const;
 const SIDES = [0, 1] as const;
 const RETURN_MS = 320;
 const HURT_MS = 280;
@@ -83,7 +83,8 @@ function drawUltimateCutIn(ctx: CanvasRenderingContext2D, shot: AttackShot, age:
   ctx.globalAlpha = alpha;
   const portraitX = (split ? center : SIDE_X[shot.from]) - dir * (78 - 55 * ease(clamp01(age / 150)));
   const portraitHeight = Math.min(lh * 1.28, 670);
-  drawFighter(ctx, shot.fighter, portraitX, lh * 0.03 + portraitHeight,
+  const top = Math.min(fighterPoseBounds(shot.fighter, 'skill', portraitHeight).y, -portraitHeight * 1.08);
+  drawFighter(ctx, shot.fighter, portraitX, lh * 0.03 - top,
     portraitHeight / FIGHTER_FRAMING[shot.fighter].stature, now, dir < 0, 'skill');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -133,38 +134,23 @@ function drawSky(ctx: CanvasRenderingContext2D, lh: number, gy: number, time: nu
   ctx.stroke();
 }
 
-function drawBackground(ctx: CanvasRenderingContext2D, img: HTMLImageElement, lh: number, gy: number) {
+function drawBackground(ctx: CanvasRenderingContext2D, img: HTMLImageElement, lh: number) {
   const scale = Math.max(LW / img.naturalWidth, lh / img.naturalHeight);
   const width = img.naturalWidth * scale;
   const height = img.naturalHeight * scale;
-  // Anchor the artwork's floor at the same height as the fighters when cropping.
-  ctx.drawImage(img, (LW - width) / 2, (lh - height) * (gy / lh), width, height);
+  // Keep the bottom of the artwork in view so the feet stay on the foreground floor.
+  ctx.drawImage(img, (LW - width) / 2, lh - height, width, height);
   ctx.fillStyle = 'rgba(5, 3, 13, 0.22)';
   ctx.fillRect(0, 0, LW, lh);
 }
 
 export const FightArena = forwardRef<FightArenaHandle, Props>(function FightArena({ background, fighters, streak, shields, onShake }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const backgroundImage = useRef<HTMLImageElement | null>(null);
-  const latest = useRef({ fighters, streak, shields, onShake });
-  latest.current = { fighters, streak, shields, onShake };
+  const latest = useRef({ background, fighters, streak, shields, onShake });
+  latest.current = { background, fighters, streak, shields, onShake };
   const shots = useRef<AttackShot[]>([]);
   const impacts = useRef<ArenaImpact[]>([]);
   const positions = useRef<number[]>([...SIDE_X]);
-  const [left, right] = fighters;
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = `/assets/fight-bg/bg${background}.jpg`;
-    backgroundImage.current = img;
-    return () => { backgroundImage.current = null; };
-  }, [background]);
-
-  useEffect(() => {
-    preloadFightArt(left);
-    preloadFightArt(right);
-  }, [left, right]);
-
   useImperativeHandle(ref, () => ({
     play(from, fighter, move) {
       const melee = MELEE_MOVES[fighter]?.includes(move.kind) ?? false;
@@ -186,7 +172,6 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       shots.current = [];
       impacts.current = [];
       positions.current = [...SIDE_X];
-      latest.current.fighters.forEach(preloadFightArt);
     },
   }), []);
 
@@ -210,12 +195,12 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       const lh = H / scale;
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-      const gy = lh * 0.86;
-      const fh = Math.min(lh * 0.55, 450);
+      const gy = lh * 0.94;
+      const fh = Math.min(STANDARD_BODY_HEIGHT / scale, lh * 0.43, (gy - 24) / MAX_POSE_REACH);
       // เกมต้องเห็นท่าและเอฟเฟกต์เสมอ (เครื่อง Windows ที่ปิดแอนิเมชันจะรายงาน reduced motion); ตั้งค่านี้ปิดแค่จอสั่น
       const calm = motion.matches;
       const env: Env = { ctx, lw: LW, lh, budget: { left: 80 } };
-      const { fighters: who, streak: combo, shields: ward, onShake: shake } = latest.current;
+      const { background, fighters: who, streak: combo, shields: ward, onShake: shake } = latest.current;
       const now = performance.now();
 
       shots.current = shots.current.filter((s) => (now - s.t0) / SLOW[s.move.kind] < SHOT_LIFE);
@@ -278,8 +263,8 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       positions.current = body.map(({ x }) => x);
 
       ctx.globalCompositeOperation = 'source-over';
-      const backdrop = backgroundImage.current;
-      if (backdrop?.complete && backdrop.naturalWidth > 0) drawBackground(ctx, backdrop, lh, gy);
+      const backdrop = loadedFightBackground(background);
+      if (backdrop) drawBackground(ctx, backdrop, lh);
       else drawSky(ctx, lh, gy, time);
       if (shade > 0) {
         ctx.fillStyle = `rgba(5, 2, 14, ${shade})`;
@@ -373,9 +358,11 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
         ctx.lineWidth = 7;
         ctx.strokeStyle = '#10061d';
         ctx.fillStyle = '#fff5ff';
-        const y = Math.max(46, gy - body[i].height - 52);
-        ctx.strokeText(s.move.name, SIDE_X[i], y, 560);
-        ctx.fillText(s.move.name, SIDE_X[i], y, 560);
+        const { x, height, pose } = body[i];
+        const top = Math.min(fighterPoseBounds(who[i], pose, height).y, -height * 1.08);
+        const y = Math.max(46, gy + top - 34);
+        ctx.strokeText(s.move.name, x, y, 510);
+        ctx.fillText(s.move.name, x, y, 510);
       }
 
       for (const i of SIDES) {
@@ -386,7 +373,9 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
         ctx.shadowColor = '#ffd34d';
         ctx.shadowBlur = 12;
         ctx.fillStyle = '#ffd34d';
-        ctx.fillText(`คอมโบ ${combo[i]}${bonus ? ` +${bonus}` : ''}`, body[i].x, gy - body[i].height - 30);
+        const { x, height, pose } = body[i];
+        const top = Math.min(fighterPoseBounds(who[i], pose, height).y, -height * 1.08);
+        ctx.fillText(`คอมโบ ${combo[i]}${bonus ? ` +${bonus}` : ''}`, x, Math.max(34, gy + top - 20));
         ctx.shadowBlur = 0;
       }
 

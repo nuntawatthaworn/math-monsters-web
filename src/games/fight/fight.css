@@ -61,6 +61,7 @@
 }
 .fight-op[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 14px var(--fight-color); }
 .fight-notice { min-height: 1.4em; margin: 0; text-align: center; color: #ffd34d; font-weight: 700; }
+.fight-loading { display: grid; min-height: 200px; place-items: center; text-align: center; color: #ffd34d; font-weight: 700; }
 
 /* ศึก: HUD */
 .fight-hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; margin: 8px 0; }

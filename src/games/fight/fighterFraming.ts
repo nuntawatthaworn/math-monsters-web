@@ -1,5 +1,11 @@
 import type { FighterId } from './fightConfig';
 
+// The comparison uses the same CSS-pixel height as the desktop arena.
+export const STANDARD_BODY_HEIGHT = 144;
+export const POSE_CELL = 640;
+export const POSE_FRAME = { idle: 0, attack: 1, skill: 2, hurt: 3 } as const;
+export type FighterPose = keyof typeof POSE_FRAME;
+
 // Source pixel coordinates in each 640?640 pose cell, ordered idle, attack, skill, hurt.
 // Crop bounds come from alpha ? 48. Body landmarks exclude weapons, wings, pets and magic.
 type PoseFrame = readonly [left: number, top: number, right: number, bottom: number, bodyX: number, headY: number, footY: number];
@@ -30,7 +36,7 @@ export const FIGHTER_FRAMING: Record<FighterId, FighterFraming> = {
     [4, 11, 636, 640, 256, 90, 640], [0, 78, 640, 640, 294, 160, 640],
     [10, 27, 630, 640, 262, 109, 640], [25, 39, 615, 640, 256, 83, 640],
   ] },
-  'dark-phoenix': { stature: 1.15, frames: [
+  'dark-phoenix': { stature: 1, frames: [
     [56, 62, 584, 640, 378, 122, 640], [4, 18, 635, 640, 320, 230, 640],
     [3, 0, 637, 640, 339, 115, 621], [16, 45, 623, 640, 301, 102, 640],
   ] },
@@ -42,7 +48,7 @@ export const FIGHTER_FRAMING: Record<FighterId, FighterFraming> = {
     [0, 19, 640, 640, 320, 19, 640], [5, 62, 635, 640, 307, 64, 640],
     [0, 20, 640, 640, 314, 20, 640], [64, 42, 575, 640, 282, 45, 640],
   ] },
-  'dragon-king-black': { stature: 1.2, frames: [
+  'dragon-king-black': { stature: 1, frames: [
     [10, 112, 629, 640, 250, 173, 640], [0, 130, 640, 640, 301, 218, 640],
     [8, 108, 631, 640, 288, 166, 640], [56, 50, 583, 640, 256, 147, 640],
   ] },
@@ -122,8 +128,25 @@ export const FIGHTER_FRAMING: Record<FighterId, FighterFraming> = {
     [0, 17, 640, 640, 224, 58, 640], [2, 52, 637, 640, 205, 77, 640],
     [17, 0, 623, 640, 243, 122, 640], [6, 34, 633, 640, 224, 90, 640],
   ] },
-  'wraith-samurai': { stature: 1.15, frames: [
+  'wraith-samurai': { stature: 1, frames: [
     [32, 47, 607, 640, 314, 77, 640], [0, 94, 640, 640, 314, 141, 640],
     [23, 37, 616, 640, 307, 77, 621], [24, 47, 616, 640, 269, 77, 640],
   ] },
 };
+
+export function fighterPoseBounds(id: FighterId, pose: FighterPose, bodyHeight: number) {
+  const [left, top, right, bottom, bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME[pose]];
+  const scale = bodyHeight / (foot - head);
+  return {
+    source: { x: POSE_FRAME[pose] * POSE_CELL + left, y: top, width: right - left, height: bottom - top },
+    x: (left - bodyX) * scale,
+    y: (top - foot) * scale,
+    width: (right - left) * scale,
+    height: (bottom - top) * scale,
+  };
+}
+
+// Reserve room for every pose and for the tallest part of the procedural fallback.
+export const MAX_POSE_REACH = Math.max(...Object.values(FIGHTER_FRAMING).flatMap(({ stature, frames }) =>
+  frames.map(([, top, , , , head, foot]) => stature * Math.max(1.08, (foot - top) / (foot - head))),
+));

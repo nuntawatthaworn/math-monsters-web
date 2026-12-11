@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FightArena, type FightArenaHandle } from './FightArena';
+import { prepareFightArt } from './fighterArt';
+import { FighterLineup } from './FighterLineup';
 import { FIGHTERS, FIGHTER_IDS, GAUGE_MAX, IMPACT_MS, SLOW, type FighterId } from './fightConfig';
 import { planMove } from './fightRules';
 import './skillPreview.css';
@@ -22,11 +24,23 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
   const [attacker, setAttacker] = useState<FighterId>(FIGHTER_IDS[0]);
   const [partner, setPartner] = useState<FighterId>(FIGHTER_IDS[1]);
   const [background, setBackground] = useState(1);
+  const [lineupOpen, setLineupOpen] = useState(false);
+  const [readyScene, setReadyScene] = useState('');
   const [shaking, setShaking] = useState(false);
   const arenaRef = useRef<FightArenaHandle>(null);
   const impactTimer = useRef<number>();
+  const scene = `${attacker}:${partner}:${background}`;
+  const loading = readyScene !== scene;
 
   useLayoutEffect(() => () => window.clearTimeout(impactTimer.current), []);
+
+  useEffect(() => {
+    let active = true;
+    void prepareFightArt([attacker, partner], background).then(() => {
+      if (active) setReadyScene(scene);
+    });
+    return () => { active = false; };
+  }, [attacker, partner, background, scene]);
 
   function resetPreview() {
     window.clearTimeout(impactTimer.current);
@@ -36,7 +50,7 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
 
   function play(gauge: number, streak: number) {
     const arena = arenaRef.current;
-    if (!arena) return;
+    if (!arena || loading) return;
     resetPreview();
     const move = planMove(attacker, gauge, streak);
     soundManager.unlock();
@@ -48,6 +62,8 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
     }, IMPACT_MS * SLOW[move.kind]);
   }
 
+  if (lineupOpen) return <FighterLineup onBack={() => setLineupOpen(false)} />;
+
   return (
     <section className="fight-skill-preview" aria-labelledby="fight-skill-preview-title">
       <div className="fight-top">
@@ -55,6 +71,7 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
           <ArrowLeft size={16} aria-hidden="true" />
           กลับ
         </button>
+        <button type="button" className="icon-pill" onClick={() => { resetPreview(); setLineupOpen(true); }}>เทียบขนาด</button>
       </div>
       <h1 className="fight-title" id="fight-skill-preview-title">ทดลองดูสกิล</h1>
       <div className="fight-skill-preview-controls">
@@ -81,10 +98,11 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
       </div>
       <div className={`fight-canvas-wrap${shaking ? ' fight-shake' : ''}`} onAnimationEnd={() => setShaking(false)}>
         <FightArena ref={arenaRef} background={background} fighters={[attacker, partner]} streak={[0, 0]} shields={[0, 0]} onShake={() => setShaking(true)} />
+        {loading && <div className="fight-loading fight-overlay"><p role="status">กำลังโหลดภาพสนามและตัวละคร…</p></div>}
       </div>
       <div className="fight-actions" role="group" aria-label="เลือกท่าที่จะทดลอง">
         {ATTACKS.map(({ label, gauge, streak }) => (
-          <button type="button" className="btn-ghost" key={label} onClick={() => play(gauge, streak)}>{label}</button>
+          <button type="button" className="btn-ghost" key={label} disabled={loading} onClick={() => play(gauge, streak)}>{label}</button>
         ))}
       </div>
     </section>

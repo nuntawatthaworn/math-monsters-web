@@ -1,9 +1,11 @@
 import { FIGHTERS, FIGHTER_IDS, type FighterId } from './fightConfig';
-import { FIGHTER_FRAMING } from './fighterFraming';
+import { FIGHTER_FRAMING, POSE_CELL, fighterPoseBounds, type FighterPose } from './fighterFraming';
+
+const portraitUrl = (id: FighterId) => `/assets/fighters/${id}.webp`;
 
 // ชื่อไฟล์ตรงกับ id ในเกม รวมถึง hell-mage ที่ใช้ id เดิม
 export const FIGHTER_PNG = Object.fromEntries(
-  FIGHTER_IDS.map((id) => [id, `/assets/fighters/${id}.webp`]),
+  FIGHTER_IDS.map((id) => [id, portraitUrl(id)]),
 ) as Partial<Record<FighterId, string>>;
 
 /**
@@ -19,49 +21,81 @@ export const FIGHTER_ANCHOR: Partial<Record<FighterId, [number, number]>> = {
 };
 
 const BODY = '#120c1f';
-const images = new Map<string, HTMLImageElement>();
-const POSE_CELL = 640;
+type ImageRequest = { ready: HTMLImageElement | null; pending: Promise<boolean> };
+type ArtAsset = { src: string; cell?: number };
+const images = new Map<string, ImageRequest>();
+const LOAD_LIMIT_MS = 8000;
 const FX_CELL = 512;
-const POSE_FRAME = { idle: 0, attack: 1, skill: 2, hurt: 3 } as const;
 const FX_FRAME = { basic: 0, skill: 1, ultimate: 2, impact: 3 } as const;
-export type FighterPose = keyof typeof POSE_FRAME;
 type FightFxFrame = keyof typeof FX_FRAME;
 const fxTiles = new Map<string, HTMLCanvasElement>();
 const MAX_CACHED_FX_TILES = 24;
 
-/** รูปที่โหลดเสร็จแล้วเท่านั้น; ยังไม่เสร็จหรือพังคืน null */
-function loadedImage(src: string, retry = false): HTMLImageElement | null {
-  let img = images.get(src);
-  if (!img || (retry && img.complete && img.naturalWidth === 0)) {
-    img = new Image();
-    img.src = src;
-    images.set(src, img);
-  }
-  return img.complete && img.naturalWidth > 0 ? img : null;
+const poseUrl = (id: FighterId) => `/assets/fighters/poses/${id}.webp`;
+const fxUrl = (id: FighterId) => `/assets/fighters/fx/${id}.jpg`;
+const backgroundUrl = (index: number) => `/assets/fight-bg/bg${index}.jpg`;
+const decodedImage = (src: string) => images.get(src)?.ready ?? null;
+
+function requestImage({ src, cell }: ArtAsset, retry = false): ImageRequest {
+  const existing = images.get(src);
+  if (existing && !retry) return existing;
+
+  const image = new Image();
+  const request: ImageRequest = { ready: null, pending: Promise.resolve(false) };
+  request.pending = new Promise<boolean>((resolve) => {
+    let settled = false;
+    const timeout = window.setTimeout(() => finish(false), LOAD_LIMIT_MS);
+    function finish(ok: boolean) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      if (ok) request.ready = image;
+      else image.removeAttribute('src');
+      resolve(ok);
+    }
+
+    // A separate cache key lets the retry skip an invalid response cached under the original URL.
+    image.src = retry ? `${src}?fight-art-retry=1` : src;
+    void image.decode().then(
+      () => finish(image.naturalWidth > 0 && (cell === undefined || (image.naturalWidth === cell * 4 && image.naturalHeight === cell))),
+      () => finish(false),
+    );
+  });
+  images.set(src, request);
+  return request;
 }
 
-export function loadedFighterImage(id: FighterId): HTMLImageElement | null {
-  const src = FIGHTER_PNG[id];
-  return src ? loadedImage(src) : null;
+async function prepareAssets(assets: readonly ArtAsset[], onRetrySettled?: () => void) {
+  await Promise.all(assets.map(async (asset) => {
+    const request = requestImage(asset);
+    if (await request.pending) return;
+    const retry = images.get(asset.src) === request ? requestImage(asset, true) : images.get(asset.src);
+    if (onRetrySettled && retry) void retry.pending.then(onRetrySettled);
+  }));
 }
 
-function loadedStrip(id: FighterId, kind: 'poses' | 'fx', retry = false) {
-  const cell = kind === 'poses' ? POSE_CELL : FX_CELL;
-  const img = loadedImage(`/assets/fighters/${kind}/${id}.${kind === 'poses' ? 'webp' : 'jpg'}`, retry);
-  return img?.naturalWidth === 4 * cell && img.naturalHeight === cell ? img : null;
+export function prepareFightArt(fighters: readonly FighterId[], background: number) {
+  return prepareAssets([
+    { src: backgroundUrl(background) },
+    ...[...new Set(fighters)].flatMap((id) => [
+      { src: portraitUrl(id) }, { src: poseUrl(id), cell: POSE_CELL }, { src: fxUrl(id), cell: FX_CELL },
+    ]),
+  ]);
 }
 
-export function preloadFightArt(id: FighterId) {
-  loadedFighterImage(id);
-  loadedStrip(id, 'poses', true);
-  loadedStrip(id, 'fx', true);
+export function prepareFighterIdle(id: FighterId, onRetrySettled: () => void) {
+  return prepareAssets([{ src: poseUrl(id), cell: POSE_CELL }, { src: portraitUrl(id) }], onRetrySettled);
+}
+
+export function loadedFightBackground(background: number) {
+  return decodedImage(backgroundUrl(background));
 }
 
 function transparentFxTile(id: FighterId, effect: FightFxFrame) {
   const key = `${id}:${effect}`;
   const cached = fxTiles.get(key);
   if (cached) return cached;
-  const img = loadedStrip(id, 'fx');
+  const img = decodedImage(fxUrl(id));
   if (!img) return null;
 
   const tile = document.createElement('canvas');
@@ -94,7 +128,7 @@ export function drawFightFxArt(
   ctx: CanvasRenderingContext2D, id: FighterId, effect: FightFxFrame,
   x: number, y: number, width: number, height: number, direction: number, alpha: number,
 ): boolean {
-  if (alpha <= 0) return Boolean(loadedStrip(id, 'fx'));
+  if (alpha <= 0) return Boolean(decodedImage(fxUrl(id)));
   const tile = transparentFxTile(id, effect);
   if (!tile) return false;
   ctx.save();
@@ -122,8 +156,8 @@ export function drawFighter(
   const { color } = FIGHTERS[id];
   const framing = FIGHTER_FRAMING[id];
   const bodyHeight = pose === undefined ? height : height * framing.stature;
-  const sheet = pose === undefined ? null : loadedStrip(id, 'poses');
-  const png = sheet ? null : loadedFighterImage(id);
+  const sheet = pose === undefined ? null : decodedImage(poseUrl(id));
+  const png = sheet ? null : decodedImage(portraitUrl(id));
   ctx.save();
   ctx.translate(x, footY);
   if (flip) ctx.scale(-1, 1);
@@ -132,13 +166,8 @@ export function drawFighter(
 
   const paint = () => {
     if (sheet && pose !== undefined) {
-      const frame = POSE_FRAME[pose];
-      const [left, top, right, bottom, bodyX, head, foot] = framing.frames[frame];
-      const scale = bodyHeight / (foot - head);
-      const width = right - left;
-      const height = bottom - top;
-      ctx.drawImage(sheet, frame * POSE_CELL + left, top, width, height,
-        (left - bodyX) * scale, (top - foot) * scale, width * scale, height * scale);
+      const { source, x, y, width, height } = fighterPoseBounds(id, pose, bodyHeight);
+      ctx.drawImage(sheet, source.x, source.y, source.width, source.height, x, y, width, height);
       return;
     }
     if (png) {

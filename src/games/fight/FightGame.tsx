@@ -7,7 +7,7 @@ import { OP_META, type MathOp } from '../../../shared/config';
 import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
-import { drawFighter, FIGHTER_PNG } from './fighterArt';
+import { drawFighter, FIGHTER_PNG, prepareFightArt } from './fighterArt';
 import { BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, GAUGE_MAX, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId, type PoweredAttack } from './fightConfig';
 import { applyHit, matchWinner, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
 import { formatNumber, generateFightQuestion, type FightQuestion } from './mathQuestions';
@@ -31,6 +31,7 @@ type Combatant = {
   feedbackUntil: number;
 };
 type Match = { id: number; background: number; fighters: [Combatant, Combatant]; deadline: number; winner: Side | 'draw' | null };
+type PendingRound = { ids: [FighterId, FighterId]; background: number };
 
 const SIDE_NAME = ['ผู้เล่น 1', 'ผู้เล่น 2'] as const;
 const BACKGROUND_COUNT = 7;
@@ -84,6 +85,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [notice, setNotice] = useState('');
   const [ops, setOps] = useState<MathOp[]>(ALL_OPS);
   const [match, setMatchState] = useState<Match | null>(null);
+  const [pendingRound, setPendingRound] = useState<PendingRound | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [muted, setMuted] = useState(() => soundManager.isMuted());
   const [shaking, setShaking] = useState(false);
@@ -113,23 +115,33 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
 
   function start(ids: [FighterId, FighterId]) {
     soundManager.unlock();
-    const t = Date.now();
-    matchSeq.current += 1;
-    setNow(t);
-    setHealUntil([0, 0]);
-    arenaRef.current?.reset();
     const previous = lastBackground.current;
     let background = 1 + Math.floor(Math.random() * (previous === null ? BACKGROUND_COUNT : BACKGROUND_COUNT - 1));
     if (previous !== null && background >= previous) background++;
-    lastBackground.current = background;
-    commit({
-      id: matchSeq.current,
-      background,
-      fighters: [newCombatant(ids[0], opsRef.current), newCombatant(ids[1], opsRef.current)],
-      deadline: t + MATCH_MS,
-      winner: null,
-    });
+    commit(null);
+    setPendingRound({ ids, background });
   }
+
+  useEffect(() => {
+    if (!pendingRound) return;
+    let active = true;
+    const { ids, background } = pendingRound;
+    void prepareFightArt(ids, background).then(() => {
+      if (!active) return;
+      const fighters: Match['fighters'] = [newCombatant(ids[0], opsRef.current), newCombatant(ids[1], opsRef.current)];
+      const t = Date.now();
+      lastBackground.current = background;
+      setNow(t);
+      setShaking(false);
+      setHealUntil([0, 0]);
+      setPendingRound(null);
+      commit({ id: ++matchSeq.current, background, fighters, deadline: t + MATCH_MS, winner: null });
+    });
+    return () => { active = false; };
+  }, [pendingRound]);
+
+  // ออกจากหน้า: timer ท่าที่ค้างอยู่ต้องไม่ทำงานต่อ
+  useEffect(() => () => { matchRef.current = null; }, []);
 
   function answer(side: Side, value: number) {
     const m = matchRef.current;
@@ -165,7 +177,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   function impact(id: number, attacker: Side, move: Move) {
     const m = matchRef.current;
     const t = Date.now();
-    if (!m || m.id !== id || m.winner !== null || t >= m.deadline) return;
+    if (!m || m.id !== id || m.winner !== null) return; // ตอบก่อนหมดเวลาแล้ว ดาเมจต้องเข้า
     const defender: Side = attacker === 0 ? 1 : 0;
     const before = m.fighters[attacker];
     const { self, enemy, absorbed } = applyHit(before, m.fighters[defender], move.damage, move.heal ?? 0, move.shield ?? 0);
@@ -188,7 +200,8 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         next = patchFighter(next, side, { question: generateFightQuestion(opsRef.current), refresh: false, feedback: '', tone: undefined, feedbackUntil: 0 });
       }
     }
-    if (t >= m.deadline) next = { ...next, winner: matchWinner([m.fighters[0].hp, m.fighters[1].hp], true) };
+    // รอท่าที่ปล่อยช่วงท้ายกระทบก่อนตัดสิน
+    if (t >= m.deadline + IMPACT_MS * SLOW.ultimate) next = { ...next, winner: matchWinner([m.fighters[0].hp, m.fighters[1].hp], true) };
     if (next !== m) commit(next);
     setNow(t);
   }
@@ -245,6 +258,15 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       </div>
     </div>
   );
+
+  if (pendingRound) {
+    return (
+      <main className="fight-game" ref={shellRef}>
+        {topBar}
+        <div className="fight-loading"><p role="status">กำลังโหลดภาพสนามและตัวละคร…</p></div>
+      </main>
+    );
+  }
 
   if (!match && canPreview && previewOpen) {
     return (
