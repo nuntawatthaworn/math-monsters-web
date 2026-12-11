@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FullscreenButton } from '../../components/FullscreenButton';
+import { useIsAdmin } from '../../data/adminContext';
 import { OP_META, type MathOp } from '../../../shared/config';
 import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { drawFighter, FIGHTER_PNG } from './fighterArt';
-import { BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, GAUGE_MAX, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, type FighterId, type PoweredAttack } from './fightConfig';
+import { BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, GAUGE_MAX, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId, type PoweredAttack } from './fightConfig';
 import { applyHit, matchWinner, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
 import { formatNumber, generateFightQuestion, type FightQuestion } from './mathQuestions';
 import { SKILLS } from './skills';
+import { SkillPreview } from './SkillPreview';
 
 const ALL_OPS: MathOp[] = ['add', 'sub', 'mul', 'div'];
 
@@ -76,6 +78,9 @@ const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
 
 export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [picks, setPicks] = useState<[FighterId | null, FighterId | null]>([null, null]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const isAdmin = useIsAdmin();
+  const canPreview = import.meta.env.DEV || isAdmin;
   const [notice, setNotice] = useState('');
   const [ops, setOps] = useState<MathOp[]>(ALL_OPS);
   const [match, setMatchState] = useState<Match | null>(null);
@@ -98,6 +103,12 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   function commit(next: Match | null) {
     matchRef.current = next;
     setMatchState(next);
+  }
+
+  function chooseFighters() {
+    commit(null);
+    setPicks([null, null]);
+    setNotice('');
   }
 
   function start(ids: [FighterId, FighterId]) {
@@ -148,7 +159,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       feedbackUntil: t + FEEDBACK_MS,
     }));
     setNow(t);
-    window.setTimeout(() => impact(m.id, side, move), IMPACT_MS);
+    window.setTimeout(() => impact(m.id, side, move), IMPACT_MS * SLOW[move.kind]);
   }
 
   function impact(id: number, attacker: Side, move: Move) {
@@ -219,10 +230,13 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const toggleMute = () => setMuted(soundManager.toggleMute());
   const topBar = (
     <div className="fight-top">
-      <button type="button" className="icon-pill" onClick={onExit}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        เมนู
-      </button>
+      <div className="fight-top-navigation">
+        <button type="button" className="icon-pill" onClick={onExit}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          เมนู
+        </button>
+        {live && <button type="button" className="icon-pill" onClick={chooseFighters}>เลือกตัวละคร</button>}
+      </div>
       <div className="fight-top-actions">
         <button type="button" className="icon-pill" onClick={toggleMute} aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} aria-pressed={muted}>
           {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -231,6 +245,14 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       </div>
     </div>
   );
+
+  if (!match && canPreview && previewOpen) {
+    return (
+      <main className="fight-game" ref={shellRef}>
+        <SkillPreview backgroundCount={BACKGROUND_COUNT} onBack={() => setPreviewOpen(false)} />
+      </main>
+    );
+  }
 
   if (!match) {
     const [p1, p2] = picks;
@@ -308,6 +330,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
           <div className="fight-actions">
             <button type="button" className="btn-ghost" disabled={current === null} onClick={randomPick}>สุ่ม</button>
             <button type="button" className="fight-start" disabled={!(p1 && p2)} onClick={() => { if (p1 && p2) start([p1, p2]); }}>เริ่มศึก</button>
+            {canPreview && <button type="button" className="btn-ghost" onClick={() => setPreviewOpen(true)}>ทดลองดูสกิล</button>}
           </div>
           <p className="fight-notice" role="status">{notice}</p>
           <div className="fight-ops" role="group" aria-label="หมวดโจทย์">
@@ -377,7 +400,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
                   onClick={() => answer(side, choice)}
                   aria-keyshortcuts={KEYS[side][i]}
                 >
-                  <kbd>{(KEYS[side][i] ?? '').toUpperCase()}</kbd> {formatNumber(choice)}
+                  {formatNumber(choice)}
                 </button>
               ))}
             </div>
@@ -415,7 +438,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               </p>
               <div className="fight-actions">
                 <button type="button" className="fight-start" onClick={() => start([a.id, b.id])}>ดวลอีกครั้ง</button>
-                <button type="button" className="btn-ghost" onClick={() => { commit(null); setPicks([null, null]); setNotice(''); }}>เลือกตัวละครใหม่</button>
+                <button type="button" className="btn-ghost" onClick={chooseFighters}>เลือกตัวละครใหม่</button>
                 <button type="button" className="btn-ghost" onClick={onExit}>กลับ</button>
               </div>
             </div>

@@ -1,0 +1,53 @@
+.fight-top-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fight-skill-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.fight-skill-preview .fight-title {
+  margin: 0;
+}
+
+.fight-skill-preview-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(100px, 0.45fr);
+  gap: 12px;
+}
+
+.fight-skill-preview-controls label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.fight-skill-preview-controls select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #6a54a0;
+  border-radius: 10px;
+  background: #1d1633;
+  color: inherit;
+  font: inherit;
+}
+
+.fight-skill-preview :focus-visible {
+  outline: 2px solid #ffd34d;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .fight-skill-preview-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* หน้าทดลอง: สนามใหญ่ให้เห็นสกิลชัด */
+.fight-skill-preview .fight-canvas-wrap { height: clamp(260px, 62vh, 700px); }

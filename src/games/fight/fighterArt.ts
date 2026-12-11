@@ -1,4 +1,5 @@
 import { FIGHTERS, FIGHTER_IDS, type FighterId } from './fightConfig';
+import { FIGHTER_FRAMING } from './fighterFraming';
 
 // ชื่อไฟล์ตรงกับ id ในเกม รวมถึง hell-mage ที่ใช้ id เดิม
 export const FIGHTER_PNG = Object.fromEntries(
@@ -24,6 +25,9 @@ const FX_CELL = 512;
 const POSE_FRAME = { idle: 0, attack: 1, skill: 2, hurt: 3 } as const;
 const FX_FRAME = { basic: 0, skill: 1, ultimate: 2, impact: 3 } as const;
 export type FighterPose = keyof typeof POSE_FRAME;
+type FightFxFrame = keyof typeof FX_FRAME;
+const fxTiles = new Map<string, HTMLCanvasElement>();
+const MAX_CACHED_FX_TILES = 24;
 
 /** รูปที่โหลดเสร็จแล้วเท่านั้น; ยังไม่เสร็จหรือพังคืน null */
 function loadedImage(src: string, retry = false): HTMLImageElement | null {
@@ -53,19 +57,52 @@ export function preloadFightArt(id: FighterId) {
   loadedStrip(id, 'fx', true);
 }
 
+function transparentFxTile(id: FighterId, effect: FightFxFrame) {
+  const key = `${id}:${effect}`;
+  const cached = fxTiles.get(key);
+  if (cached) return cached;
+  const img = loadedStrip(id, 'fx');
+  if (!img) return null;
+
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = FX_CELL;
+  const ctx = tile.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, FX_FRAME[effect] * FX_CELL, 0, FX_CELL, FX_CELL, 0, 0, FX_CELL, FX_CELL);
+  const pixels = ctx.getImageData(0, 0, FX_CELL, FX_CELL);
+  const rgba = pixels.data;
+  // Derive coverage from the strongest channel and recover the color from the black matte.
+  for (let i = 0; i < rgba.length; i += 4) {
+    const peak = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
+    rgba[i + 3] = Math.min(255, Math.max(0, (peak - 14) * 1.7));
+    if (rgba[i + 3] === 0) continue;
+    const unmatte = 255 / peak;
+    rgba[i] *= unmatte;
+    rgba[i + 1] *= unmatte;
+    rgba[i + 2] *= unmatte;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  if (fxTiles.size >= MAX_CACHED_FX_TILES) {
+    const oldest = fxTiles.keys().next();
+    if (!oldest.done) fxTiles.delete(oldest.value);
+  }
+  fxTiles.set(key, tile);
+  return tile;
+}
+
 export function drawFightFxArt(
-  ctx: CanvasRenderingContext2D, id: FighterId, effect: keyof typeof FX_FRAME,
+  ctx: CanvasRenderingContext2D, id: FighterId, effect: FightFxFrame,
   x: number, y: number, width: number, height: number, direction: number, alpha: number,
 ): boolean {
-  const img = loadedStrip(id, 'fx');
-  if (!img) return false;
-  if (alpha <= 0) return true;
+  if (alpha <= 0) return Boolean(loadedStrip(id, 'fx'));
+  const tile = transparentFxTile(id, effect);
+  if (!tile) return false;
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = alpha;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha *= alpha;
   ctx.translate(x, y);
   ctx.scale(direction, 1);
-  ctx.drawImage(img, FX_FRAME[effect] * FX_CELL, 0, FX_CELL, FX_CELL, -width / 2, -height / 2, width, height);
+  ctx.drawImage(tile, -width / 2, -height / 2, width, height);
   ctx.restore();
   return true;
 }
@@ -83,24 +120,36 @@ export function drawFighter(
   flash = 0,
 ) {
   const { color } = FIGHTERS[id];
-  const k = height / 100;
+  const framing = FIGHTER_FRAMING[id];
+  const bodyHeight = pose === undefined ? height : height * framing.stature;
+  const sheet = pose === undefined ? null : loadedStrip(id, 'poses');
+  const png = sheet ? null : loadedFighterImage(id);
   ctx.save();
   ctx.translate(x, footY);
-  ctx.scale(flip ? -k : k, k);
+  if (flip) ctx.scale(-1, 1);
   ctx.shadowColor = color;
   ctx.shadowBlur = 16;
 
-  const sheet = pose === undefined ? null : loadedStrip(id, 'poses');
-  const png = sheet ? null : loadedFighterImage(id);
   const paint = () => {
     if (sheet && pose !== undefined) {
-      ctx.drawImage(sheet, POSE_FRAME[pose] * POSE_CELL, 0, POSE_CELL, POSE_CELL, -50, -100, 100, 100);
-    } else if (png) {
-      const w = (100 * png.naturalWidth) / png.naturalHeight;
-      ctx.drawImage(png, -w / 2, -100, w, 100);
-    } else {
-      silhouette(ctx, id, color, now);
+      const frame = POSE_FRAME[pose];
+      const [left, top, right, bottom, bodyX, head, foot] = framing.frames[frame];
+      const scale = bodyHeight / (foot - head);
+      const width = right - left;
+      const height = bottom - top;
+      ctx.drawImage(sheet, frame * POSE_CELL + left, top, width, height,
+        (left - bodyX) * scale, (top - foot) * scale, width * scale, height * scale);
+      return;
     }
+    if (png) {
+      const width = bodyHeight * png.naturalWidth / png.naturalHeight;
+      ctx.drawImage(png, -width / 2, -bodyHeight, width, bodyHeight);
+      return;
+    }
+    ctx.save();
+    ctx.scale(bodyHeight / 100, bodyHeight / 100);
+    silhouette(ctx, id, color, now);
+    ctx.restore();
   };
   paint();
   if (flash > 0) {

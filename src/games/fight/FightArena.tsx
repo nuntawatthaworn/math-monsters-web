@@ -2,10 +2,10 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { drawBasicAttackDetails } from './basicAttackEffects';
 import { drawFightFxArt, drawFighter, FIGHTER_ANCHOR, preloadFightArt, type FighterPose } from './fighterArt';
 import { drawDamage, drawImpact, drawShot, drawSkillWindup, drawUltimateBlast, drawWard, SHOT_LIFE, type Env, type Impact, type Shot } from './fightEffects';
-import { FIGHTERS, HIT_SPACING_MS, IMPACT_MS, type FighterId } from './fightConfig';
+import { FIGHTERS, HIT_SPACING_MS, IMPACT_MS, MELEE_MOVES, SLOW, type FighterId } from './fightConfig';
+import { FIGHTER_FRAMING } from './fighterFraming';
 import { comboBonus, type Move, type Side } from './fightRules';
 import { drawSignatureSkill } from './signatureSkillEffects';
-import { SKILLS } from './skills';
 
 export type FightArenaHandle = {
   play: (from: Side, fighter: FighterId, move: Move) => void;
@@ -27,13 +27,36 @@ const SIDES = [0, 1] as const;
 const RETURN_MS = 320;
 const HURT_MS = 280;
 const CUT_IN_MS = 370;
+const FX_STYLE = {
+  basic: { shade: 0.28, size: 0.74, hold: 55, fade: 175 },
+  skill: { shade: 0.50, size: 0.96, hold: 85, fade: 205 },
+  ultimate: { shade: 0.62, size: 1.13, hold: 110, fade: 240 },
+} as const;
 const STARS = Array.from({ length: 70 }, (_, i) => ({ fx: (i * 0.618034) % 1, fy: (i * 0.381966) % 1, phase: i }));
 
-type AttackShot = Shot & { fighter: FighterId; move: Move; melee: boolean; release: number; contact?: { x: number; dy: number } };
-type ArenaImpact = Impact & { fighter: FighterId; ultimate: boolean; shake: boolean; dy: number };
+type AttackShot = Shot & { fighter: FighterId; move: Move; melee: boolean; release: number; contactX?: number };
+type ArenaImpact = Impact & { fighter: FighterId; kind: Move['kind']; ultimate: boolean; shake: boolean };
 
 const clamp01 = (p: number) => Math.min(1, Math.max(0, p));
 const ease = (p: number) => p * p * (3 - 2 * p);
+
+function attackOpacity(age: number, release: number, kind: Move['kind']) {
+  const { hold, fade } = FX_STYLE[kind];
+  return clamp01((age - release) / 35) * (1 - ease(clamp01((age - IMPACT_MS - hold) / fade)));
+}
+
+function drawFootShadow(ctx: CanvasRenderingContext2D, x: number, y: number, height: number) {
+  ctx.save();
+  ctx.translate(x, y + height * 0.012);
+  ctx.scale(height * 0.32, height * 0.05);
+  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shadow.addColorStop(0, 'rgba(5, 2, 12, 0.88)');
+  shadow.addColorStop(0.5, 'rgba(5, 2, 12, 0.58)');
+  shadow.addColorStop(1, 'rgba(5, 2, 12, 0)');
+  ctx.fillStyle = shadow;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
 
 function drawUltimateCutIn(ctx: CanvasRenderingContext2D, shot: AttackShot, age: number, lh: number, now: number, split: boolean) {
   const alpha = Math.min(clamp01(age / 75), clamp01((CUT_IN_MS - age) / 80));
@@ -60,7 +83,8 @@ function drawUltimateCutIn(ctx: CanvasRenderingContext2D, shot: AttackShot, age:
   ctx.globalAlpha = alpha;
   const portraitX = (split ? center : SIDE_X[shot.from]) - dir * (78 - 55 * ease(clamp01(age / 150)));
   const portraitHeight = Math.min(lh * 1.28, 670);
-  drawFighter(ctx, shot.fighter, portraitX, lh * 0.03 + portraitHeight, portraitHeight, now, dir < 0, 'skill');
+  drawFighter(ctx, shot.fighter, portraitX, lh * 0.03 + portraitHeight,
+    portraitHeight / FIGHTER_FRAMING[shot.fighter].stature, now, dir < 0, 'skill');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `bold ${Math.min(60, lh * 0.12)}px system-ui, sans-serif`;
@@ -126,7 +150,7 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
   latest.current = { fighters, streak, shields, onShake };
   const shots = useRef<AttackShot[]>([]);
   const impacts = useRef<ArenaImpact[]>([]);
-  const positions = useRef(SIDE_X.map((x) => ({ x, dy: 0 })));
+  const positions = useRef<number[]>([...SIDE_X]);
   const [left, right] = fighters;
 
   useEffect(() => {
@@ -143,7 +167,7 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
 
   useImperativeHandle(ref, () => ({
     play(from, fighter, move) {
-      const melee = move.kind === 'basic' && (move.fx === 'slash' || fighter === 'wolf-of-night');
+      const melee = MELEE_MOVES[fighter]?.includes(move.kind) ?? false;
       const release = move.kind === 'ultimate' ? CUT_IN_MS : move.kind === 'skill' ? 210 : melee ? 310 : 105;
       shots.current.push({
         fx: move.fx, from, t0: performance.now(), tx: SIDE_X[1 - from],
@@ -151,17 +175,17 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       });
     },
     impact(from, fighter, move, damage, absorbed, healed, shielded) {
-      const { x, dy } = positions.current[1 - from];
-      const shot = shots.current.find((s) => s.move === move && s.from === from);
-      if (shot) shot.contact = { x, dy };
+      const x = positions.current[1 - from];
+      const shot = shots.current.find((s) => s.move === move && s.from === from && s.contactX === undefined);
+      if (shot) shot.contactX = x;
       const ultimate = move.kind === 'ultimate';
       const shake = ultimate || ['quake', 'beast-charge', 'meteor'].includes(move.fx) || move.accent === 'quake';
-      impacts.current.push({ from, fighter, t0: performance.now(), tx: x, dy, ultimate, shake, color: FIGHTERS[fighter].color, damage, absorbed, healed, shielded });
+      impacts.current.push({ from, fighter, kind: move.kind, t0: performance.now(), tx: x, ultimate, shake, color: FIGHTERS[fighter].color, damage, absorbed, healed, shielded });
     },
     reset() {
       shots.current = [];
       impacts.current = [];
-      positions.current = SIDE_X.map((x) => ({ x, dy: 0 }));
+      positions.current = [...SIDE_X];
       latest.current.fighters.forEach(preloadFightArt);
     },
   }), []);
@@ -183,60 +207,56 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
         canvas.height = Math.round(H * dpr);
       }
       const scale = W / LW;
-      const lh = H / scale; // ความสูงตรรกะ: 430px บนจอกว้าง, สูงขึ้นบนมือถือ
+      const lh = H / scale;
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
       const gy = lh * 0.86;
       const fh = Math.min(lh * 0.55, 450);
-      const my = gy - fh * 0.55;
       // เกมต้องเห็นท่าและเอฟเฟกต์เสมอ (เครื่อง Windows ที่ปิดแอนิเมชันจะรายงาน reduced motion); ตั้งค่านี้ปิดแค่จอสั่น
       const calm = motion.matches;
       const env: Env = { ctx, lw: LW, lh, budget: { left: 80 } };
       const { fighters: who, streak: combo, shields: ward, onShake: shake } = latest.current;
       const now = performance.now();
 
-      shots.current = shots.current.filter((s) => now - s.t0 < SHOT_LIFE);
-      impacts.current = impacts.current.filter((hit) => now - hit.t0 < 800);
+      shots.current = shots.current.filter((s) => (now - s.t0) / SLOW[s.move.kind] < SHOT_LIFE);
+      impacts.current = impacts.current.filter((hit) => (now - hit.t0) / SLOW[hit.kind] < 800);
 
       const body = SIDES.map((side) => {
         const dir = side === 0 ? 1 : -1;
-        const rhythm = time / 250 + side * Math.PI;
-        return { x: SIDE_X[side], dy: 0, dir, rhythm, tilt: 0, flash: 0, activity: 0, dash: 0, pose: 'idle' as FighterPose };
+        const height = fh * FIGHTER_FRAMING[who[side]].stature;
+        return { x: SIDE_X[side], dir, height, midY: gy - height * 0.55, flash: 0, dash: 0, pose: 'idle' as FighterPose };
       });
       const cutIns: [AttackShot?, AttackShot?] = [];
+      let shade = 0;
       for (const shot of shots.current) {
-        const age = now - shot.t0;
+        const age = (now - shot.t0) / SLOW[shot.move.kind];
+        const opacity = attackOpacity(age, shot.release, shot.move.kind);
+        const windup = clamp01(age / 90) * (1 - clamp01((age - shot.release) / 35));
+        shade = Math.max(shade, FX_STYLE[shot.move.kind].shade * Math.max(opacity, windup));
         if (age < 0 || age >= IMPACT_MS + RETURN_MS) continue;
         const actor = body[shot.from];
-        const activity = Math.min(clamp01(age / 70), 1 - ease(clamp01((age - IMPACT_MS) / RETURN_MS)));
-        actor.activity = Math.max(actor.activity, activity);
         if (shot.melee) {
           const approach = ease(clamp01((age - 65) / (shot.release + 45 - 65)));
           const retreat = ease(clamp01((age - IMPACT_MS) / RETURN_MS));
           actor.dash = Math.max(actor.dash, approach * (1 - retreat));
         }
         if (shot.move.kind === 'ultimate' && age < CUT_IN_MS) cutIns[shot.from] = shot;
-        actor.pose = age < shot.release ? (shot.move.kind === 'basic' ? 'idle' : 'skill') : 'attack';
-        if (age >= IMPACT_MS + 140) actor.pose = 'idle';
-        const lean = age < shot.release ? (shot.melee ? 0.12 : -0.09) : 0.1;
-        actor.tilt = actor.dir * lean * activity;
-        actor.dy = shot.move.kind === 'skill' && SKILLS[shot.fighter].pose === 'leap'
-          ? -38 * Math.sin(Math.PI * clamp01((age - shot.release) / (IMPACT_MS - shot.release))) : 0;
+        if (age < IMPACT_MS + 140) {
+          actor.pose = shot.move.kind === 'basic'
+            ? (age < shot.release ? 'idle' : 'attack')
+            : (shot.melee && age >= shot.release ? 'attack' : 'skill');
+        }
       }
       for (const side of SIDES) {
         const actor = body[side];
-        const idle = 1 - actor.activity;
-        const gap = (SIDE_X[1] - SIDE_X[0]) - Math.max(120, fh * 0.42);
+        const reach = Math.max(120, Math.max(actor.height, body[1 - side].height) * 0.42);
+        const gap = SIDE_X[1] - SIDE_X[0] - reach;
         // When both fighters dash, split the approach so they meet without crossing.
         actor.x += actor.dir * gap * actor.dash / (1 + body[1 - side].dash);
-        actor.x += idle * Math.sin(actor.rhythm * 0.55) * 19;
-        actor.dy -= idle * Math.abs(Math.sin(actor.rhythm)) * 9;
-        actor.dy -= actor.dash * Math.abs(Math.sin(time / 32)) * 15;
-        actor.tilt += idle * Math.sin(actor.rhythm * 0.55) * 0.045;
       }
       const recentHits: [ArenaImpact?, ArenaImpact?] = [];
       for (const hit of impacts.current) {
-        const age = now - hit.t0;
+        const age = (now - hit.t0) / SLOW[hit.kind];
         if (age < 0) continue;
         if (hit.shake) {
           hit.shake = false;
@@ -247,69 +267,64 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       for (const side of SIDES) {
         const hit = recentHits[side];
         if (!hit) continue;
-        const age = now - hit.t0;
+        const age = (now - hit.t0) / SLOW[hit.kind];
         const defender = body[side];
         const recoil = Math.min(clamp01(age / 45), 1 - ease(clamp01((age - 45) / (HURT_MS - 45))));
         const distance = hit.ultimate ? 108 : 64;
         defender.x -= defender.dir * distance * recoil;
-        defender.dy -= recoil * distance * 0.38;
-        defender.tilt -= defender.dir * recoil * 0.24;
         defender.flash = Math.max(defender.flash, 1 - clamp01(age / 100));
         defender.pose = 'hurt';
       }
-      positions.current = body.map(({ x, dy }) => ({ x, dy }));
+      positions.current = body.map(({ x }) => x);
 
       ctx.globalCompositeOperation = 'source-over';
       const backdrop = backgroundImage.current;
       if (backdrop?.complete && backdrop.naturalWidth > 0) drawBackground(ctx, backdrop, lh, gy);
       else drawSky(ctx, lh, gy, time);
+      if (shade > 0) {
+        ctx.fillStyle = `rgba(5, 2, 14, ${shade})`;
+        ctx.fillRect(0, 0, LW, lh);
+      }
 
+      for (const { x, height } of body) drawFootShadow(ctx, x, gy, height);
       for (const i of SIDES) {
-        const { x, dy, tilt, pose, flash } = body[i];
-        ctx.save();
-        ctx.translate(x, gy + dy);
-        ctx.rotate(tilt);
-        drawFighter(ctx, who[i], 0, 0, fh, time, i === 1, pose, flash);
-        ctx.restore();
-        if (ward[i] > 0) drawWard(ctx, x, my + dy, fh, ward[i], '#a8dcff');
+        const { x, height, midY, pose, flash } = body[i];
+        drawFighter(ctx, who[i], x, gy, fh, time, i === 1, pose, flash);
+        if (ward[i] > 0) drawWard(ctx, x, midY, height, ward[i], '#a8dcff');
       }
 
       const split = Boolean(cutIns[0] && cutIns[1]);
       for (const cutIn of cutIns) {
-        if (cutIn) drawUltimateCutIn(ctx, cutIn, now - cutIn.t0, lh, time, split);
+        if (cutIn) drawUltimateCutIn(ctx, cutIn, (now - cutIn.t0) / SLOW.ultimate, lh, time, split);
       }
       ctx.globalCompositeOperation = 'lighter';
       for (const s of shots.current) {
-        const age = now - s.t0;
+        const age = (now - s.t0) / SLOW[s.move.kind];
         const phase = age - s.release;
         // จุดปล่อยท่าอยู่ที่อาวุธของผู้โจมตี (พลิกซ้ายขวาตามด้านที่หัน)
-        const { x: bx, dy: lift, dir, tilt: angle } = body[s.from];
-        const target = s.contact ?? positions.current[1 - s.from];
-        const k = fh / 100;
+        const { x: bx, dir, height } = body[s.from];
+        const target = body[1 - s.from];
+        const k = height / 100;
         const [ax, ay] = FIGHTER_ANCHOR[s.fighter] ?? [20, -58];
-        const dx = ax * dir * k;
-        const dy = ay * k;
         const geo = {
-          ox: bx + dx * Math.cos(angle) - dy * Math.sin(angle),
-          oy: gy + lift + dx * Math.sin(angle) + dy * Math.cos(angle),
-          bx, my: my + target.dy, ground: gy,
+          ox: bx + ax * dir * k,
+          oy: gy + ay * k,
+          bx, my: target.midY, ground: gy,
         };
         if (phase < 0) {
           if (s.move.kind === 'skill') drawSkillWindup(ctx, geo, age / s.release, s.color);
           continue;
         }
-        const shot = { ...s, tx: target.x };
+        const shot = { ...s, tx: s.contactX ?? target.x };
         // Existing painters use IMPACT_MS as their contact point. Compress only their flight phase.
         const effectAge = age < IMPACT_MS ? phase * IMPACT_MS / (IMPACT_MS - s.release) : age;
         const progress = clamp01(effectAge / IMPACT_MS);
         const ultimate = s.move.kind === 'ultimate';
-        const artHeight = ultimate ? lh * 0.98 : Math.min(LW * 0.55, lh * (s.move.kind === 'basic' ? 0.61 : 0.8));
-        const artWidth = ultimate ? Math.min(LW * 0.92, artHeight * 2.2) : artHeight;
+        const size = Math.min(LW * 0.95, lh * FX_STYLE[s.move.kind].size);
         const artX = ultimate ? LW / 2 : geo.ox + (shot.tx - geo.ox) * progress;
         const artY = ultimate ? lh / 2 : geo.oy + (geo.my - geo.oy) * progress;
-        const tail = ultimate ? 250 : 130;
-        const alpha = clamp01(phase / 50) * (1 - clamp01((age - IMPACT_MS) / tail));
-        if (drawFightFxArt(ctx, s.fighter, s.move.kind, artX, artY, artWidth, artHeight, dir, alpha)) continue;
+        const alpha = attackOpacity(age, s.release, s.move.kind);
+        if (drawFightFxArt(ctx, s.fighter, s.move.kind, artX, artY, size, size, dir, alpha)) continue;
 
         if (s.move.kind === 'basic') {
           drawBasicAttackDetails(env, shot, effectAge, geo, s.fighter, s.melee);
@@ -326,16 +341,17 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       }
       ctx.globalCompositeOperation = 'source-over';
       for (const hit of impacts.current) {
-        const age = now - hit.t0;
+        const age = (now - hit.t0) / SLOW[hit.kind];
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const y = my + hit.dy;
-        const size = Math.min(LW * 0.55, lh * (hit.ultimate ? 0.85 : 0.65));
-        const alpha = (hit.ultimate ? 0.65 : 1) * (1 - clamp01(age / 300));
+        const y = body[1 - hit.from].midY;
+        const size = Math.min(LW * 0.55, lh * (hit.ultimate ? 0.96 : 0.73));
+        const alpha = (hit.ultimate ? 0.78 : 0.9) * (1 - ease(clamp01((age - 45) / 330)));
         if (!drawFightFxArt(ctx, hit.fighter, 'impact', hit.tx, y, size, size, body[hit.from].dir, alpha)) {
           if (hit.ultimate) drawUltimateBlast(env, hit.tx, y, age, hit.color);
           drawImpact(env, hit.tx, y, age, hit.absorbed ? '#a8dcff' : hit.color);
         }
+        ctx.globalCompositeOperation = 'source-over';
         drawDamage(env, hit, age, y, body[hit.from].x);
         ctx.restore();
       }
@@ -343,15 +359,34 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
+      // ชื่อท่าเหนือหัวคนใช้ ค้างจนกระทบ (ท่าล่าสุดของแต่ละฝั่งเท่านั้น)
+      const named = [false, false];
+      for (const i of SIDES) {
+        const s = shots.current.filter((shot) => shot.from === i).pop();
+        if (!s || s.move.kind === 'basic') continue;
+        const age = (now - s.t0) / SLOW[s.move.kind];
+        // ช่วง cut-in ของท่าไม้ตายมีชื่อท่าอยู่แล้ว
+        if (age > IMPACT_MS + 200 || (s.move.kind === 'ultimate' && age < CUT_IN_MS)) continue;
+        named[i] = true;
+        ctx.font = 'bold 40px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = '#10061d';
+        ctx.fillStyle = '#fff5ff';
+        const y = Math.max(46, gy - body[i].height - 52);
+        ctx.strokeText(s.move.name, SIDE_X[i], y, 560);
+        ctx.fillText(s.move.name, SIDE_X[i], y, 560);
+      }
+
       for (const i of SIDES) {
         const bonus = comboBonus(combo[i]);
-        if (combo[i] < 2) continue;
+        if (combo[i] < 2 || named[i]) continue; // ชื่อท่าใช้ที่เดียวกับคอมโบ
         ctx.font = 'bold 30px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.shadowColor = '#ffd34d';
         ctx.shadowBlur = 12;
         ctx.fillStyle = '#ffd34d';
-        ctx.fillText(`คอมโบ ${combo[i]}${bonus ? ` +${bonus}` : ''}`, body[i].x, gy - fh - 30);
+        ctx.fillText(`คอมโบ ${combo[i]}${bonus ? ` +${bonus}` : ''}`, body[i].x, gy - body[i].height - 30);
         ctx.shadowBlur = 0;
       }
 

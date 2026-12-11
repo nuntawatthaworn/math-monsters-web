@@ -17,6 +17,8 @@ export const FEEDBACK_MS = 900;
 export const MATCH_MS = 120_000;
 export const IMPACT_MS = 500;
 export const HIT_SPACING_MS = 120;
+/** ตัวคูณหน่วงภาพแต่ละชนิดท่า ให้เด็กมองทันว่าใช้อะไรตี */
+export const SLOW = { basic: 1.6, skill: 3.2, ultimate: 3.4 } as const;
 export const MAX_SHIELD = 20;
 export const KEYS: readonly (readonly string[])[] = [
   ['a', 's', 'd', 'f'],
@@ -223,3 +225,18 @@ const roster = {
 export type FighterId = keyof typeof roster;
 export const FIGHTERS: Record<FighterId, FighterDef> = roster;
 export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];
+
+type MoveKind = 'basic' | 'skill' | 'ultimate';
+
+/** Only moves that make contact with the fighter's own weapon, shield or body. */
+export const MELEE_MOVES: Partial<Record<FighterId, readonly MoveKind[]>> = {
+  'moon-blade': ['basic'],
+  'knight-of-night': ['basic'],
+  'crimson-warrior': ['basic'],
+  'night-reaper': ['skill'],
+  'hollow-knight': ['basic'],
+  'lava-fiend': ['skill'],
+  'blood-moon-werewolf': ['basic'],
+  'shadowless-ninja': ['basic'],
+  'twin-fang-assassin': ['basic', 'skill'],
+};

@@ -135,7 +135,7 @@ export function drawDamage(env: Env, s: Impact, hit: number, my: number, sourceX
   glow(ctx, s.color, 12);
   const text = s.absorbed > 0 ? `โล่ -${s.absorbed}${s.damage > 0 ? ` · HP -${s.damage}` : ''}` : `-${s.damage}`;
   const x = s.tx + (s.t0 % 3 - 1) * 40;
-  const y = my - 110 - q * 120;
+  const y = Math.max(40, my - 110 - q * 120); // สนามใหญ่/ตัวสูง: ตัวเลขห้ามหลุดขอบบน
   ctx.strokeText(text, x, y);
   ctx.fillText(text, x, y);
   if (s.healed > 0 || s.shielded > 0) {
