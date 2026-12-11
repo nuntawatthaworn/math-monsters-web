@@ -1,3 +1,4 @@
+import { drawElementalFinale, FINALE_AFTER_IMPACT, FINALE_ATLAS } from '../../engine/elementalFinale';
 import React, { useEffect, useRef } from 'react';
 import { getMonster } from '../../../shared/monsters';
 import type { AttackMotionStyle } from '../../../shared/skills';
@@ -105,6 +106,7 @@ export const DuelArenaCanvas: React.FC<{
     const projectiles: Projectile[] = [];
     let seenShot = viewRef.current.shots.at(-1)?.id ?? 0;
     let finished = false;
+    let resultAt: number | null = null;
     let decidingShot: Projectile | undefined;
     let pos = viewRef.current.push;
     let sparkAcc = 0;
@@ -148,6 +150,7 @@ export const DuelArenaCanvas: React.FC<{
       return projectile;
     };
 
+    const finaleAtlas = getCachedImage(FINALE_ATLAS);
     const render = () => {
       const now = performance.now() / 1000;
       const dt = Math.min(0.05, Math.max(0.001, now - last));
@@ -214,6 +217,10 @@ export const DuelArenaCanvas: React.FC<{
           actions[winner] = { kind: 'victory', startedAt: now };
           actions[loser] = { kind: 'defeat', startedAt: now };
         }
+        resultAt = now + (winner === 'draw' ? 0 : FINALE_AFTER_IMPACT);
+      }
+      if (winner && resultAt !== null && now >= resultAt) {
+        resultAt = null;
         onFinish?.(winner);
       }
       for (const side of SIDES) {
@@ -240,6 +247,9 @@ export const DuelArenaCanvas: React.FC<{
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
       ctx.lineWidth = 4;
       ctx.stroke();
+
+      const finale = decidingShot?.effect;
+      if (finale) drawElementalFinale(ctx, finaleAtlas, finale, now, W, H);
 
       if (!finished) {
         beam(L.launchX, cx, L, now);

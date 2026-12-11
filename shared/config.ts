@@ -27,8 +27,8 @@ export const CONFIG = {
     ORDER_SHOW_MS: 2800,
     INTRO_MS: 1400,
     RUN_MS: 1100,
-    CLASH_MS: 1900,
-    OUTRO_MS: 1500,
+    CLASH_MS: 3200,
+    OUTRO_MS: 2600,
   },
   RESULT_TIME_MS: 20000,
 } as const;

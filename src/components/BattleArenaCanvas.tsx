@@ -1,3 +1,4 @@
+import { drawElementalFinale, FINALE_AFTER_IMPACT, FINALE_ATLAS } from '../engine/elementalFinale';
 import React, { useEffect, useRef } from 'react';
 import { getMonster } from '../../shared/monsters';
 import type { BattleMatchInfo, StandingEntry } from '../../shared/types';
@@ -25,7 +26,7 @@ import { shouldFlipBattleSprite } from '../engine/battleSpriteFacing';
 const ATTACK_AT = 0.2;
 const SKILL_RELEASE_AT = 0.45;
 const IMPACT_AT = 1.8;
-const FINISHER_FLIGHT = 0.34;
+const FINISHER_FLIGHT = 1.25;
 
 interface BattleArenaCanvasProps {
   leftFighter: StandingEntry;
@@ -82,6 +83,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
     let lastTime = performance.now() / 1000;
     let ambientAcc = 0;
 
+    const finaleAtlas = getCachedImage(FINALE_ATLAS);
     const render = () => {
       const now = performance.now() / 1000;
       const dt = Math.min(0.05, Math.max(0.001, now - lastTime));
@@ -89,7 +91,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       // A server outro may arrive before this client has shown the winning impact.
       const stage = match.stage === 'outro'
         && lastStageKeyRef.current === `${match.matchIndex}-clash`
-        && now < (stageEventsRef.current.finishedAt ?? Infinity) + 0.8
+        && now < (stageEventsRef.current.finishedAt ?? Infinity) + FINALE_AFTER_IMPACT
         ? 'clash' : match.stage;
       const stageKey = `${match.matchIndex}-${stage}`;
       if (stageKey !== lastStageKeyRef.current) {
@@ -343,6 +345,9 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
           );
         }
       }
+
+      const finale = stageEvents.finisher;
+      if (finale) drawElementalFinale(ctx, finaleAtlas, finale, now, W, H);
 
       const leftProfile = leftMon.profiles[leftFighter.form];
       const leftSheet = getReadySpriteSheet(leftMon.id, leftFighter.form);
