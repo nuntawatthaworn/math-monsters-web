@@ -1,8 +1,13 @@
-import { BASIC_DAMAGE, COMBO_BONUS, FIGHTERS, GAUGE_MAX, GAUGE_PER_HIT, MAX_HP, MAX_SHIELD, type FighterId, type PoweredAttack } from './fightConfig';
+import { BACKGROUND_COUNT, BASIC_DAMAGE, COMBO_BONUS, FIGHTERS, GAUGE_MAX, GAUGE_PER_HIT, MAX_HP, MAX_SHIELD, type FighterId, type PoweredAttack } from './fightConfig';
 import { SKILLS } from './skills';
 
 export type Side = 0 | 1;
 export type Move = PoweredAttack & { kind: 'basic' | 'skill' | 'ultimate' };
+
+export function nextBackground(previous: number | null): number {
+  const background = 1 + Math.floor(Math.random() * (previous === null ? BACKGROUND_COUNT : BACKGROUND_COUNT - 1));
+  return previous !== null && background >= previous ? background + 1 : background;
+}
 
 export function comboBonus(streak: number): number {
   return COMBO_BONUS.find((tier) => streak >= tier.from)?.bonus ?? 0;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FullscreenButton } from '../../components/FullscreenButton';
@@ -7,12 +7,14 @@ import { OP_META, type MathOp } from '../../../shared/config';
 import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
-import { drawFighter, FIGHTER_PNG, prepareFightArt } from './fighterArt';
-import { BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, GAUGE_MAX, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId, type PoweredAttack } from './fightConfig';
-import { applyHit, matchWinner, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
+import { prepareFightArt } from './fighterArt';
+import { BACKGROUND_COUNT, BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId, type PoweredAttack } from './fightConfig';
+import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
 import { formatNumber, generateFightQuestion, type FightQuestion } from './mathQuestions';
 import { SKILLS } from './skills';
 import { SkillPreview } from './SkillPreview';
+import { clock, FightHudSide, FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
+import { OnlineFight } from './OnlineFight';
 
 const ALL_OPS: MathOp[] = ['add', 'sub', 'mul', 'div'];
 
@@ -33,10 +35,6 @@ type Combatant = {
 type Match = { id: number; background: number; fighters: [Combatant, Combatant]; deadline: number; winner: Side | 'draw' | null };
 type PendingRound = { ids: [FighterId, FighterId]; background: number };
 
-const SIDE_NAME = ['ผู้เล่น 1', 'ผู้เล่น 2'] as const;
-const BACKGROUND_COUNT = 7;
-const vars = (color: string) => ({ '--fight-color': color }) as CSSProperties;
-
 const newCombatant = (id: FighterId, ops: readonly MathOp[]): Combatant => ({
   id, hp: MAX_HP, shield: 0, gauge: 0, streak: 0, question: generateFightQuestion(ops), lockUntil: 0, refresh: false, feedback: '', feedbackUntil: 0,
 });
@@ -45,39 +43,13 @@ const patchFighter = (m: Match, side: Side, patch: Partial<Combatant>): Match =>
   fighters[side] = { ...fighters[side], ...patch };
   return { ...m, fighters };
 };
-const clock = (ms: number) => {
-  const s = Math.ceil(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 function attackText({ damage, heal, shield }: PoweredAttack) {
   if (heal) return `ตี ${damage} + ฟื้น ${heal}`;
   if (shield) return `ตี ${damage} + โล่ ${shield}`;
   return `ตี ${damage}`;
 }
 
-// การ์ดใช้ภาพเดียวกับในศึก; ถ้าภาพโหลดไม่สำเร็จจะวาด silhouette บน canvas แทน
-const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
-  const [failed, setFailed] = useState(false);
-  const ref = useRef<HTMLCanvasElement>(null);
-  const png = FIGHTER_PNG[id];
-  const useImage = Boolean(png) && !failed;
-  useEffect(() => {
-    if (useImage) return;
-    const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, '#1c1038');
-    bg.addColorStop(1, '#05030d');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    drawFighter(ctx, id, 80, 186, 160, 0, false);
-  }, [id, useImage]);
-  if (useImage) return <img src={png} alt="" className="fight-portrait" loading="lazy" onError={() => setFailed(true)} />;
-  return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
-};
-
-export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
+const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [picks, setPicks] = useState<[FighterId | null, FighterId | null]>([null, null]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const isAdmin = useIsAdmin();
@@ -115,9 +87,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
 
   function start(ids: [FighterId, FighterId]) {
     soundManager.unlock();
-    const previous = lastBackground.current;
-    let background = 1 + Math.floor(Math.random() * (previous === null ? BACKGROUND_COUNT : BACKGROUND_COUNT - 1));
-    if (previous !== null && background >= previous) background++;
+    const background = nextBackground(lastBackground.current);
     commit(null);
     setPendingRound({ ids, background });
   }
@@ -208,7 +178,7 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
 
   useEffect(() => {
     if (!live) return;
-    soundManager.startMatchMusic('battle');
+    soundManager.startMatchMusic('fight');
     const tick = window.setInterval(tickClock, 100);
     return () => {
       window.clearInterval(tick);
@@ -385,23 +355,6 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const remaining = Math.max(0, match.deadline - now);
   const ko = match.fighters.some((c) => c.hp <= 0);
 
-  const hud = (side: Side) => {
-    const c = match.fighters[side];
-    const f = FIGHTERS[c.id];
-    return (
-      <div className={`fight-hud-side${side === 1 ? ' fight-hud-right' : ''}`} style={vars(f.color)}>
-        <div className="fight-name">{SIDE_NAME[side]} · {f.name}</div>
-        <div className={`fight-bar${now < healUntil[side] ? ' fight-hp-blink' : ''}`} aria-label={`HP ${c.hp} จาก ${MAX_HP}`}>
-          <div className="fight-bar-fill" style={{ width: `${c.hp}%` }} />
-        </div>
-        <div className={`fight-bar fight-gauge${c.gauge >= GAUGE_MAX ? ' fight-gauge-ready' : ''}`} aria-label={`เกจท่าพิเศษ ${c.gauge}`}>
-          <div className="fight-bar-fill" style={{ width: `${c.gauge}%` }} />
-        </div>
-        <small>HP {c.hp}/{MAX_HP} · เกจ {c.gauge}{c.gauge >= GAUGE_MAX ? ' พร้อมท่าพิเศษ' : ''}{c.shield > 0 && <span className="fight-shield-value"> · โล่ {c.shield}</span>}</small>
-      </div>
-    );
-  };
-
   const panel = (side: Side) => {
     const c = match.fighters[side];
     const f = FIGHTERS[c.id];
@@ -437,9 +390,9 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
     <main className="fight-game" ref={shellRef}>
       {topBar}
       <div className="fight-hud">
-        {hud(0)}
+        <FightHudSide side={0} fighter={match.fighters[0]} healing={now < healUntil[0]} />
         <div className="fight-timer" aria-label={`เวลาเหลือ ${clock(remaining)}`}>{clock(remaining)}</div>
-        {hud(1)}
+        <FightHudSide side={1} fighter={match.fighters[1]} healing={now < healUntil[1]} />
       </div>
 
       <div className={`fight-stage${shaking ? ' fight-shake' : ''}`}>
@@ -469,4 +422,12 @@ export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       </div>
     </main>
   );
+};
+
+export const FightGame: FC<{ onExit: () => void }> = ({ onExit }) => {
+  const [local, setLocal] = useState(false);
+
+  return local
+    ? <LocalFight onExit={() => setLocal(false)} />
+    : <OnlineFight onExit={onExit} onLocal={() => setLocal(true)} />;
 };

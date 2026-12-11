@@ -2,6 +2,7 @@ import type { SkillSfxKind } from '../../../shared/skills';
 
 // ตัวเลขทั้งหมดของสเปก docs/fight-spec.md อยู่ที่นี่ที่เดียว
 export const FIGHT_TITLE = 'ศึกโจทย์รัตติกาล';
+export const BACKGROUND_COUNT = 7;
 export const MAX_HP = 100;
 export const BASIC_DAMAGE = 10;
 export const GAUGE_MAX = 100;

@@ -132,7 +132,7 @@ class SoundManager {
     slideTo?: number,
     delay = 0,
     pan = 0,
-    output = this.master
+    output: AudioNode | null = this.master
   ) {
     const ctx = this.getContext();
     if (!ctx || !output) return;
@@ -386,10 +386,14 @@ class SoundManager {
 
   // Looping dance-march: four-on-the-floor drums, bouncy bass, off-beat chord stabs and a chiptune hook.
   // Scheduled a little ahead of the clock so the loop never gaps.
-  startMatchMusic(style: 'match' | 'battle' = 'match') {
+  startMatchMusic(style: 'match' | 'battle' | 'fight' = 'match') {
     this.stopMusic();
     const ctx = this.ctx;
     if (!ctx || !this.master) return;
+    if (style === 'fight') {
+      this.startFightMusic(ctx, this.master);
+      return;
+    }
     const battle = style === 'battle';
     const stepTime = battle ? 60 / 172 / 4 : MUSIC_STEP;
     const bass = battle ? BATTLE_BASS : MATCH_BASS;
@@ -434,6 +438,114 @@ class SoundManager {
         if (note) {
           tone(note, stepTime * 1.8, 'square', 0.045);
           tone(note, stepTime * 1.8, 'triangle', 0.08);
+        }
+        next += stepTime;
+        step++;
+      }
+    };
+    schedule();
+    this.musicTimer = window.setInterval(schedule, 100);
+  }
+
+  // Dark-fantasy fight theme: 162 bpm, A minor (harmonic), 8-bar loop with double-kick, snare, hats,
+  // driving saw bass, distorted gallop riff, minor power chords and a lead line in the second half.
+  private startFightMusic(ctx: AudioContext, master: GainNode) {
+    const stepTime = 60 / 162 / 4;
+    const BASS = [33, 33, 29, 31, 33, 33, 26, 28]; // Am Am F G | Am Am Dm E
+    const CHORDS = [
+      [57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62],
+      [57, 60, 64], [57, 60, 64], [50, 53, 57], [52, 56, 59],
+    ];
+    // Lead (eighth notes per bar, 0 = rest) – only bars 4-7 for variation.
+    const LEAD: number[][] = [
+      [], [], [], [],
+      [81, 0, 80, 81, 84, 0, 81, 0],
+      [81, 0, 79, 81, 76, 0, 79, 0],
+      [77, 0, 81, 77, 74, 0, 77, 81],
+      [80, 0, 83, 80, 76, 80, 83, 88],
+    ];
+    const bus = ctx.createGain();
+    bus.gain.value = 0.62;
+    bus.connect(master);
+    this.musicBus = bus;
+
+    // Distortion chain for the guitar-like voices.
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x * 5);
+    }
+    shaper.curve = curve;
+    shaper.oversample = '2x';
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = 2600;
+    const guitarGain = ctx.createGain();
+    guitarGain.gain.value = 0.55;
+    shaper.connect(tone).connect(guitarGain).connect(bus);
+
+    let step = 0;
+    let next = ctx.currentTime + 0.05;
+    const schedule = () => {
+      if (ctx.state !== 'running') return;
+      if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+      while (next < ctx.currentTime + 0.4) {
+        const d = Math.max(0, next - ctx.currentTime);
+        const pos = step % 16;
+        const bar = Math.floor(step / 16) % 8;
+        const root = BASS[bar];
+        const fill = bar === 7 && pos >= 12;
+
+        // Kick: heavy on the 1, double-kick pattern, busier in the second half.
+        const kickSteps = bar < 4 ? [0, 3, 6, 8, 11] : [0, 2, 3, 6, 8, 10, 11, 14];
+        if (kickSteps.includes(pos) && !fill) {
+          this.playTone(150, 0.12, 'sine', 0.3, 40, d, 0, bus);
+          this.noiseHit(ctx, bus, d, 0.015, 0.05, 3000);
+        }
+        // Snare on 2 and 4, with a roll fill on the last beat of the loop.
+        if (pos === 4 || pos === 12 || fill) {
+          this.noiseHit(ctx, bus, d, 0.14, fill ? 0.09 + (pos - 12) * 0.012 : 0.13, 1500);
+          this.playTone(220, 0.08, 'triangle', 0.08, 130, d, 0, bus);
+        }
+        // Hi-hat eighths, accented open hat on the off-beat in the second half.
+        if (pos % 2 === 0) {
+          const open = bar >= 4 && pos % 4 === 2;
+          this.noiseHit(ctx, bus, d, open ? 0.09 : 0.03, open ? 0.04 : 0.028, 7000);
+        }
+        // Crash at the start of the loop and of the second half.
+        if (pos === 0 && (bar === 0 || bar === 4)) this.noiseHit(ctx, bus, d, 0.9, 0.05, 4500);
+
+        // Driving saw bass: eighths, octave jump on the gallop.
+        if (pos % 2 === 0 && !fill) {
+          const up = pos % 8 === 6 ? 12 : 0;
+          this.playTone(midiHz(root + up), stepTime * 1.8, 'sawtooth', 0.085, undefined, d, 0, bus);
+          this.playTone(midiHz(root), stepTime * 1.8, 'sine', 0.12, undefined, d, 0, bus);
+        }
+
+        // Gallop riff (palm-muted, distorted): x . x x pattern on the root, accent riff on the 3rd beat.
+        const gallop = [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14];
+        if (gallop.includes(pos) && !fill) {
+          const accent = pos === 0 || pos === 8;
+          const lift = pos === 14 ? 3 : pos === 6 ? 7 : 0;
+          this.playTone(midiHz(root + 24 + lift), stepTime * (accent ? 2.4 : 0.9), 'sawtooth',
+            accent ? 0.16 : 0.11, undefined, d, 0, shaper as unknown as GainNode);
+        }
+        // Minor power chords sustained on beats 1 and 3 (dark pad under the riff).
+        if (pos === 0 || pos === 8) {
+          CHORDS[bar].forEach((m) =>
+            this.playTone(midiHz(m), stepTime * 6, 'sawtooth', 0.04, undefined, d, 0, shaper as unknown as GainNode));
+          CHORDS[bar].forEach((m) =>
+            this.playTone(midiHz(m), stepTime * 6, 'triangle', 0.035, undefined, d, 0, bus));
+        }
+        // Lead line.
+        const lead = LEAD[bar];
+        if (lead.length && pos % 2 === 0) {
+          const note = lead[pos / 2];
+          if (note) {
+            this.playTone(midiHz(note), stepTime * 1.9, 'square', 0.035, undefined, d, 0, bus);
+            this.playTone(midiHz(note), stepTime * 1.9, 'sawtooth', 0.05, undefined, d, 0, shaper as unknown as GainNode);
+          }
         }
         next += stepTime;
         step++;

@@ -8,8 +8,8 @@ import { comboBonus, type Move, type Side } from './fightRules';
 import { drawSignatureSkill } from './signatureSkillEffects';
 
 export type FightArenaHandle = {
-  play: (from: Side, fighter: FighterId, move: Move) => void;
-  impact: (from: Side, fighter: FighterId, move: Move, damage: number, absorbed: number, healed: number, shielded: number) => void;
+  play: (from: Side, fighter: FighterId, move: Move, startedAt?: number) => void;
+  impact: (from: Side, fighter: FighterId, move: Move, damage: number, absorbed: number, healed: number, shielded: number, startedAt?: number) => void;
   reset: () => void;
 };
 type Props = {
@@ -152,21 +152,21 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
   const impacts = useRef<ArenaImpact[]>([]);
   const positions = useRef<number[]>([...SIDE_X]);
   useImperativeHandle(ref, () => ({
-    play(from, fighter, move) {
+    play(from, fighter, move, startedAt = performance.now()) {
       const melee = MELEE_MOVES[fighter]?.includes(move.kind) ?? false;
       const release = move.kind === 'ultimate' ? CUT_IN_MS : move.kind === 'skill' ? 210 : melee ? 310 : 105;
       shots.current.push({
-        fx: move.fx, from, t0: performance.now(), tx: SIDE_X[1 - from],
+        fx: move.fx, from, t0: startedAt, tx: SIDE_X[1 - from],
         color: FIGHTERS[fighter].color, hits: move.beats ?? 1, fighter, move, melee, release,
       });
     },
-    impact(from, fighter, move, damage, absorbed, healed, shielded) {
+    impact(from, fighter, move, damage, absorbed, healed, shielded, startedAt = performance.now()) {
       const x = positions.current[1 - from];
       const shot = shots.current.find((s) => s.move === move && s.from === from && s.contactX === undefined);
       if (shot) shot.contactX = x;
       const ultimate = move.kind === 'ultimate';
       const shake = ultimate || ['quake', 'beast-charge', 'meteor'].includes(move.fx) || move.accent === 'quake';
-      impacts.current.push({ from, fighter, kind: move.kind, t0: performance.now(), tx: x, ultimate, shake, color: FIGHTERS[fighter].color, damage, absorbed, healed, shielded });
+      impacts.current.push({ from, fighter, kind: move.kind, t0: startedAt, tx: x, ultimate, shake, color: FIGHTERS[fighter].color, damage, absorbed, healed, shielded });
     },
     reset() {
       shots.current = [];

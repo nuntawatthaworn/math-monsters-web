@@ -8,6 +8,7 @@ import type { MathOp } from '../shared/config';
 import type { TutorReview } from '../shared/types';
 import { RoomManager } from './roomManager';
 import { isAdminToken } from './adminAuth';
+import { registerFightRooms } from './fightRooms';
 
 const PORT = Number(process.env.PORT) || 3001;
 const rawCorsOrigin = process.env.CORS_ORIGIN?.trim();
@@ -48,6 +49,7 @@ const io = new Server(httpServer, {
 });
 
 const rooms = new RoomManager(io);
+registerFightRooms(io);
 
 function isPrivateOrLoopbackIp(ip: string): boolean {
   const clean = ip.trim().toLowerCase().replace(/^::ffff:/, '');

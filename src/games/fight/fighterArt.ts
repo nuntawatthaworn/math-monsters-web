@@ -65,22 +65,23 @@ function requestImage({ src, cell }: ArtAsset, retry = false): ImageRequest {
   return request;
 }
 
-async function prepareAssets(assets: readonly ArtAsset[], onRetrySettled?: () => void) {
+async function prepareAssets(assets: readonly ArtAsset[], onRetrySettled?: () => void, waitForRetry = false) {
   await Promise.all(assets.map(async (asset) => {
     const request = requestImage(asset);
     if (await request.pending) return;
     const retry = images.get(asset.src) === request ? requestImage(asset, true) : images.get(asset.src);
     if (onRetrySettled && retry) void retry.pending.then(onRetrySettled);
+    if (waitForRetry) await retry?.pending;
   }));
 }
 
-export function prepareFightArt(fighters: readonly FighterId[], background: number) {
+export function prepareFightArt(fighters: readonly FighterId[], background: number, { waitForRetry = false } = {}) {
   return prepareAssets([
     { src: backgroundUrl(background) },
     ...[...new Set(fighters)].flatMap((id) => [
       { src: portraitUrl(id) }, { src: poseUrl(id), cell: POSE_CELL }, { src: fxUrl(id), cell: FX_CELL },
     ]),
-  ]);
+  ], undefined, waitForRetry);
 }
 
 export function prepareFighterIdle(id: FighterId, onRetrySettled: () => void) {
