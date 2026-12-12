@@ -10,9 +10,25 @@
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Kanit:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <!-- shown while #root is empty (JS still downloading, or the login check still running) -->
+    <style>
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 24px; text-align: center; background: #111638; color: #fff; font: 600 1.15rem Kanit, sans-serif; }
+      #root:not(:empty) + #boot { display: none; }
+      #boot div { display: grid; justify-items: center; gap: 10px; font-size: 0.95rem; visibility: hidden; animation: boot-late 0s 10s forwards; }
+      #boot button { font: inherit; padding: 10px 22px; border: 0; border-radius: 12px; background: #facc15; color: #111638; cursor: pointer; }
+      @keyframes boot-late { to { visibility: visible; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" role="status">
+      กำลังโหลด…
+      <div>
+        โหลดนานกว่าปกติ ลองรีเฟรชอีกครั้ง
+        <button type="button" onclick="location.reload()">รีเฟรช</button>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
