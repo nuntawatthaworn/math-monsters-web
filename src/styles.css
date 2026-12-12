@@ -577,6 +577,40 @@ input {
   flex-shrink: 0;
 }
 
+.server-wait-popup {
+  width: min(26rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--bg-mid);
+  color: var(--text);
+  text-align: center;
+}
+
+.server-wait-popup[open] {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.server-wait-popup::backdrop {
+  background: rgba(7, 11, 26, 0.82);
+}
+
+.server-wait-popup .spin-icon {
+  color: var(--gold);
+}
+
+.server-wait-popup p {
+  color: var(--muted);
+}
+
+.server-wait-popup button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .wake-banner {
   margin-bottom: 16px;
   padding: 12px 14px;

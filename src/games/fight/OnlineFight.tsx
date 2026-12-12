@@ -3,6 +3,7 @@ import { useMusic } from '../../engine/useMusic';
 import { io, type Socket } from 'socket.io-client';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { FullscreenButton } from '../../components/FullscreenButton';
+import { ServerWaitPopup } from '../../components/ServerWaitPopup';
 import { soundManager } from '../../engine/soundManager';
 import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE } from './fightConfig';
 import { FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
@@ -42,6 +43,37 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   const [code, setCode] = useState('');
   const [notice, setNotice] = useState('');
   const [muted, setMuted] = useState(() => soundManager.isMuted());
+  const [showServerWait, setShowServerWait] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const healthUrl = `${serverUrl()}/api/health`;
+    const showTimer = window.setTimeout(() => setShowServerWait(true), 1_200);
+    let retryTimer: number | undefined;
+
+    async function pollHealth() {
+      try {
+        const response = await fetch(healthUrl, { cache: 'no-store', signal });
+        if (signal.aborted) return;
+        if (response.ok) {
+          window.clearTimeout(showTimer);
+          setShowServerWait(false);
+          return;
+        }
+      } catch {
+        // A failed health check is retried while the lobby is mounted.
+      }
+      if (!signal.aborted) retryTimer = window.setTimeout(pollHealth, 2_000);
+    }
+
+    void pollHealth();
+    return () => {
+      controller.abort();
+      window.clearTimeout(showTimer);
+      window.clearTimeout(retryTimer);
+    };
+  }, []);
 
   useEffect(() => () => {
     const socket = socketRef.current;
@@ -137,6 +169,7 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   if (!room || !socket) {
     return (
       <main className="fight-game fight-online" ref={shellRef}>
+        <ServerWaitPopup show={!room && showServerWait} />
         {header}
         <section className="fight-online-menu">
           <h1 className="fight-title">{FIGHT_TITLE}</h1>

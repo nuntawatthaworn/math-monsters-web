@@ -10,6 +10,7 @@ import { QuizScreen } from '../../screens/QuizScreen';
 import { BattleScreen } from '../../screens/BattleScreen';
 import { ResultsScreen } from '../../screens/ResultsScreen';
 import { FullscreenButton } from '../../components/FullscreenButton';
+import { ServerWaitPopup } from '../../components/ServerWaitPopup';
 import { useMusic } from '../../engine/useMusic';
 import { LocalDuel } from './LocalDuel';
 import { useIsAdmin } from '../../data/adminContext';
@@ -293,6 +294,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
 
   return (
     <div className="app-shell" ref={shellRef}>
+      <ServerWaitPopup show={serverStatus === 'waking' && !room} />
       <div className="top-utility-bar">
         <nav className="game-nav" aria-label="เมนูเกม">
           {room && (
