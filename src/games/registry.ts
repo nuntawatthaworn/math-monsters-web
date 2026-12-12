@@ -66,7 +66,7 @@ export const GAMES: GameDef[] = [
     id: 'fight-duel',
     title: 'ศึกโจทย์รัตติกาล',
     description: 'ดวลโจทย์คณิต ตอบถูกแล้วตัวละครโจมตีอีกฝั่ง เลือกจอมดาบ จอมเวท พรานเงา หรือหมอ แข่งบนจอเดียว',
-    cover: '/assets/covers/fight-duel.svg',
+    cover: '/assets/covers/fight-duel.webp?v=2',
     kinds: ['local'],
     players: [1, 2],
     priceThb: null,

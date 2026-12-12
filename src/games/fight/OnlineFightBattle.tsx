@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { soundManager } from '../../engine/soundManager';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { clock, FightHudSide, SIDE_NAME, vars } from './FightDisplay';
-import { FIGHTERS, KEYS, MATCH_MS } from './fightConfig';
+import { FIGHTERS, FIGHT_MINUTE_MS, KEYS } from './fightConfig';
 import { prepareFightArt } from './fighterArt';
 import type { FightAttack, FightImpact, FightRound } from './fightOnlineProtocol';
 import type { Move, Side } from './fightRules';
@@ -140,7 +140,8 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
   }
 
   const [a, b] = round.fighters;
-  const remaining = Math.max(0, Math.min(MATCH_MS, deadline - now));
+  const { maxHp, minutes } = round.settings;
+  const remaining = Math.max(0, Math.min(minutes * FIGHT_MINUTE_MS, deadline - now));
   const ko = a.hp === 0 || b.hp === 0;
   const feedback = question?.feedback && now < question.feedback.until ? question.feedback : null;
   const me = round.fighters[side];
@@ -148,11 +149,11 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
   return (
     <>
       <div className="fight-hud">
-        <FightHudSide side={0} fighter={a} healing={now < healedAt[0] + 800} />
+        <FightHudSide side={0} fighter={a} maxHp={maxHp} healing={now < healedAt[0] + 800} />
         <div className="fight-timer" aria-label={playing ? `เวลาเหลือ ${clock(remaining)}` : 'จบการดวล'}>
           {playing ? clock(remaining) : ko ? 'KO' : '0:00'}
         </div>
-        <FightHudSide side={1} fighter={b} healing={now < healedAt[1] + 800} />
+        <FightHudSide side={1} fighter={b} maxHp={maxHp} healing={now < healedAt[1] + 800} />
       </div>
       <div className={`fight-stage${shaking ? ' fight-shake' : ''}`}>
         <div className="fight-canvas-wrap">

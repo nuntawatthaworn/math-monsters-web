@@ -3,7 +3,16 @@ import type { SkillSfxKind } from '../../../shared/skills';
 // ตัวเลขทั้งหมดของสเปก docs/fight-spec.md อยู่ที่นี่ที่เดียว
 export const FIGHT_TITLE = 'ศึกโจทย์รัตติกาล';
 export const BACKGROUND_COUNT = 7;
-export const MAX_HP = 100;
+export const STARTING_HP_OPTIONS = [200, 300, 400] as const;
+export const FIGHT_MINUTE_OPTIONS = [2, 3, 4] as const;
+export type FightSettings = { maxHp: number; minutes: number };
+export const DEFAULT_FIGHT_SETTINGS: FightSettings = { maxHp: STARTING_HP_OPTIONS[0], minutes: FIGHT_MINUTE_OPTIONS[0] };
+export const FIGHT_MINUTE_MS = 60_000;
+// Keep the match deadline callback within the supported setTimeout delay, including the last hit.
+export const FIGHT_SETTING_LIMITS: FightSettings = { maxHp: Number.MAX_SAFE_INTEGER, minutes: 35_791 };
+export function validFightSetting(key: keyof FightSettings, value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= FIGHT_SETTING_LIMITS[key];
+}
 export const BASIC_DAMAGE = 10;
 export const GAUGE_MAX = 100;
 export const GAUGE_PER_HIT = 20;
@@ -15,7 +24,6 @@ export const COMBO_BONUS: readonly { from: number; bonus: number }[] = [
 ];
 export const LOCK_MS = 1500;
 export const FEEDBACK_MS = 900;
-export const MATCH_MS = 120_000;
 export const IMPACT_MS = 500;
 export const HIT_SPACING_MS = 120;
 /** ตัวคูณหน่วงภาพแต่ละชนิดท่า ให้เด็กมองทันว่าใช้อะไรตี */

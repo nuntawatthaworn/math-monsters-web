@@ -1,10 +1,10 @@
 import { randomInt } from 'node:crypto';
 import type { Namespace, Server, Socket } from 'socket.io';
 import type { MathOp } from '../shared/config';
-import { FEEDBACK_MS, FIGHTERS, IMPACT_MS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId } from '../src/games/fight/fightConfig';
+import { DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHT_MINUTE_MS, IMPACT_MS, LOCK_MS, SLOW, validFightSetting, type FightSettings, type FighterId } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightAttack, type FightClientEvents, type FightPair, type FightPlayer, type FightRoomReply, type FightRound, type FightServerEvents, type FightVitals, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
 import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Side } from '../src/games/fight/fightRules';
-import { generateFightQuestion } from '../src/games/fight/mathQuestions';
+import { createFightQuestionGenerator, type FightQuestion } from '../src/games/fight/mathQuestions';
 
 type FightSocket = Socket<FightClientEvents, FightServerEvents>;
 type Member = FightPlayer & { socket: FightSocket };
@@ -12,7 +12,9 @@ type Combatant = { vitals: FightVitals; question: OwnQuestion; answer: number };
 type Round = {
   id: number;
   background: number;
+  settings: FightSettings;
   picks: FightPair<FighterId>;
+  nextQuestion: () => FightQuestion;
   loaded: FightPair<boolean>;
   combatants: FightPair<Combatant> | null;
   deadline: number;
@@ -25,6 +27,7 @@ type Room = {
   code: string;
   members: FightPair<Member | null>;
   ops: readonly MathOp[];
+  settings: FightSettings;
   round: Round | null;
   timers: Set<ReturnType<typeof setTimeout>>;
   questionSeq: number;
@@ -37,11 +40,11 @@ const validFighter = (value: unknown): value is FighterId => typeof value === 's
 const validOp = (value: unknown): value is MathOp => FIGHT_OPS.some((op) => op === value);
 
 function snapshotRound(round: Round, side: Side): FightRound {
-  const { id, background, combatants, winner } = round;
-  if (!combatants) return { id, background, phase: 'loading', fighters: round.picks, loaded: round.loaded };
+  const { id, background, settings, combatants, winner } = round;
+  if (!combatants) return { id, background, settings, phase: 'loading', fighters: round.picks, loaded: round.loaded };
   const fighters: FightPair<FightVitals> = [combatants[0].vitals, combatants[1].vitals];
-  if (winner !== null) return { id, background, phase: 'result', fighters, winner, rematch: round.rematch };
-  return { id, background, phase: 'playing', fighters, deadline: round.deadline, question: combatants[side].question };
+  if (winner !== null) return { id, background, settings, phase: 'result', fighters, winner, rematch: round.rematch };
+  return { id, background, settings, phase: 'playing', fighters, deadline: round.deadline, question: combatants[side].question };
 }
 
 function publish(room: Room) {
@@ -49,7 +52,7 @@ function publish(room: Room) {
   const players: FightPair<FightPlayer | null> = [player(room.members[0]), player(room.members[1])];
   for (const side of FIGHT_SIDES) {
     room.members[side]?.socket.emit('fight:state', {
-      code: room.code, side, players, ops: room.ops, round: room.round && snapshotRound(room.round, side),
+      code: room.code, side, players, ops: room.ops, settings: room.settings, round: room.round && snapshotRound(room.round, side),
     });
   }
 }
@@ -67,14 +70,14 @@ function clearTimers(room: Room) {
   room.timers.clear();
 }
 
-function newQuestion(room: Room) {
-  const { label, choices, answer } = generateFightQuestion(room.ops);
+function newQuestion(room: Room, round: Round) {
+  const { label, choices, answer } = round.nextQuestion();
   const question: OwnQuestion = { id: ++room.questionSeq, label, choices, lockUntil: 0, feedback: null };
   return { question, answer };
 }
 
-function newCombatant(room: Room, id: FighterId): Combatant {
-  return { vitals: { id, hp: MAX_HP, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room) };
+function newCombatant(room: Room, round: Round, id: FighterId): Combatant {
+  return { vitals: { id, hp: round.settings.maxHp, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room, round) };
 }
 
 function impact(room: Room, round: Round, pair: FightPair<Combatant>, attack: FightAttack) {
@@ -82,7 +85,7 @@ function impact(room: Room, round: Round, pair: FightPair<Combatant>, attack: Fi
   const { side, fighter, move, attackId } = attack;
   const self = pair[side].vitals;
   const enemy = pair[otherSide(side)].vitals;
-  const hit = applyHit(self, enemy, move.damage, move.heal ?? 0, move.shield ?? 0);
+  const hit = applyHit(self, enemy, move.damage, move.heal ?? 0, move.shield ?? 0, round.settings.maxHp);
   const event = {
     roundId: round.id, attackId, side, fighter, at: now(),
     damage: enemy.hp - hit.enemy.hp, absorbed: hit.absorbed,
@@ -115,7 +118,8 @@ export function registerFightRooms(io: Server) {
   function prepareRound(room: Room, picks: FightPair<FighterId>) {
     const previous = room.round;
     const round: Round = {
-      id: (previous?.id ?? 0) + 1, background: nextBackground(previous?.background ?? null),
+      id: (previous?.id ?? 0) + 1, background: nextBackground(previous?.background ?? null), settings: room.settings,
+      nextQuestion: createFightQuestionGenerator(room.ops),
       picks, loaded: [false, false], combatants: null, deadline: 0, pendingImpacts: 0, timeUp: false,
       winner: null, rematch: [false, false],
     };
@@ -139,7 +143,10 @@ export function registerFightRooms(io: Server) {
       do {
         code = String(randomInt(10_000, 100_000));
       } while (rooms.has(code));
-      const room: Room = { code, members: [null, null], ops: FIGHT_OPS, round: null, timers: new Set(), questionSeq: 0 };
+      const room: Room = {
+        code, members: [null, null], ops: FIGHT_OPS, settings: DEFAULT_FIGHT_SETTINGS,
+        round: null, timers: new Set(), questionSeq: 0,
+      };
       rooms.set(code, room);
       attach(room, 0, reply);
     });
@@ -177,6 +184,15 @@ export function registerFightRooms(io: Server) {
       publish(room);
     });
 
+    socket.on('fight:setting', (key, value) => {
+      const entry = membership.get(socket);
+      if (!entry || entry.side !== 0 || entry.room.round || entry.room.members[0]?.ready) return;
+      if ((key !== 'maxHp' && key !== 'minutes') || !validFightSetting(key, value)) return;
+      const { room } = entry;
+      room.settings = { ...room.settings, [key]: value };
+      publish(room);
+    });
+
     socket.on('fight:ready', (ready) => {
       const entry = membership.get(socket);
       if (!entry || entry.room.round || typeof ready !== 'boolean') return;
@@ -198,11 +214,12 @@ export function registerFightRooms(io: Server) {
       round.loaded[side] = true;
       if (round.loaded.every(Boolean)) {
         clearTimers(room);
-        const pair: FightPair<Combatant> = [newCombatant(room, round.picks[0]), newCombatant(room, round.picks[1])];
+        const pair: FightPair<Combatant> = [newCombatant(room, round, round.picks[0]), newCombatant(room, round, round.picks[1])];
+        const duration = round.settings.minutes * FIGHT_MINUTE_MS;
         round.combatants = pair;
-        round.deadline = now() + MATCH_MS;
+        round.deadline = now() + duration;
         // Allow hits from answers accepted just before the deadline to land.
-        after(room, MATCH_MS + IMPACT_MS * SLOW.ultimate, () => {
+        after(room, duration + IMPACT_MS * SLOW.ultimate, () => {
           round.timeUp = true;
           if (round.pendingImpacts > 0) return;
           round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], true);
@@ -229,7 +246,7 @@ export function registerFightRooms(io: Server) {
         question.lockUntil = t + LOCK_MS;
         question.feedback = { text: 'ลองอีกครั้ง', tone: 'wrong', until: question.lockUntil };
         after(room, LOCK_MS, () => {
-          Object.assign(self, newQuestion(room));
+          Object.assign(self, newQuestion(room, round));
           publish(room);
         });
       } else {
@@ -237,7 +254,7 @@ export function registerFightRooms(io: Server) {
         const streak = nextStreak(self.vitals.streak, true);
         const move = planMove(id, gauge, streak);
         Object.assign(self.vitals, { streak, gauge: nextGauge(gauge, move.kind) });
-        Object.assign(self, newQuestion(room));
+        Object.assign(self, newQuestion(room, round));
         self.question.feedback = { text: move.name, tone: 'correct', until: t + FEEDBACK_MS };
         const attack: FightAttack = { roundId: round.id, attackId: question.id, side, fighter: id, at: t, move, streak };
         for (const member of room.members) member?.socket.emit('fight:attack', attack);

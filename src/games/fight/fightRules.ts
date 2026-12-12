@@ -1,4 +1,4 @@
-import { BACKGROUND_COUNT, BASIC_DAMAGE, COMBO_BONUS, FIGHTERS, GAUGE_MAX, GAUGE_PER_HIT, MAX_HP, MAX_SHIELD, type FighterId, type PoweredAttack } from './fightConfig';
+import { BACKGROUND_COUNT, BASIC_DAMAGE, COMBO_BONUS, FIGHTERS, GAUGE_MAX, GAUGE_PER_HIT, MAX_SHIELD, type FighterId, type PoweredAttack } from './fightConfig';
 import { SKILLS } from './skills';
 
 export type Side = 0 | 1;
@@ -40,10 +40,10 @@ export function planMove(fighter: FighterId, gauge: number, streak: number): Mov
 type Vitals = { hp: number; shield: number };
 
 /** โล่รับดาเมจก่อน HP และไม่มีวันหมดอายุ */
-export function applyHit(self: Vitals, enemy: Vitals, damage: number, heal: number, shield: number) {
+export function applyHit(self: Vitals, enemy: Vitals, damage: number, heal: number, shield: number, maxHp: number) {
   const absorbed = Math.min(enemy.shield, damage);
   return {
-    self: { hp: Math.min(MAX_HP, self.hp + heal), shield: Math.min(MAX_SHIELD, self.shield + shield) },
+    self: { hp: Math.min(maxHp, self.hp + heal), shield: Math.min(MAX_SHIELD, self.shield + shield) },
     enemy: { hp: Math.max(0, enemy.hp - (damage - absorbed)), shield: enemy.shield - absorbed },
     absorbed,
   };

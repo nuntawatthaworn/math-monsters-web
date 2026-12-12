@@ -1,8 +1,8 @@
 // รันด้วย: npx tsx src/games/fight/fightRules.assert.ts
 import assert from 'node:assert/strict';
-import { FIGHTERS, FIGHTER_IDS } from './fightConfig';
+import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, validFightSetting } from './fightConfig';
 import { applyHit, comboBonus, matchWinner, nextGauge, nextStreak, planMove } from './fightRules';
-import { generateFightQuestion } from './mathQuestions';
+import { createFightQuestionGenerator, generateFightQuestion } from './mathQuestions';
 
 import { SKILLS } from './skills';
 
@@ -28,12 +28,18 @@ assert.equal(nextStreak(4, true), 5);
 assert.equal(nextStreak(4, false), 0);
 
 const vitals = (hp: number, shield = 0) => ({ hp, shield });
-assert.deepEqual(applyHit(vitals(99), vitals(100), 22, 3, 0).self, vitals(100));
-assert.deepEqual(applyHit(vitals(100), vitals(5), 10, 0, 0).enemy, vitals(0));
-assert.deepEqual(applyHit(vitals(90, 19), vitals(100, 10), 24, 0, 3), {
+const { maxHp } = DEFAULT_FIGHT_SETTINGS;
+assert.deepEqual(applyHit(vitals(199), vitals(200), 22, 3, 0, maxHp).self, vitals(200));
+assert.deepEqual(applyHit(vitals(358), vitals(360), 22, 3, 0, 360).self, vitals(360));
+assert.deepEqual(applyHit(vitals(100), vitals(5), 10, 0, 0, maxHp).enemy, vitals(0));
+assert.deepEqual(applyHit(vitals(90, 19), vitals(100, 10), 24, 0, 3, maxHp), {
   self: vitals(90, 20), enemy: vitals(86), absorbed: 10,
 });
-assert.deepEqual(applyHit(vitals(90), vitals(93, 10), 4, 0, 0).enemy, vitals(93, 6));
+assert.deepEqual(applyHit(vitals(90), vitals(93, 10), 4, 0, 0, maxHp).enemy, vitals(93, 6));
+assert.equal(validFightSetting('maxHp', 360), true);
+assert.equal(validFightSetting('maxHp', 0), false);
+assert.equal(validFightSetting('minutes', 3.5), false);
+assert.equal(validFightSetting('minutes', 40_000), false);
 
 assert.equal(FIGHTER_IDS.length, 30);
 assert.equal(Object.keys(SKILLS).length, 30);
@@ -75,6 +81,35 @@ for (let i = 0; i < 300; i++) {
   const s = generateFightQuestion(['add', 'sub']);
   assert.equal(evalOp(s.op, s.operands), s.answer);
   assert.ok(s.answer >= 0);
+}
+
+for (const [op, bankSize] of [['add', 3000], ['sub', 3000], ['mul', 1023], ['div', 1078]] as const) {
+  const nextQuestion = createFightQuestionGenerator([op]);
+  const recent: string[] = [];
+  for (let cycle = 0; cycle < 2; cycle++) {
+    const used = new Set<string>();
+    for (let i = 0; i < bankSize; i++) {
+      const question = nextQuestion();
+      const { operands, answer, choices } = question;
+      assert.equal(question.op, op);
+      assert.equal(evalOp(op, operands), answer);
+      assert.equal(new Set(choices).size, 4);
+      assert(choices.includes(answer));
+      const [a, b] = operands;
+      if (op === 'mul' || op === 'div') {
+        const larger = op === 'mul' ? Math.max(a, b) : answer;
+        const smaller = op === 'mul' ? Math.min(a, b) : b;
+        assert(larger >= 2 && larger <= 99 && smaller >= 2 && smaller <= 12);
+        if (i < 30) assert.equal(larger <= 12, i % 2 === 0);
+      }
+      const key = (op === 'add' || op === 'mul' ? [Math.min(a, b), Math.max(a, b)] : operands).join(',');
+      assert(!used.has(key), `Repeated ${op} question within a set: ${key}`);
+      assert(!recent.includes(key), `Repeated ${op} question too soon: ${key}`);
+      used.add(key);
+      recent.push(key);
+      if (recent.length > 8) recent.shift();
+    }
+  }
 }
 
 console.log('fightRules: all assertions passed');

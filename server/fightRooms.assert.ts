@@ -3,8 +3,9 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { io, type Socket } from 'socket.io-client';
-import { MATCH_MS } from '../src/games/fight/fightConfig';
+import { FIGHT_MINUTE_MS } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, type FightClientEvents, type FightRoom, type FightServerEvents, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
+import { planMove } from '../src/games/fight/fightRules';
 import { registerFightRooms } from './fightRooms';
 
 type Client = Socket<FightServerEvents, FightClientEvents>;
@@ -80,6 +81,7 @@ async function run() {
     assert.equal((await host.timeout(5000).emitWithAck('fight:create')).ok, true);
     const lobby = await hostView.wait((state) => state.side === 0);
     assert.match(lobby.code, FIGHT_CODE);
+    assert.deepEqual(lobby.settings, { maxHp: 200, minutes: 2 });
     assert.equal((await guest.timeout(5000).emitWithAck('fight:join', lobby.code)).ok, true);
     await guestView.wait((state) => state.side === 1);
     const third = await connect();
@@ -87,19 +89,31 @@ async function run() {
     host.emit('fight:pick', 'moon-blade');
     guest.emit('fight:pick', 'knight-of-night');
     guest.emit('fight:op', 'add');
+    guest.emit('fight:setting', 'minutes', 10);
     for (const op of ['sub', 'mul', 'div'] as const) host.emit('fight:op', op);
     await guestView.wait(({ players, ops }) => players[0]?.fighter === 'moon-blade' && players[1]?.fighter === 'knight-of-night' && ops.join() === 'add');
+    const settings = { maxHp: 215, minutes: process.argv.includes('--wait-for-timeout') ? 1 : 4 };
+    host.emit('fight:setting', 'maxHp', settings.maxHp);
+    await guestView.wait(({ settings: current }) => current.maxHp === settings.maxHp && current.minutes === 2);
+    host.emit('fight:setting', 'maxHp', 0);
+    host.emit('fight:setting', 'minutes', settings.minutes);
+    await guestView.wait(({ settings: current }) => current.minutes === settings.minutes);
     host.emit('fight:ready', true);
     await guestView.wait((state) => state.players[0]?.ready === true && state.round === null);
     guest.emit('fight:ready', true);
     const loading = await hostView.phase('loading');
     const roundId = loading.round.id;
+    assert.deepEqual(loading.round.settings, settings);
     host.emit('fight:loaded', roundId);
     await hostView.phase('loading', ({ round }) => round.loaded[0] && !round.loaded[1]);
+    const loadedAt = performance.timeOrigin + performance.now();
     guest.emit('fight:loaded', roundId);
     let { round } = await hostView.phase('playing');
     const other = await guestView.phase('playing');
     assert.equal(round.deadline, other.round.deadline);
+    assert(round.deadline - loadedAt >= settings.minutes * FIGHT_MINUTE_MS);
+    assert(round.deadline - loadedAt < settings.minutes * FIGHT_MINUTE_MS + 5000);
+    assert(round.fighters.every(({ hp }) => hp === settings.maxHp));
     assert.equal(round.background, other.round.background);
     assert.notEqual(round.question.id, other.round.question.id);
 
@@ -111,8 +125,10 @@ async function run() {
     host.emit('fight:answer', initialQuestion.id, correctIndex(initialQuestion));
     ({ round } = await hostView.phase('playing', ({ round }) => round.question.id !== initialQuestion.id));
     assert.equal(round.fighters[0].gauge, 0);
-    for (let streak = 1; streak <= 8; streak++) {
+    let damage = 0;
+    for (let streak = 1; damage < settings.maxHp; streak++) {
       const { question } = round;
+      damage += planMove('moon-blade', round.fighters[0].gauge, streak).damage;
       const index = correctIndex(question);
       host.emit('fight:answer', question.id, index);
       host.emit('fight:answer', question.id, index);
@@ -126,13 +142,17 @@ async function run() {
     assert.deepEqual(result.round, guestResult.round);
     assert(attackerMoves.length > 8);
     assert.deepEqual(attackerMoves, defenderMoves);
+    const questions = new Map<number, string>();
     for (const view of [hostView, guestView]) {
       for (const { round } of view.states) {
         if (round?.phase !== 'playing') continue;
         assert.deepEqual(Object.keys(round.question).sort(), ['choices', 'feedback', 'id', 'label', 'lockUntil']);
+        const operands = round.question.label.match(/[\d,]+/g) ?? [];
+        questions.set(round.question.id, operands.sort().join(':'));
         for (const fighter of round.fighters) assert(!('question' in fighter) && !('answer' in fighter));
       }
     }
+    assert.equal(new Set(questions.values()).size, questions.size);
     host.emit('fight:rematch', roundId);
     await guestView.phase('result', ({ round }) => round.rematch[0]);
     guest.emit('fight:rematch', roundId);
@@ -143,11 +163,12 @@ async function run() {
     host.emit('fight:loaded', rematch.round.id);
     guest.emit('fight:loaded', rematch.round.id);
     const fresh = await hostView.phase('playing');
-    assert(fresh.round.fighters.every(({ hp, gauge, streak }) => hp === 100 && gauge === 0 && streak === 0));
+    assert.deepEqual(fresh.round.settings, settings);
+    assert(fresh.round.fighters.every(({ hp, gauge, streak }) => hp === settings.maxHp && gauge === 0 && streak === 0));
     if (process.argv.includes('--wait-for-timeout')) {
-      console.log('Checking the full 120-second match clock…');
+      console.log('Checking the full match clock…');
       const results = await Promise.all([hostView, guestView].map((view) =>
-        view.phase('result', ({ round }) => round.id === rematch.round.id, MATCH_MS + 10_000)));
+        view.phase('result', ({ round }) => round.id === rematch.round.id, settings.minutes * FIGHT_MINUTE_MS + 10_000)));
       assert(results.every(({ round }) => round.winner === 'draw'));
     }
     const closed = new Promise<string>((resolve, reject) => {

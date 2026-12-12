@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
-import { FIGHTERS, GAUGE_MAX, MAX_HP, type FighterId } from './fightConfig';
+import { FIGHTERS, GAUGE_MAX, type FighterId } from './fightConfig';
 import type { FightVitals } from './fightOnlineProtocol';
 import type { Side } from './fightRules';
 import { drawFighter, FIGHTER_PNG } from './fighterArt';
@@ -33,18 +33,18 @@ export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
   return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
 };
 
-export function FightHudSide({ side, fighter: c, healing }: { side: Side; fighter: FightVitals; healing: boolean }) {
+export function FightHudSide({ side, fighter: c, maxHp, healing }: { side: Side; fighter: FightVitals; maxHp: number; healing: boolean }) {
   const f = FIGHTERS[c.id];
   return (
     <div className={`fight-hud-side${side === 1 ? ' fight-hud-right' : ''}`} style={vars(f.color)}>
       <div className="fight-name">{SIDE_NAME[side]} · {f.name}</div>
-      <div className={`fight-bar${healing ? ' fight-hp-blink' : ''}`} aria-label={`HP ${c.hp} จาก ${MAX_HP}`}>
-        <div className="fight-bar-fill" style={{ width: `${c.hp}%` }} />
+      <div className={`fight-bar${healing ? ' fight-hp-blink' : ''}`} aria-label={`HP ${c.hp} จาก ${maxHp}`}>
+        <div className="fight-bar-fill" style={{ width: `${c.hp / maxHp * 100}%` }} />
       </div>
       <div className={`fight-bar fight-gauge${c.gauge >= GAUGE_MAX ? ' fight-gauge-ready' : ''}`} aria-label={`เกจท่าพิเศษ ${c.gauge}`}>
         <div className="fight-bar-fill" style={{ width: `${c.gauge}%` }} />
       </div>
-      <small>HP {c.hp}/{MAX_HP} · เกจ {c.gauge}{c.gauge >= GAUGE_MAX ? ' พร้อมท่าพิเศษ' : ''}{c.shield > 0 && <span className="fight-shield-value"> · โล่ {c.shield}</span>}</small>
+      <small>HP {c.hp}/{maxHp} · เกจ {c.gauge}{c.gauge >= GAUGE_MAX ? ' พร้อมท่าพิเศษ' : ''}{c.shield > 0 && <span className="fight-shield-value"> · โล่ {c.shield}</span>}</small>
     </div>
   );
 }

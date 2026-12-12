@@ -4,20 +4,20 @@ import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { useIsAdmin } from '../../data/adminContext';
-import { OP_META, type MathOp } from '../../../shared/config';
+import type { MathOp } from '../../../shared/config';
 import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { prepareFightArt } from './fighterArt';
-import { BACKGROUND_COUNT, BASIC_DAMAGE, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, MATCH_MS, MAX_HP, SLOW, type FighterId, type PoweredAttack } from './fightConfig';
+import { BACKGROUND_COUNT, BASIC_DAMAGE, DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_MINUTE_MS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, SLOW, type FightSettings, type FighterId, type PoweredAttack } from './fightConfig';
 import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
-import { formatNumber, generateFightQuestion, type FightQuestion } from './mathQuestions';
+import { createFightQuestionGenerator, formatNumber, type FightQuestion } from './mathQuestions';
 import { SKILLS } from './skills';
 import { SkillPreview } from './SkillPreview';
 import { clock, FightHudSide, FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
 import { OnlineFight } from './OnlineFight';
-
-const ALL_OPS: MathOp[] = ['add', 'sub', 'mul', 'div'];
+import { FightSettingsControls, FightSetupOptions, type FightSettingsDraft } from './FightSettingsControls';
+import { FIGHT_OPS } from './fightOnlineProtocol';
 
 type Combatant = {
   id: FighterId;
@@ -33,11 +33,11 @@ type Combatant = {
   tone?: 'correct' | 'wrong';
   feedbackUntil: number;
 };
-type Match = { id: number; background: number; fighters: [Combatant, Combatant]; deadline: number; winner: Side | 'draw' | null };
-type PendingRound = { ids: [FighterId, FighterId]; background: number };
+type Match = { id: number; background: number; fighters: [Combatant, Combatant]; nextQuestion: () => FightQuestion; maxHp: number; deadline: number; winner: Side | 'draw' | null };
+type PendingRound = { ids: [FighterId, FighterId]; background: number; settings: FightSettings; ops: readonly MathOp[] };
 
-const newCombatant = (id: FighterId, ops: readonly MathOp[]): Combatant => ({
-  id, hp: MAX_HP, shield: 0, gauge: 0, streak: 0, question: generateFightQuestion(ops), lockUntil: 0, refresh: false, feedback: '', feedbackUntil: 0,
+const newCombatant = (id: FighterId, question: FightQuestion, maxHp: number): Combatant => ({
+  id, hp: maxHp, shield: 0, gauge: 0, streak: 0, question, lockUntil: 0, refresh: false, feedback: '', feedbackUntil: 0,
 });
 const patchFighter = (m: Match, side: Side, patch: Partial<Combatant>): Match => {
   const fighters: [Combatant, Combatant] = [m.fighters[0], m.fighters[1]];
@@ -56,7 +56,8 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const isAdmin = useIsAdmin();
   const canPreview = import.meta.env.DEV || isAdmin;
   const [notice, setNotice] = useState('');
-  const [ops, setOps] = useState<MathOp[]>(ALL_OPS);
+  const [ops, setOps] = useState<readonly MathOp[]>(FIGHT_OPS);
+  const [settings, setSettings] = useState<FightSettingsDraft>(DEFAULT_FIGHT_SETTINGS);
   const [match, setMatchState] = useState<Match | null>(null);
   const [pendingRound, setPendingRound] = useState<PendingRound | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -66,8 +67,6 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const matchRef = useRef<Match | null>(null);
   const matchSeq = useRef(0);
   const lastBackground = useRef<number | null>(null);
-  const opsRef = useRef(ops);
-  opsRef.current = ops;
   const arenaRef = useRef<FightArenaHandle>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
 
@@ -87,26 +86,29 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   }
 
   function start(ids: [FighterId, FighterId]) {
+    const { maxHp, minutes } = settings;
+    if (maxHp === null || minutes === null) return;
     soundManager.unlock();
     const background = nextBackground(lastBackground.current);
     commit(null);
-    setPendingRound({ ids, background });
+    setPendingRound({ ids, background, settings: { maxHp, minutes }, ops });
   }
 
   useEffect(() => {
     if (!pendingRound) return;
     let active = true;
-    const { ids, background } = pendingRound;
+    const { ids, background, settings: { maxHp, minutes }, ops } = pendingRound;
     void prepareFightArt(ids, background).then(() => {
       if (!active) return;
-      const fighters: Match['fighters'] = [newCombatant(ids[0], opsRef.current), newCombatant(ids[1], opsRef.current)];
+      const nextQuestion = createFightQuestionGenerator(ops);
+      const fighters: Match['fighters'] = [newCombatant(ids[0], nextQuestion(), maxHp), newCombatant(ids[1], nextQuestion(), maxHp)];
       const t = Date.now();
       lastBackground.current = background;
       setNow(t);
       setShaking(false);
       setHealUntil([0, 0]);
       setPendingRound(null);
-      commit({ id: ++matchSeq.current, background, fighters, deadline: t + MATCH_MS, winner: null });
+      commit({ id: ++matchSeq.current, background, fighters, nextQuestion, maxHp, deadline: t + minutes * FIGHT_MINUTE_MS, winner: null });
     });
     return () => { active = false; };
   }, [pendingRound]);
@@ -136,7 +138,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     commit(patchFighter(m, side, {
       streak,
       gauge: nextGauge(c.gauge, move.kind),
-      question: generateFightQuestion(opsRef.current),
+      question: m.nextQuestion(),
       feedback: move.name,
       tone: 'correct',
       feedbackUntil: t + FEEDBACK_MS,
@@ -151,7 +153,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     if (!m || m.id !== id || m.winner !== null) return; // ตอบก่อนหมดเวลาแล้ว ดาเมจต้องเข้า
     const defender: Side = attacker === 0 ? 1 : 0;
     const before = m.fighters[attacker];
-    const { self, enemy, absorbed } = applyHit(before, m.fighters[defender], move.damage, move.heal ?? 0, move.shield ?? 0);
+    const { self, enemy, absorbed } = applyHit(before, m.fighters[defender], move.damage, move.heal ?? 0, move.shield ?? 0, m.maxHp);
     let next = patchFighter(patchFighter(m, attacker, self), defender, enemy);
     next = { ...next, winner: matchWinner([next.fighters[0].hp, next.fighters[1].hp], false) };
     soundManager.playImpact(move.kind === 'basic' ? 1 : 2);
@@ -168,7 +170,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     let next = m;
     for (const side of [0, 1] as const) {
       if (m.fighters[side].refresh && t >= m.fighters[side].lockUntil) {
-        next = patchFighter(next, side, { question: generateFightQuestion(opsRef.current), refresh: false, feedback: '', tone: undefined, feedbackUntil: 0 });
+        next = patchFighter(next, side, { question: m.nextQuestion(), refresh: false, feedback: '', tone: undefined, feedbackUntil: 0 });
       }
     }
     // รอท่าที่ปล่อยช่วงท้ายกระทบก่อนตัดสิน
@@ -300,6 +302,13 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
             })}
           </div>
 
+          <FightSetupOptions ops={ops} onToggleOp={(op) => setOps((prev) => {
+            const selected = prev.includes(op);
+            if (selected && prev.length === 1) return prev;
+            return FIGHT_OPS.filter((candidate) => candidate === op ? !selected : prev.includes(candidate));
+          })}>
+            <FightSettingsControls values={settings} onChange={(key, value) => setSettings((prev) => ({ ...prev, [key]: value }))} />
+          </FightSetupOptions>
           <div className="fight-select-grid" role="region" aria-label="รายชื่อตัวละคร" tabIndex={0}>
             {FIGHTER_IDS.map((id) => {
               const f = FIGHTERS[id];
@@ -324,31 +333,11 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
 
           <div className="fight-actions">
             <button type="button" className="btn-ghost" disabled={current === null} onClick={randomPick}>สุ่ม</button>
-            <button type="button" className="fight-start" disabled={!(p1 && p2)} onClick={() => { if (p1 && p2) start([p1, p2]); }}>เริ่มศึก</button>
+            <button type="button" className="fight-start" disabled={!(p1 && p2) || settings.maxHp === null || settings.minutes === null}
+              onClick={() => { if (p1 && p2) start([p1, p2]); }}>เริ่มศึก</button>
             {canPreview && <button type="button" className="btn-ghost" onClick={() => setPreviewOpen(true)}>ทดลองดูสกิล</button>}
           </div>
           <p className="fight-notice" role="status">{notice}</p>
-          <div className="fight-ops" role="group" aria-label="หมวดโจทย์">
-            {ALL_OPS.map((op) => {
-              const on = ops.includes(op);
-              return (
-                <button
-                  type="button"
-                  key={op}
-                  className="fight-op"
-                  style={vars(OP_META[op].color)}
-                  aria-pressed={on}
-                  onClick={() => {
-                    // ต้องเหลืออย่างน้อยหนึ่งหมวด
-                    if (on && ops.length === 1) return;
-                    setOps((prev) => (on ? prev.filter((o) => o !== op) : ALL_OPS.filter((o) => o === op || prev.includes(o))));
-                  }}
-                >
-                  <strong>{OP_META[op].symbol}</strong> {OP_META[op].label}
-                </button>
-              );
-            })}
-          </div>
         </section>
       </main>
     );
@@ -393,9 +382,9 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     <main className="fight-game" ref={shellRef}>
       {topBar}
       <div className="fight-hud">
-        <FightHudSide side={0} fighter={match.fighters[0]} healing={now < healUntil[0]} />
+        <FightHudSide side={0} fighter={match.fighters[0]} maxHp={match.maxHp} healing={now < healUntil[0]} />
         <div className="fight-timer" aria-label={`เวลาเหลือ ${clock(remaining)}`}>{clock(remaining)}</div>
-        <FightHudSide side={1} fighter={match.fighters[1]} healing={now < healUntil[1]} />
+        <FightHudSide side={1} fighter={match.fighters[1]} maxHp={match.maxHp} healing={now < healUntil[1]} />
       </div>
 
       <div className={`fight-stage${shaking ? ' fight-shake' : ''}`}>

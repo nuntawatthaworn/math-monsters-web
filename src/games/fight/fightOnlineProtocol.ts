@@ -1,5 +1,5 @@
 import type { MathOp } from '../../../shared/config';
-import type { FighterId } from './fightConfig';
+import type { FightSettings, FighterId } from './fightConfig';
 import type { Move, Side } from './fightRules';
 
 export const FIGHT_NAMESPACE = '/fight';
@@ -22,7 +22,7 @@ export type OwnQuestion = {
   feedback: { text: string; tone: 'correct' | 'wrong'; until: number } | null;
 };
 
-type FightRoundBase = { id: number; background: number };
+type FightRoundBase = { id: number; background: number; settings: FightSettings };
 export type FightRound =
   | (FightRoundBase & { phase: 'loading'; fighters: FightPair<FighterId>; loaded: FightPair<boolean> })
   | (FightRoundBase & { phase: 'playing'; fighters: FightPair<FightVitals>; deadline: number; question: OwnQuestion })
@@ -33,6 +33,7 @@ export type FightRoom = {
   side: Side;
   players: FightPair<FightPlayer | null>;
   ops: readonly MathOp[];
+  settings: FightSettings;
   round: FightRound | null;
 };
 
@@ -53,6 +54,7 @@ export type FightClientEvents = {
   'fight:clock': (reply: (serverNow: number) => void) => void;
   'fight:pick': (fighter: FighterId) => void;
   'fight:op': (op: MathOp) => void;
+  'fight:setting': (key: keyof FightSettings, value: number) => void;
   'fight:ready': (ready: boolean) => void;
   'fight:loaded': (roundId: number) => void;
   'fight:answer': (questionId: number, index: number) => void;
