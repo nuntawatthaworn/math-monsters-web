@@ -45,7 +45,7 @@ self.addEventListener('fetch', (e) => {
           return res;
         });
       if (hit) {
-        if (!HASHED.test(url.pathname)) refresh().catch(() => {}); // stale-while-revalidate; hashed files never change
+        if (!HASHED.test(url.pathname) && !/^\/assets\/music\//.test(url.pathname)) refresh().catch(() => {}); // stale-while-revalidate; hashed files never change
         return hit;
       }
       return refresh();
