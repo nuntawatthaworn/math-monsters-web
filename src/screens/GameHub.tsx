@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { AppUser } from '../data/auth';
 import { GAMES, type GameDef } from '../games/registry';
 import { warmCache } from '../offline';
+import { soundManager } from '../engine/soundManager';
 
 const kindLabel = (g: GameDef) =>
   g.kinds.map((k) => (k === 'room' ? 'หลายเครื่อง' : 'หน้าจอเดียว')).join(' / ') +
@@ -57,7 +58,10 @@ export const GameHub: React.FC<{
 
         <div className="hub-grid">
           {GAMES.map((g) => (
-            <button key={g.id} className="hub-card" onClick={() => onPlay(g.id)}>
+            <button key={g.id} className="hub-card" onClick={() => {
+              soundManager.unlock();
+              onPlay(g.id);
+            }}>
               <img className="hub-cover" src={g.cover} alt="" draggable={false} />
               <span className="hub-body">
                 <span className="hub-title">{g.title}</span>

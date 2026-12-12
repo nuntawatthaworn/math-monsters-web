@@ -42,6 +42,7 @@ const MUSIC_FILES = {
   fight: 'fight-battle',
   select: 'fight-select',
 } as const;
+const musicUrl = (style: MusicStyle) => `/assets/music/${MUSIC_FILES[style]}.mp3?v=2`;
 
 class SoundManager {
   private musicTimer = 0;
@@ -57,8 +58,7 @@ class SoundManager {
   private evolutionBus: GainNode | null = null;
   private impactNoise: AudioBuffer | null = null;
 
-  // Call during a user gesture so later server events can play audio.
-  unlock() {
+  private prepareAudio() {
     if (typeof window === 'undefined') return;
     if (!this.ctx) {
       const AudioCtx =
@@ -76,8 +76,12 @@ class SoundManager {
       this.ctx = ctx;
       this.master = master;
     }
+  }
 
-    if (this.ctx.state !== 'running' && !this.resuming && !this.muted) {
+  // Call during a user gesture so later server events can play audio.
+  unlock() {
+    this.prepareAudio();
+    if (this.ctx && this.ctx.state !== 'running' && !this.resuming && !this.muted) {
       this.resuming = true;
       void this.ctx.resume().catch(() => {}).finally(() => {
         this.resuming = false;
@@ -367,13 +371,34 @@ class SoundManager {
     src.onended = () => gain.disconnect();
   }
 
-  // Looping dance-march: four-on-the-floor drums, bouncy bass, off-beat chord stabs and a chiptune hook.
-  // Scheduled a little ahead of the clock so the loop never gaps.
   startMatchMusic(style: MusicStyle) {
+    this.prepareAudio();
     this.stopMusic();
     const ctx = this.ctx;
     if (!ctx || !this.master) return;
-    this.startTrack(ctx, this.master, `/assets/music/${MUSIC_FILES[style]}.mp3`);
+    this.startTrack(ctx, this.master, musicUrl(style));
+  }
+
+  preloadMusic(style: MusicStyle) {
+    if (this.ctx) void this.loadTrack(this.ctx, musicUrl(style)).catch(() => {});
+  }
+
+  private loadTrack(ctx: AudioContext, url: string): Promise<AudioBuffer> {
+    const pending = this.tracks.get(url);
+    if (pending) return pending;
+
+    const track = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Music download failed (${response.status})`);
+        return response.arrayBuffer();
+      })
+      .then((data) => ctx.decodeAudioData(data))
+      .catch((error) => {
+        this.tracks.delete(url);
+        throw error;
+      });
+    this.tracks.set(url, track);
+    return track;
   }
 
   // เพลงจาก Pixabay: AtlasAudio "Game Trailer", NastelBom "Game - Game Music" (ศึกโจทย์รัตติกาล),
@@ -384,12 +409,7 @@ class SoundManager {
     bus.gain.value = /(monster|tug)-battle/.test(url) ? 0.75 : 0.45; // ผู้ใช้ขอให้เพลงแข่ง Monster และชักเย่อดังขึ้น
     bus.connect(master);
     this.musicBus = bus;
-    let track = this.tracks.get(url);
-    if (!track) {
-      track = fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data));
-      this.tracks.set(url, track);
-    }
-    track.then((buffer) => {
+    this.loadTrack(ctx, url).then((buffer) => {
       if (this.musicBus !== bus) return; // ถูกหยุดหรือเปลี่ยนเพลงระหว่างโหลด
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -397,7 +417,7 @@ class SoundManager {
       source.connect(bus);
       source.start();
       this.musicSource = source;
-    }).catch(() => this.tracks.delete(url));
+    }).catch(() => {});
   }
 
   stopMusic() {
