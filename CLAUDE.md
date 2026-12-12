@@ -45,6 +45,9 @@
 - `tools_anim/pack_dragon_atlas.py` — แยกภาพมังกรจากแอตลาส ImageGen โปร่งใส 4×4 (แถวละหนึ่งร่าง) แล้วแพ็กแอนิเมชัน 4 เฟรม (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) พรอมป์กับภาพอ้างอิงอยู่ใน `tools_anim/dragon_art_prompts.json`
 - `tools_anim/status.py` — เช็กสถานะ Sprite Sheet ของมอนสเตอร์ทุกร่างที่มีแอนิเมชัน (`python tools_anim/status.py`)
 
+## งาน idle ของเกมต่อสู้ "ศึกโจทย์รัตติกาล"
+ก่อนแก้ภาพหรือโค้ดท่ายืนตัวละคร อ่าน `docs/idle/HANDOFF.md` (สถานะ, งานค้าง, วิธีทำ, ข้อควรระวัง) และอัปเดตไฟล์นั้นเมื่อสถานะเปลี่ยน
+
 ## 5. กติกาประหยัด token (ใช้ทุกครั้งที่มีงานใหม่ ถ้าผู้ใช้สั่ง)
 - ก่อนเริ่มงานใหม่: archive session ทีม BA / dev / test ของงานเก่า (หรือสั่ง /compact) แล้วเปิดชุดใหม่ ไม่ใช้แชทเก่าต่อ
 - ทีม = sub session แยก: `ba` (วิเคราะห์) -> `dev` (เขียนโค้ด) -> `test` (เทสในเบราว์เซอร์) ใช้ haiku, effort medium, `use_worktree: false`
