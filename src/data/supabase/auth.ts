@@ -14,7 +14,8 @@ const toUser = (s: Session | null): AppUser | null =>
 
 // profiles.role_id -> roles.name; RLS lets a user read only their own profile row
 async function fetchIsAdmin(userId: string): Promise<boolean> {
-  const { data } = await supabase.from('profiles').select('roles(name)').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('roles(name)').eq('id', userId).maybeSingle();
+  if (error) throw error; // a failed check must not demote a known admin
   const role = (data as unknown as { roles: { name: string } | null } | null)?.roles;
   return role?.name === 'admin';
 }
@@ -35,11 +36,23 @@ export const supabaseAuth: AuthApi = {
     return data.session?.access_token ?? null;
   },
   onSessionChange(cb) {
-    // report the user at once (isAdmin false), then again once the role is known
+    // report the user at once, then again once the role is known. Supabase repeats SIGNED_IN whenever the tab
+    // comes back, so reuse the last known role: a brief "not admin" would remount the admin-only screens.
+    let known: { id: string; isAdmin: boolean } | null = null;
     const report = (s: Session | null) => {
       const user = toUser(s);
-      cb(user);
-      if (user) fetchIsAdmin(user.id).then((isAdmin) => cb({ ...user, isAdmin })).catch(() => {});
+      if (!user) {
+        known = null;
+        cb(null);
+        return;
+      }
+      cb({ ...user, isAdmin: known?.id === user.id && known.isAdmin });
+      fetchIsAdmin(user.id)
+        .then((isAdmin) => {
+          known = { id: user.id, isAdmin };
+          cb({ ...user, isAdmin });
+        })
+        .catch(() => {});
     };
     supabase.auth.getSession().then(({ data }) => report(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => report(s));
