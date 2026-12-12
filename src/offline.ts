@@ -10,6 +10,10 @@ export function registerOffline() {
 export async function warmCache(urls: string[], onProgress: (p: number) => void): Promise<boolean> {
   if (!('caches' in window)) return false;
   const cache = await caches.open(CACHE);
+  // these folders moved from PNG to WebP; free the old copies still sitting in the cache
+  for (const req of await cache.keys()) {
+    if (/\/assets\/(sheets|monsters)\/[^/]+\.png$/.test(new URL(req.url).pathname)) await cache.delete(req);
+  }
   let done = 0;
   let next = 0;
   let ok = true;

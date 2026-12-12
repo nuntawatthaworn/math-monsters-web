@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import type { AppUser } from '../data/auth';
 import { GAMES, type GameDef } from '../games/registry';
 import { warmCache } from '../offline';
-import { soundManager } from '../engine/soundManager';
+import { MUSIC_URLS, soundManager } from '../engine/soundManager';
 
 const kindLabel = (g: GameDef) =>
   g.kinds.map((k) => (k === 'room' ? 'หลายเครื่อง' : 'หน้าจอเดียว')).join(' / ') +
   (g.players ? ` · ${g.players[0]}-${g.players[1]} คน` : '');
+
+let loadedThisVisit = false; // coming back from a game must not lock the cards again
 
 export const GameHub: React.FC<{
   user: AppUser;
@@ -14,11 +16,15 @@ export const GameHub: React.FC<{
   onSignOut: () => void;
 }> = ({ user, onPlay, onSignOut }) => {
   // download every game's files now so the class can go offline once the bar is full
-  const [prog, setProg] = useState<{ p: number; ok: boolean | null }>({ p: 0, ok: null });
+  const [prog, setProg] = useState<{ p: number; ok: boolean | null }>(loadedThisVisit ? { p: 1, ok: true } : { p: 0, ok: null });
   useEffect(() => {
     let alive = true;
-    const urls = [...new Set(['/assets/game-hub-classroom.webp', ...GAMES.flatMap((g) => g.preload ?? [])])];
-    warmCache(urls, (p) => alive && setProg((s) => ({ ...s, p }))).then((ok) => alive && setProg({ p: ok ? 1 : 0, ok }));
+    const urls = [...new Set(['/assets/game-hub-classroom.webp', ...MUSIC_URLS, ...GAMES.flatMap((g) => g.preload ?? [])])];
+    warmCache(urls, (p) => alive && setProg((s) => ({ ...s, p }))).then(async (ok) => {
+      await soundManager.preloadAllMusic(); // hand the mp3s to the player so a game's music starts at once
+      loadedThisVisit = ok;
+      if (alive) setProg({ p: ok ? 1 : 0, ok });
+    });
     return () => {
       alive = false;
     };
@@ -51,14 +57,15 @@ export const GameHub: React.FC<{
               ? '✓ โหลดข้อมูลเกม 100% พร้อมเล่นออฟไลน์ ปิดเน็ตได้แล้ว'
               : prog.ok === false
                 ? '⚠ โหลดไม่ครบ กรุณาเช็กเน็ตแล้วรีเฟรชหน้านี้ อย่าเพิ่งปิดเน็ต'
-                : `กำลังโหลดข้อมูลเกม ${pct}% · รอให้เต็มก่อนปิดเน็ต`}
+                : `กำลังโหลดข้อมูลเกม ${pct}% · รอให้เต็มก่อนเลือกเกม`}
           </div>
           <div className="hub-offline-bar"><div style={{ width: `${prog.ok === true ? 100 : pct}%` }} /></div>
         </div>
 
         <div className="hub-grid">
+        {/* cards are locked only while downloading; a failed download unlocks too, so nobody gets stuck */}
           {GAMES.map((g) => (
-            <button key={g.id} className="hub-card" onClick={() => {
+            <button key={g.id} className="hub-card" disabled={prog.ok === null} style={prog.ok === null ? { opacity: 0.5, cursor: 'wait' } : undefined} onClick={() => {
               soundManager.unlock();
               onPlay(g.id);
             }}>

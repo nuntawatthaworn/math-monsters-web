@@ -43,11 +43,15 @@ const MUSIC_FILES = {
   select: 'fight-select',
 } as const;
 const musicUrl = (style: MusicStyle) => `/assets/music/${MUSIC_FILES[style]}.mp3?v=2`;
+// for the hub's offline download: stored on disk only, decoded when a track is first played
+export const MUSIC_URLS = [...new Set((Object.keys(MUSIC_FILES) as MusicStyle[]).map(musicUrl))];
 
 class SoundManager {
   private musicTimer = 0;
-  private musicSource: AudioBufferSourceNode | null = null;
-  private tracks = new Map<string, Promise<AudioBuffer>>();
+  // one streaming element: starts at once and never holds a whole decoded track (~45 MB each) in memory
+  private musicEl: HTMLAudioElement | null = null;
+  private musicNode: MediaElementAudioSourceNode | null = null;
+  private tracks = new Map<string, Promise<string>>();
   private musicBus: GainNode | null = null;
   private musicNoise: AudioBuffer | null = null;
   private ctx: AudioContext | null = null;
@@ -81,6 +85,7 @@ class SoundManager {
   // Call during a user gesture so later server events can play audio.
   unlock() {
     this.prepareAudio();
+    if (this.musicBus && this.musicEl?.paused && this.musicEl.src) void this.musicEl.play().catch(() => {});
     if (this.ctx && this.ctx.state !== 'running' && !this.resuming && !this.muted) {
       this.resuming = true;
       void this.ctx.resume().catch(() => {}).finally(() => {
@@ -380,19 +385,25 @@ class SoundManager {
   }
 
   preloadMusic(style: MusicStyle) {
-    if (this.ctx) void this.loadTrack(this.ctx, musicUrl(style)).catch(() => {});
+    void this.loadTrack(musicUrl(style)).catch(() => {});
   }
 
-  private loadTrack(ctx: AudioContext, url: string): Promise<AudioBuffer> {
+  /** Resolves when every track is ready to play (or has failed). */
+  preloadAllMusic() {
+    return Promise.allSettled(MUSIC_URLS.map((url) => this.loadTrack(url)));
+  }
+
+  // the mp3 itself as a blob URL (also avoids Range requests, which the offline cache cannot answer)
+  private loadTrack(url: string): Promise<string> {
     const pending = this.tracks.get(url);
     if (pending) return pending;
 
     const track = fetch(url)
       .then((response) => {
         if (!response.ok) throw new Error(`Music download failed (${response.status})`);
-        return response.arrayBuffer();
+        return response.blob();
       })
-      .then((data) => ctx.decodeAudioData(data))
+      .then((blob) => URL.createObjectURL(blob))
       .catch((error) => {
         this.tracks.delete(url);
         throw error;
@@ -409,26 +420,32 @@ class SoundManager {
     bus.gain.value = /(monster|tug)-battle/.test(url) ? 0.75 : 0.45; // ผู้ใช้ขอให้เพลงแข่ง Monster และชักเย่อดังขึ้น
     bus.connect(master);
     this.musicBus = bus;
-    this.loadTrack(ctx, url).then((buffer) => {
+    if (!this.musicEl) {
+      this.musicEl = new Audio();
+      this.musicEl.loop = true;
+      this.musicNode = ctx.createMediaElementSource(this.musicEl);
+    }
+    const el = this.musicEl;
+    el.pause();
+    this.musicNode!.disconnect();
+    this.musicNode!.connect(bus);
+    this.loadTrack(url).then((src) => {
       if (this.musicBus !== bus) return; // ถูกหยุดหรือเปลี่ยนเพลงระหว่างโหลด
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(bus);
-      source.start();
-      this.musicSource = source;
-    }).catch(() => {});
+      el.src = src;
+      return el.play();
+    }).catch(() => {}); // autoplay refused: unlock() retries on the next tap
   }
 
   stopMusic() {
     window.clearInterval(this.musicTimer);
-    this.musicSource?.stop(this.ctx ? this.ctx.currentTime + 0.3 : 0);
-    this.musicSource = null;
     const bus = this.musicBus;
     this.musicBus = null;
     if (!bus || !this.ctx) return;
     bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
-    setTimeout(() => bus.disconnect(), 500);
+    setTimeout(() => {
+      if (!this.musicBus) this.musicEl?.pause(); // after the fade, unless another track took over
+      bus.disconnect();
+    }, 300);
   }
 
   private playBrass(
