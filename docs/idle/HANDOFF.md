@@ -59,6 +59,7 @@
 | `tools_anim/idle_raw/<id>.png` | ชีตดิบ 2x2 จาก Gemini (พื้นเขียว หรือม่วงถ้าตัวละครมีสีเขียวมาก) |
 | `src/games/fight/fighterIdleTiming.ts` | ความเร็วต่อเฟรมของแต่ละตัว (ค่ามาก = ช้า) |
 | `src/games/fight/fighterArt.ts` | โหลดชีต |
+| `src/games/fight/fighterFraming.ts` | `stature` = ขนาดตัวในเกม (ดูผลที่หน้า "ทดลองดูสกิล" > "เทียบขนาด" เลขข้อในหน้านั้นคือเลขที่ผู้ใช้ใช้เรียก) |
 | `docs/idle/r*-brief.md`, `r*-test.md` | คำสั่งงานและผลเทสแต่ละรอบ |
 
 ## เครื่องมือที่ต้องมี
