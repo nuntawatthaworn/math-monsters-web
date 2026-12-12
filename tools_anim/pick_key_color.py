@@ -1,5 +1,5 @@
 """
-Analyze a reference monster PNG's actual pixel colors to pick the safest chroma-key background color
+Analyze a reference monster image's pixel colors to pick the safest chroma-key background color
 (green #00FF00, blue #0000FF, or red #FF0000) with zero clash against the monster's palette!
 """
 import sys

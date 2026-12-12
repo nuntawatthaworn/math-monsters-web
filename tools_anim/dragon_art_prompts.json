@@ -6,9 +6,9 @@
     "Dawnguard": [2, 3, 4]
   },
   "references": [
-    "public/assets/monsters/Fire_Stage4.png",
-    "public/assets/monsters/Coraline_Stage3.png",
-    "public/assets/monsters/Fire_Stage1.png"
+    "public/assets/monsters/Fire_Stage4.webp",
+    "public/assets/monsters/Coraline_Stage3.webp",
+    "public/assets/monsters/Fire_Stage1.webp"
   ],
   "promptTemplate": "Use case: illustration-story. Original 2D game sprite atlas for a fantasy math battle game. Use the provided game sprite images only as rendering style references (Japanese monster-collecting game full-body illustration, colored expressive linework, painterly cel rendering with shaded scale clusters and sharp material edge highlights). Draw a completely original {element} monster family with the following identity: {concept}. Composition is EXACTLY 4 columns by 4 rows of equal-size cells on a landscape sheet. Place one entire, isolated, uncropped sprite in the center of every cell, separated by very generous transparent gutters. No overlap or spillover between cells. Row 1: four identical small cute round translucent {element}-colored JELLY hatchlings with a small species-specific dragon crest and expressive eyes. Row 2: four frames of the same adolescent dragon, with clean readable shapes and a comparatively large head. Row 3: four frames of the same elegant muscular adult, with more complex horns and mature anatomy. Row 4: four frames of the same formidable emperor final evolution with a striking silhouette and large dramatic anatomy, visibly distinct from the adult. All evolved sprites are oriented 3/4 side view with the head pointing RIGHT. Across each individual evolved row preserve the exact same anatomy, coloring, horn count, poses of planted legs/body anchor, and scale. Frames left to right: alert at rest, head lifting and mouth cracking open, strongest roar with open jaws and changed wing/tail silhouette, easing back with jaws partly closed. The four frames must be individually redrawn with subtle motion, not four evolutions. Use polished dimensional cel shading, attractive subtle surface detail, cohesive art direction, sharp highlights, powerful grown-up face rather than a cartoon lizard. Show the complete body including whiskers, horns, tail tips and wings. Ensure generous clean padding around every silhouette inside each cell. Entire background truly transparent RGBA, no ground plane, no floor shadows, no circles, no text, no grid lines or dividers.",
   "concepts": {

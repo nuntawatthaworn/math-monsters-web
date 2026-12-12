@@ -64,7 +64,7 @@ def generate_via_gemini(ref_path: Path, prompt: str, out_raw: Path):
         "contents": [
             {
                 "parts": [
-                    {"inline_data": {"mime_type": "image/png", "data": b64_img}},
+                    {"inline_data": {"mime_type": "image/webp", "data": b64_img}},
                     {"text": prompt},
                 ]
             }
@@ -144,7 +144,7 @@ def main():
         if not spec:
             print(f"[warn] No spec found for {key}")
             continue
-        ref = root / "public" / "assets" / "monsters" / spec.get("reference", f"{key}.png")
+        ref = root / "public" / "assets" / "monsters" / spec.get("reference", f"{key}.webp")
         if not ref.exists():
             print(f"[warn] Missing reference image: {ref}")
             continue

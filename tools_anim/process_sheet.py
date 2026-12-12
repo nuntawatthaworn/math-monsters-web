@@ -240,15 +240,15 @@ def process_2x2(
         strip.paste(resized, (dx, dy))
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / f"{key}.png"
-    strip.save(out_file)
+    out_file = out_dir / f"{key}.webp"
+    strip.save(out_file, quality=88, alpha_quality=100, method=6)
 
     manifest = {}
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest[key] = {
         **manifest.get(key, {}),
-        "src": f"/assets/sheets/{key}.png",
+        "src": f"/assets/sheets/{key}.webp",
         "frames": 4,
         "fps": fps,
         "pingPong": False,

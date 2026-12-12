@@ -108,14 +108,14 @@ def write_sprites(dragon, sprites, flip_stages=()):
         if stage in flip_stages:
             frames = [frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in frames]
         key = f"{dragon}_Stage{stage}"
-        frames[0].save(ASSETS / "monsters" / f"{key}.png", optimize=True)
+        frames[0].save(ASSETS / "monsters" / f"{key}.webp", quality=88, alpha_quality=100, method=6)
         if stage == 1:
             continue
         width, height = frames[0].size
         sheet = Image.new("RGBA", (width * 4, height))
         for index, frame in enumerate(frames):
             sheet.paste(frame, (index * width, 0))
-        sheet.save(ASSETS / "sheets" / f"{key}.png", optimize=True)
+        sheet.save(ASSETS / "sheets" / f"{key}.webp", quality=88, alpha_quality=100, method=6)
 
 
 def main():

@@ -1,7 +1,7 @@
 /**
  * Automated Real-Chrome CDP Sprite Sheet Generator for Math Monsters Web.
  * Connects to the user's running Google Chrome via DevToolsActivePort (chrome://inspect/#remote-debugging),
- * uploads each pending monster PNG to https://gemini.google.com/app, generates a style-locked 2x2 sprite sheet,
+ * uploads each pending monster's WebP reference to https://gemini.google.com/app, generates a style-locked 2x2 sprite sheet,
  * captures the clean high-res output, runs process_sheet.py, and rebuilds dist/.
  *
  * Usage:
@@ -98,8 +98,8 @@ async function ensureDedicatedChrome() {
   throw new Error('Timed out waiting for dedicated Chrome on port 9223');
 }
 
-function pickKeyColor(pngPath) {
-  const out = execFileSync('python', [path.join(ROOT, 'tools_anim', 'pick_key_color.py'), pngPath], {
+function pickKeyColor(referencePath) {
+  const out = execFileSync('python', [path.join(ROOT, 'tools_anim', 'pick_key_color.py'), referencePath], {
     encoding: 'utf8',
   }).trim();
   return out || 'green';
@@ -130,11 +130,11 @@ function buildStrictPrompt(key, spec, anatomyNote, keyColor) {
   ].join(' ');
 }
 
-async function attachImageInGemini(page, pngPath) {
-  // Method 1: Paste PNG directly into the rich-textarea prompt box via Clipboard/DataTransfer!
+async function attachImageInGemini(page, referencePath) {
+  // Method 1: Paste WebP directly into the rich-textarea prompt box via Clipboard/DataTransfer!
   // This works reliably on Gemini regardless of UI language and avoids any OS file dialog!
-  const b64 = fs.readFileSync(pngPath).toString('base64');
-  const fileName = path.basename(pngPath);
+  const b64 = fs.readFileSync(referencePath).toString('base64');
+  const fileName = path.basename(referencePath);
 
   const textbox = page.locator('div[contenteditable="true"], rich-textarea div[role="textbox"], textarea').first();
   await textbox.waitFor({ state: 'visible', timeout: 25000 });
@@ -145,7 +145,7 @@ async function attachImageInGemini(page, pngPath) {
       const bin = atob(b64Data);
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      const file = new File([arr], name, { type: 'image/png' });
+      const file = new File([arr], name, { type: 'image/webp' });
       const dt = new DataTransfer();
       dt.items.add(file);
       const evt = new ClipboardEvent('paste', {
@@ -184,18 +184,18 @@ async function attachImageInGemini(page, pngPath) {
       .first()
       .click(),
   ]);
-  await fc.setFiles(pngPath);
+  await fc.setFiles(referencePath);
   await page.waitForTimeout(2500);
 }
 
 async function generateOne(page, key, spec, anatomyNote) {
-  const pngPath = path.join(ROOT, 'public', 'assets', 'monsters', spec.reference ?? `${key}.png`);
-  if (!fs.existsSync(pngPath)) {
-    console.log(`[skip] Missing reference PNG: ${pngPath}`);
+  const referencePath = path.join(ROOT, 'public', 'assets', 'monsters', spec.reference ?? `${key}.webp`);
+  if (!fs.existsSync(referencePath)) {
+    console.log(`[skip] Missing reference image: ${referencePath}`);
     return false;
   }
 
-  const keyColor = pickKeyColor(pngPath);
+  const keyColor = pickKeyColor(referencePath);
   const prompt = buildStrictPrompt(key, spec, anatomyNote, keyColor);
   console.log(`\n=== Generating ${key} (keyColor=${keyColor}, fps=${spec.fps}) ===`);
 
@@ -225,7 +225,7 @@ async function generateOne(page, key, spec, anatomyNote) {
     await page.waitForTimeout(3000);
   }
 
-  await attachImageInGemini(page, pngPath);
+  await attachImageInGemini(page, referencePath);
   await page.waitForTimeout(1500);
 
   const textbox = page.locator('div[contenteditable="true"], rich-textarea div[role="textbox"]').first();

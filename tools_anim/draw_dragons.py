@@ -311,16 +311,16 @@ def main():
         for stage in range(1, 5):
             key = f"{id_}_Stage{stage}"
             frames = aligned_frames(dragon, stage)
-            portrait = f"monsters/{key}.png"
-            frames[0].save(ASSETS / portrait, optimize=True)
+            portrait = f"monsters/{key}.webp"
+            frames[0].save(ASSETS / portrait, quality=88, alpha_quality=100, method=6)
             if stage == 1:
                 continue
             width, height = frames[0].size
             strip = Image.new("RGBA", (width * 4, height))
             for i, frame in enumerate(frames):
                 strip.paste(frame, (i * width, 0))
-            src = f"sheets/{key}.png"
-            strip.save(ASSETS / src, optimize=True)
+            src = f"sheets/{key}.webp"
+            strip.save(ASSETS / src, quality=88, alpha_quality=100, method=6)
             fps = (3.8, 4.2, 4.6)[stage - 2]
             sheets[key] = {"src": f"/assets/{src}", "frames": 4, "fps": fps, "pingPong": False}
             specs[key] = {

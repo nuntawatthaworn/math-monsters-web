@@ -86,7 +86,7 @@ const DEFAULT_PROFILE: AnimProfile = { move: 'breathe', amp: 1, speed: 1 };
 
 function monsterSprite(id: string, stage: number): string {
   const key = `${id}_Stage${stage}`;
-  return spriteSheets[key]?.portrait ?? `/assets/monsters/${key}.png`;
+  return spriteSheets[key]?.portrait ?? `/assets/monsters/${key}.webp`;
 }
 
 export const MONSTERS: MonsterDef[] = Object.keys(MONSTER_ELEMENTS)
