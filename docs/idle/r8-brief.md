@@ -1,0 +1,3 @@
+# r8 test brief
+Test ONLY these sheets: public/assets/fighters/idle/<id>.webp (4 frames 800x800, transparent, loops 1-2-3-4-1). PASS if requested change visible, character intact/not clipped, no body jump in loop; else FAIL one line. Don't edit repo files other than the report. Write docs/idle/r8-test.md (table id | PASS/FAIL | note), no full logs.
+thunder-lord: tall lightning bolt with pointed tip shoots up from raised hand (frames 2,3); twin-fang-assassin: arms/daggers clearly move fast with speed trails; poison-brewer: cracks in the ground glowing; night-healer: golden aura around whole body in frames 2,3; demon-hunter: no jump of body/hand at loop, talismans float; star-seer: cards around her not clipped at frame edge, orb glows.
