@@ -1,0 +1,2 @@
+# r10 test brief
+Test ONLY public/assets/fighters/idle/demon-hunter.webp (4 frames 800x800, transparent, loops 1-2-3-4-1). PASS only if: talismans have a glowing aura and clearly drift around her from frame to frame; body does not jump in the loop; nothing clipped. Note: in every sheet the soles rest on the bottom row (y=799, ground baseline) - fail boots only if the sole shape is actually cut flat. Don't edit repo files other than the report. Write docs/idle/r10-test.md (table id | PASS/FAIL | note), no full logs.

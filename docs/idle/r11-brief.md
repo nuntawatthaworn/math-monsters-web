@@ -1,0 +1,2 @@
+# r11 test brief
+Test ONLY public/assets/fighters/idle/demon-hunter.webp (4 frames 800x800, transparent, loops 1-2-3-4-1). PASS only if: talismans have a clean flame aura (no solid yellow blobs or colour fringe), they drift around her from frame to frame, the body does not jump, nothing is clipped. Note: soles resting on the bottom row is the ground baseline. Don't edit repo files other than the report. Write docs/idle/r11-test.md (table id | PASS/FAIL | note), no full logs.
