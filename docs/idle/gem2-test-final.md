@@ -1,0 +1,3 @@
+Retested all 14 idle sheets. **8 passed and 6 failed.** The [test report](C:/Project/MathMonstersWeb/docs/idle/gem2-test.md) gives a one-line verdict for each fighter and identifies the better version for each failure.
+
+Bone King passed the updated criteria. Wraith Samurai failed because the blade points down in frame 1. Its comparison uses the `before_codeoff/idle` snapshot because the specified backup was missing that sheet.

@@ -76,7 +76,8 @@ export const FIGHTER_FRAMING: Record<FighterId, FighterFraming> = {
     [8, 90, 632, 640, 307, 115, 640], [0, 83, 640, 640, 307, 102, 640],
     [5, 52, 635, 640, 320, 83, 627], [13, 31, 626, 640, 320, 45, 640],
   ] },
-  'moon-blade': { stature: 1, frames: [
+  // Match Knight of Night's head-to-foot height in the idle sheet, excluding flames and weapons.
+  'moon-blade': { stature: 0.88, frames: [
     [37, 0, 602, 640, 269, 96, 640], [67, 58, 572, 640, 307, 186, 640],
     [51, 2, 588, 640, 301, 141, 621], [21, 22, 619, 640, 339, 90, 640],
   ] },
@@ -146,7 +147,17 @@ export function fighterPoseBounds(id: FighterId, pose: FighterPose, bodyHeight: 
   };
 }
 
-// Reserve room for every pose and for the tallest part of the procedural fallback.
+export function fighterIdleBounds(id: FighterId, bodyHeight: number) {
+  const [, , , , bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME.idle];
+  const scale = bodyHeight / (foot - head);
+  const size = POSE_CELL * scale;
+  return { x: -bodyX * scale, y: -foot * scale, width: size, height: size };
+}
+
+// Reserve room for the full idle cell, cropped action poses, and the procedural fallback.
 export const MAX_POSE_REACH = Math.max(...Object.values(FIGHTER_FRAMING).flatMap(({ stature, frames }) =>
-  frames.map(([, top, , , , head, foot]) => stature * Math.max(1.08, (foot - top) / (foot - head))),
+  frames.map(([, top, , , , head, foot], index) => {
+    const visibleTop = index === POSE_FRAME.idle ? 0 : top;
+    return stature * Math.max(1.08, (foot - visibleTop) / (foot - head));
+  }),
 ));

@@ -1,0 +1,2889 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: C:\Project\MathMonstersWeb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2654f-649e-7422-a05c-1f60f47c5315
+--------
+user
+You are the developer. Do the whole task in docs/idle/fx-fix1-brief.md.
+2026-12-11T13:33:53.581708Z  WARN codex_mcp_startup: MCP server unavailable server_name="context7" reason="startup still pending; omitted from this turn"
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+I’ll read the task brief and repository instructions, then implement the changes and run the required checks.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw docs/idle/fx-fix1-brief.md' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short; rg --files -g AGENTS.md -g package.json' in C:\Project\MathMonstersWeb
+ succeeded in 1061ms:
+ M src/games/fight/FightDisplay.tsx
+ M src/games/fight/FighterLineup.tsx
+ M src/games/fight/fighterArt.ts
+ M src/games/fight/fighterFraming.ts
+ M src/games/mathmonsters/LocalDuel.tsx
+ M tools_anim/cut_fight_sheet.py
+?? .claude/launch.json
+?? docs/agy-music-task.md
+?? docs/agy-polish-task.md
+?? docs/agy-report.md
+?? docs/agy-task.md
+?? docs/codex-ba-review.md
+?? docs/codex-ba-task.md
+?? docs/codex-bg-report.md
+?? docs/codex-bg-task.md
+?? docs/codex-online-report.md
+?? docs/codex-online-task.md
+?? docs/codex-polish-report.md
+?? docs/codex-polish-task.md
+?? docs/codex-render-report.md
+?? docs/codex-render-task.md
+?? docs/codex-stage-report.md
+?? docs/codex-stage-task.md
+?? docs/codex-test-report.md
+?? docs/codex-test-task.md
+?? docs/idle-anim-contract.md
+?? docs/idle/
+?? docs/shots/
+?? docs/skill-design-task.md
+?? public/assets/fighters/idle/
+?? src/games/fight/fighterAura.ts
+?? src/games/fight/fighterIdleTiming.ts
+?? tools_anim/clip_idle.ps1
+?? tools_anim/fight_raw/
+?? tools_anim/idle_motion.py
+?? tools_anim/idle_preview.html
+?? tools_anim/idle_prompts.json
+?? tools_anim/idle_raw/
+?? tools_anim/idle_refs/
+?? tools_anim/idle_shots.mjs
+?? tools_anim/make_idle_refs.py
+?? tools_anim/take_idle.sh
+package.json
+AGENTS.md
+
+ succeeded in 2743ms:
+# Idle effects: fix round 1
+
+Context: `docs/idle/fx-brief.md` (rules and owner requests). Tester failed 7 fighters, see `docs/idle/fx-test-round1.md` and do what each FAIL line asks:
+knight-of-night, crimson-warrior, hollow-knight, wraith-samurai, vampire-prince, poison-brewer, dark-phoenix.
+
+- Code: `src/games/fight/fighterAura.ts`, `fighterIdleTiming.ts`. Change only those 7 fighters; the other 23 already passed and must look the same (careful with shared primitives).
+- Effects must be obvious to a child at game size (fighter about 300px tall), without hiding the face.
+- Check your own work: dev server is on http://localhost:5174, `node tools_anim/idle_shots.mjs` writes `docs/idle/fx-shots/p01..p10.jpg` (3 fighters per sheet, 6 times). Open the images and compare before reporting.
+- `npm run typecheck` and `npm run build` must pass. No commit. Report to `docs/idle/fx-fix1.md`.
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw CLAUDE.md' in C:\Project\MathMonstersWeb
+ succeeded in 281ms:
+# Math Monsters Web โ€” Shared Multi-Agent Project Guide
+
+เนเธเธฅเนเธเธตเนเน€เธเนเธเธเธ•เธดเธเธฒเธเธฅเธฒเธเธชเธณเธซเธฃเธฑเธเธ—เธธเธ Agent (**Antigravity**, **Claude Code (`claude`)**, **OpenAI Codex (`codex`)**) เน€เธเธทเนเธญเนเธซเนเน€เธเนเธฒเนเธเนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฃเน€เธเธเธ•เนเนเธฅเธฐเธกเธฒเธ•เธฃเธเธฒเธเนเธญเธเธดเน€เธกเธเธฑเธเธ•เธฃเธเธเธฑเธ 100%
+
+---
+
+## 1. เธ เธฒเธเธฃเธงเธกเนเธเธฃเน€เธเธเธ•เน
+- **เธ•เธณเนเธซเธเนเธเนเธเธฃเน€เธเธเธ•เน:** `c:\Project\MathMonstersWeb` (เนเธขเธเธเธฒเธเนเธเธฃเน€เธเธเธ•เน Roblox เน€เธ”เธดเธกเธ—เธตเน `c:\Project\ROBLOX`)
+- **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
+- **เธเธณเธชเธฑเนเธเธซเธฅเธฑเธ:**
+  - `npm run dev` โ€” เธฃเธฑเธเน€เธเธดเธฃเนเธเน€เธงเธญเธฃเน (port 3001) + Vite dev (port 5173)
+  - `npm run typecheck` โ€” เธ•เธฃเธงเธ TypeScript (`tsc --noEmit`)
+  - `npm run build` โ€” Build frontend เธฅเธ `dist/`
+  - `npm start` โ€” เธฃเธฑเธ Production server เธ—เธตเน `http://localhost:3001`
+
+## 2. เนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฅเนเธชเธณเธเธฑเธ
+- `shared/config.ts` โ€” เธเนเธฒเธเธเธ—เธตเนเน€เธเธก (เน€เธงเธฅเธฒ, เธซเธกเธงเธ”เนเธเธ—เธขเน `+ - ร— รท`, เน€เธเธ“เธ‘เนเน€เธเธฅเธตเนเธขเธเธฃเนเธฒเธ 10/20/30, เธเธฒเธ•เธธ 9 เธเธฒเธ•เธธ)
+- `shared/monsters.ts` โ€” เธฃเธฒเธขเธเธทเนเธญเธกเธญเธเธชเน€เธ•เธญเธฃเน + เธเธฒเธ•เธธ + path เธ เธฒเธ 4 เธฃเนเธฒเธ + เนเธเธฃเนเธเธฅเน `anim_profiles.json` เนเธฅเธฐเธเนเธญเธกเธนเธฅเธกเธฑเธเธเธฃเธเธฒเธ `shared/dragons.json`
+- `shared/spriteSheets.json` โ€” เธ—เธฐเน€เธเธตเธขเธ Sprite Sheet เธซเธฅเธฒเธขเน€เธเธฃเธกเธเธฃเธดเธ (เธชเธฃเนเธฒเธ/เธญเธฑเธเน€เธ”เธ•เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธ”เธข `tools_anim/process_sheet.py`)
+- `server/questionGenerator.ts` โ€” เธชเธธเนเธกเนเธเธ—เธขเนเธเธ“เธดเธ• เธ.3 เธเธฑเนเธ Server (เธซเนเธฒเธกเธชเนเธเน€เธเธฅเธขเนเธ Client)
+- `server/roomManager.ts` โ€” เธเธฑเธ”เธเธฒเธฃเธซเนเธญเธเน€เธฃเธตเธขเธ, เนเธซเธกเธ”เธเธถเธเธเธเน€เธ”เธตเธขเธง (+ เธเธญเธ— 3 เธ•เธฑเธงเธ•เธญเธเธเธฃเธฐเธฅเธญเธ), เธฅเธฒเธเธเธฃเธฐเธฅเธญเธเนเธ•เนเธฃเธฐเธ”เธฑเธ
+- `src/engine/monsterEngine.ts` โ€” เน€เธญเธเธเธดเธเน€เธฃเธเน€เธ”เธญเธฃเนเธกเธญเธเธชเน€เธ•เธญเธฃเน (เน€เธฅเนเธ Sprite Sheet เธเธฃเธดเธเธ–เนเธฒเธกเธต, เธฃเนเธฒเธ 1 เน€เธขเธฅเธฅเธตเนเน€เธ”เนเธเธ”เธถเนเธ, เธฃเนเธฒเธ 2-4 เธ—เธตเนเธขเธฑเธเนเธกเนเธกเธตเน€เธเธฃเธกเธขเธทเธเธเธดเนเธเธซเธฒเธขเนเธเน€เธเธฒเน **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธ**)
+- `src/components/MonsterStage.tsx` & `BattleArenaCanvas.tsx` โ€” เธเธญเนเธชเธ”เธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธฅเธฐเธฅเธฒเธเธเธฃเธฐเธฅเธญเธ 2D
+
+## 3. เธเธ•เธดเธเธฒเนเธญเธเธดเน€เธกเธเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเน (เธชเธณเธเธฑเธเธกเธฒเธ!)
+1. **เธ เธฒเธเธ•เนเธเธเธเธฑเธเธเธงเธฒเธกเธฅเธฐเน€เธญเธตเธขเธ”เธชเธนเธ:** เธญเธขเธนเนเธ—เธตเน `C:\Project\Clipz\MathBattle\ImageTo3D` (เนเธฅเธฐเธ เธฒเธเธ—เธตเนเนเธเนเนเธเน€เธเธกเธญเธขเธนเนเธ—เธตเน `public/assets/monsters/<Name>_Stage<1-4>.png`)
+2. **เธฃเนเธฒเธ 1 (Stage 1 = เน€เธขเธฅเธฅเธตเน):** เนเธเนเนเธญเธเธดเน€เธกเธเธฑเธเน€เธ”เนเธเธ”เธถเนเธเนเธเนเธเนเธ”เนเธ”เน เนเธกเนเธ•เนเธญเธเธงเธฒเธ” Sprite Sheet เน€เธเธดเนเธก
+3. **เธฃเนเธฒเธ 2, 3, 4 (Stage 2โ€“4):** เธ•เนเธญเธเน€เธเนเธ **Sprite Sheet 4 เน€เธเธฃเธกเธเธฃเธดเธ** (เธงเธฒเธ”/เน€เธเธเธเธฒเธเธ เธฒเธเธ•เนเธเธเธเธฑเธเนเธ”เธขเธฃเธฑเธเธฉเธฒเธ”เธตเนเธเธเนเน€เธ”เธดเธก 100%)
+   - เธฃเธนเธเนเธเธเธ”เธดเธเธเนเธญเธเธ•เธฑเธ”: **เธ•เธฒเธฃเธฒเธ 2ร—2 (4 เธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ, 16:9)** เธเธเธเธทเนเธเธชเธตเน€เธเธตเธขเธงเธฅเนเธงเธ `#00FF00` (เธซเธฃเธทเธญเธกเนเธงเธ `#FF00FF` เธ–เนเธฒเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ•เธฑเธงเธเธฑเนเธเธกเธตเธชเธตเน€เธเธตเธขเธงเน€เธขเธญเธฐ เน€เธเนเธ เธเธฒเธ•เธธ `nature`)
+   - เธซเนเธฒเธกเธกเธตเน€เธชเนเธเธ•เธฒเธฃเธฒเธ เธซเนเธฒเธกเธกเธตเธเธฃเธญเธ เธซเนเธฒเธกเธกเธตเธ•เธฑเธงเธญเธฑเธเธฉเธฃ เธซเนเธฒเธกเธกเธตเน€เธเธฒเธเธเธเธทเนเธเธซเธฅเธฑเธ
+   - เธ—เนเธฒเธ—เธฒเธเธ•เนเธญเธเธกเธตเธเธตเธงเธดเธ•เธเธตเธงเธฒเนเธฅเธฐเธ•เธฃเธเธเธฑเธเธชเธฃเธตเธฃเธฐ/เธเธฒเธ•เธธเธเธญเธเธ•เธฑเธงเธเธฑเนเธเน:
+     - เธกเธตเธเธตเธ โ’ เธเธฃเธฐเธเธทเธญเธเธตเธเธเธถเนเธ-เธฅเธเธเธฃเธดเธ
+     - เธกเธตเธซเธฒเธ/เนเธเธเธเธฒ/เธญเธฒเธงเธธเธ โ’ เนเธเธงเนเธเธซเธฒเธ, เธเนเธฒเธงเธเธฒ, เธเธฒเธ”เธญเธฒเธงเธธเธ
+     - เธกเธฑเธเธเธฃ/เธชเธฑเธ•เธงเนเธฃเนเธฒเธข โ’ เธญเนเธฒเธเธฒเธเธเธณเธฃเธฒเธก, เธเนเธเนเธ/เธเนเธเธเธงเธฑเธ/เธเนเธเธเนเธณเนเธเนเธ
+     - เธเธฒเธ•เธธเธ”เธดเธ โ’ เธเธฃเธฐเธ—เธทเธเน€เธ—เนเธฒเธเธทเนเธเนเธ•เธ/เธซเธดเธเธฅเธญเธข
+     - เธเธฒเธ•เธธเธเนเธณ โ’ เธเนเธณเนเธซเธฅเธงเธ/เธเธฅเธทเนเธเธเธฃเธฐเธเธฒเธข
+     - เธเธฒเธ•เธธเธชเธฒเธขเธเนเธฒ โ’ เธเธฃเธฐเธเธฒเธขเนเธเธเนเธฒเนเธฅเธ
+4. **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธเธเธดเนเธ** เน€เธเธฃเธฒเธฐเธ—เธณเนเธซเนเธซเธเนเธฒเนเธฅเธฐเธฅเธฒเธขเน€เธชเนเธเน€เธชเธตเธขเธ—เธฃเธ
+
+## 4. Pipeline เธญเธฑเธ•เนเธเธกเธฑเธ•เธด (`tools_anim/`)
+- `tools_anim/animation_specs.json` โ€” เธชเน€เธเธ 4 เน€เธเธฃเธก + Prompt เธชเธณเน€เธฃเนเธเธฃเธนเธเธชเธณเธซเธฃเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธ•เนเธฅเธฐเธ•เธฑเธง (Stage 2โ€“4)
+- `tools_anim/process_sheet.py` โ€” เธ•เธฑเธ”เธเธทเนเธเธซเธฅเธฑเธเน€เธเธตเธขเธง/เธกเนเธงเธ + เธเธฑเธ”เนเธเธงเนเธซเนเธฅเธณเธ•เธฑเธงเธเธดเนเธ + เนเธเนเธเน€เธเนเธเนเธ–เธเนเธเธงเธเธญเธ 4 เน€เธเธฃเธกเธฅเธ `public/assets/sheets/<Key>.png` + เธฅเธเธ—เธฐเน€เธเธตเธขเธเนเธ `shared/spriteSheets.json`
+- `tools_anim/watch_inbox.py` โ€” เน€เธเนเธฒเนเธเธฅเน€เธ”เธญเธฃเน `tools_anim/inbox/` เน€เธกเธทเนเธญเธกเธตเนเธเธฅเน `<Name>_Stage<N>.png` เธซเธฃเธทเธญ `.jpg` เน€เธเนเธฒเธกเธฒ เธเธฐเธฃเธฑเธ `process_sheet.py` เนเธซเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธฅเนเธงเธขเนเธฒเธขเธ•เนเธเธเธเธฑเธเนเธ `tools_anim/done/`
+- `tools_anim/gen_sheet_api.py` โ€” เธขเธดเธเน€เธเธ Sprite Sheet เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธเนเธฒเธ `GEMINI_API_KEY` เธซเธฃเธทเธญ `OPENAI_API_KEY` (เธญเนเธฒเธเธเธฒเธ `.env`) เนเธฅเนเธงเธชเนเธเน€เธเนเธฒ `process_sheet.py` เธเธเนเธเธเธณเธชเธฑเนเธเน€เธ”เธตเธขเธง
+- `tools_anim/pack_dragon_atlas.py` โ€” เนเธขเธเธ เธฒเธเธกเธฑเธเธเธฃเธเธฒเธเนเธญเธ•เธฅเธฒเธช ImageGen เนเธเธฃเนเธเนเธช 4ร—4 (เนเธ–เธงเธฅเธฐเธซเธเธถเนเธเธฃเนเธฒเธ) เนเธฅเนเธงเนเธเนเธเนเธญเธเธดเน€เธกเธเธฑเธ 4 เน€เธเธฃเธก (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) เธเธฃเธญเธกเธเนเธเธฑเธเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธญเธขเธนเนเนเธ `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` โ€” เน€เธเนเธเธชเธ–เธฒเธเธฐ Sprite Sheet เธเธญเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ—เธธเธเธฃเนเธฒเธเธ—เธตเนเธกเธตเนเธญเธเธดเน€เธกเธเธฑเธ (`python tools_anim/status.py`)
+
+## 5. เธเธ•เธดเธเธฒเธเธฃเธฐเธซเธขเธฑเธ” token (เนเธเนเธ—เธธเธเธเธฃเธฑเนเธเธ—เธตเนเธกเธตเธเธฒเธเนเธซเธกเน เธ–เนเธฒเธเธนเนเนเธเนเธชเธฑเนเธ)
+- เธเนเธญเธเน€เธฃเธดเนเธกเธเธฒเธเนเธซเธกเน: archive session เธ—เธตเธก BA / dev / test เธเธญเธเธเธฒเธเน€เธเนเธฒ (เธซเธฃเธทเธญเธชเธฑเนเธ /compact) เนเธฅเนเธงเน€เธเธดเธ”เธเธธเธ”เนเธซเธกเน เนเธกเนเนเธเนเนเธเธ—เน€เธเนเธฒเธ•เนเธญ
+- เธ—เธตเธก = sub session เนเธขเธ: `ba` (เธงเธดเน€เธเธฃเธฒเธฐเธซเน) -> `dev` (เน€เธเธตเธขเธเนเธเนเธ”) -> `test` (เน€เธ—เธชเนเธเน€เธเธฃเธฒเธงเนเน€เธเธญเธฃเน) เนเธเน haiku, effort medium, `use_worktree: false`
+- เธ—เธณเธ•เนเธญเน€เธเธทเนเธญเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด เนเธกเนเธ•เนเธญเธเธ–เธฒเธกเธฃเธฐเธซเธงเนเธฒเธเธเธฑเนเธ: เน€เธเธดเธ” ba/dev/test เนเธซเนเธเธฃเธเธ•เธฑเนเธเนเธ•เนเธฃเธญเธเธ—เธตเนเธเธนเนเนเธเนเธชเธฑเนเธ (เธ•เธฑเธงเธ—เธตเนเธขเธฑเธเนเธกเนเธ–เธถเธเธเธดเธงเนเธซเนเธฃเธญเธเนเธญเธเธงเธฒเธก) เนเธฅเนเธงเธชเนเธเธเธฒเธเธ•เนเธญเธ”เนเธงเธข SendMessage เน€เธเธฃเธฒเธฐเนเธญเธเนเธกเนเนเธซเนเน€เธเธดเธ” session เนเธซเธกเนเธเธฒเธเธฃเธญเธเธ—เธตเนเธฃเธฐเธเธเธเธฅเธธเธ
+- test เน€เธเธญเธ—เธตเนเธเธดเธ” -> เธชเนเธเธเธฅเธฑเธ dev เนเธเนเนเธฅเนเธงเน€เธ—เธชเธเนเธณ; test เน€เธเธญเธ—เธตเนเนเธกเนเธเธฑเธ”เน€เธเธ -> เธชเนเธเธเธฅเธฑเธ BA เธงเธดเน€เธเธฃเธฒเธฐเธซเนเนเธซเธกเน
+- brief เนเธซเนเธชเธฑเนเธ เธฃเธฐเธเธธเนเธเธฅเน + เน€เธเธ“เธ‘เนเธงเนเธฒเน€เธชเธฃเนเธ เนเธกเนเน€เธฅเนเธฒเธเธฃเธฐเธงเธฑเธ•เธดเธขเธฒเธง; เธซเนเธฒเธก commit/deploy เธ–เนเธฒเธเธนเนเนเธเนเนเธกเนเธชเธฑเนเธ
+- เนเธเธฅเนเธ—เธตเน session เธญเธทเนเธเนเธเนเธเนเธฒเธเธญเธขเธนเน เธซเนเธฒเธก revert/commit เธฃเธงเธก
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem docs/idle; Get-NetTCPConnection -LocalPort 5174 -ErrorAction SilentlyContinue; Get-Content -Raw package.json' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 -Raw src/games/fight/fighterAura.ts,src/games/fight/fighterIdleTiming.ts' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 -Raw docs/idle/fx-brief.md,docs/idle/fx-test-round1.md,tools_anim/idle_shots.mjs' in C:\Project\MathMonstersWeb
+ succeeded in 300ms:
+import type { FighterId } from './fightConfig';
+import { IDLE_CELL, type FighterIdlePose } from './fighterIdleTiming';
+
+type Canvas = CanvasRenderingContext2D;
+type Point = readonly [x: number, y: number];
+type Track = readonly [Point, Point, Point, Point];
+type Anchor = Point | Track;
+type Effect = (ctx: Canvas, pose: FighterIdlePose, sheet: HTMLImageElement) => void;
+type Aura = { behind?: readonly Effect[]; front?: readonly Effect[] };
+
+const TAU = Math.PI * 2;
+const purple = '#ad68ff';
+const ember = '#ff642b';
+const cyan = '#81dcff';
+const green = '#56ffae';
+const gold = '#ffce62';
+const mix = (a: number, b: number, n: number) => a + (b - a) * n;
+const loop = (n: number) => n - Math.floor(n);
+const pulse = (n: number) => 0.5 + 0.5 * Math.sin(n);
+const at = (anchor: Anchor, frame: FighterIdlePose['frame']): Point =>
+  anchor.length === 4 ? anchor[frame] : anchor;
+
+function glow(ctx: Canvas, x: number, y: number, r: number, color: string, alpha: number, stretch = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, stretch);
+  ctx.globalAlpha *= alpha;
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(0.42, color + '80');
+  gradient.addColorStop(1, color + '00');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-r, -r, r * 2, r * 2);
+  ctx.restore();
+}
+
+function dot(ctx: Canvas, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+
+function halo(center: Anchor, radius: number, color: string, alpha = 0.65, stretch = 1.25): Effect {
+  return (ctx, { frame, t }) => {
+    const [x, y] = at(center, frame);
+    glow(ctx, x, y + 9 * Math.sin(t * 2), radius + 9 * Math.sin(t * 2.6), color, alpha, stretch);
+  };
+}
+
+function flame(ctx: Canvas, x: number, y: number, width: number, height: number, t: number, color: string) {
+  const sway = 0.85 * Math.sin(t * 6);
+  const lift = height * (0.83 + 0.17 * pulse(t * 8.4));
+  const tip = x + sway * width * 1.5;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - width, y);
+  ctx.bezierCurveTo(x - width * 1.66, y - 0.24 * lift, x - width * 0.82, y - 0.43 * lift, x - width * 0.97, y - 0.61 * lift);
+  ctx.quadraticCurveTo(x - width * 0.17, y - 0.53 * lift, x - width * 0.31, y - 0.41 * lift);
+  ctx.bezierCurveTo(x + width * 0.35, y - 0.56 * lift, tip - width * 0.75, y - 0.78 * lift, tip, y - lift);
+  ctx.bezierCurveTo(tip - width * 0.27, y - 0.68 * lift, x + width * 1.22, y - 0.60 * lift, x + width * 0.57, y - 0.36 * lift);
+  ctx.quadraticCurveTo(x + width * 1.06, y - 0.38 * lift, x + width * 1.13, y - 0.50 * lift);
+  ctx.bezierCurveTo(x + width * 1.03, y - 0.27 * lift, x + width * 1.75, y - 0.06 * lift, x + width * 0.67, y + 0.04 * lift);
+  ctx.quadraticCurveTo(x - width * 0.32, y + lift * 0.12, x - width, y);
+  ctx.fill();
+  ctx.fillStyle = '#fff1cfb0';
+  ctx.beginPath();
+  ctx.moveTo(x - width * 0.55, y);
+  ctx.bezierCurveTo(x - width * 0.80, y - lift * 0.17, x + width * 0.36, y - lift * 0.20, x + sway * width * 0.37, y - lift * 0.52);
+  ctx.bezierCurveTo(x + width * 0.92, y - lift * 0.26, x + width * 0.15, y - lift * 0.20, x + width * 0.55, y);
+  ctx.quadraticCurveTo(x, y + lift * 0.07, x - width * 0.55, y);
+  ctx.fill();
+}
+
+function sparks(ctx: Canvas, x: number, y: number, t: number, color: string, spread: number, rise: number, count = 5) {
+  ctx.save();
+  const alpha = ctx.globalAlpha;
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    const p = loop(t * (0.85 + (i % 3) * 0.13) + i * 0.618);
+    ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+    dot(ctx, x + Math.sin(i * 12.7 + p * 4.5) * spread * p, y - rise * p, 1.6 + i % 3);
+  }
+  ctx.restore();
+}
+
+function fire(anchor: Anchor, size: number, color: string, raisedOnly = false): Effect {
+  return (ctx, pose) => {
+    const [x, y] = at(anchor, pose.frame);
+    const power = raisedOnly ? (pose.frame === 2 ? 0.45 + pose.raised * 0.55 : pose.frame === 1 ? 0.32 : 0) : 1;
+    if (power === 0) return;
+    glow(ctx, x, y - size * 0.37, size * 0.75, color, 0.65 * power);
+    ctx.save();
+    ctx.globalAlpha *= 0.88 * power;
+    flame(ctx, x, y, size * 0.22, size * power, pose.t, color);
+    flame(ctx, x - size * 0.20, y + 4, size * 0.12, size * 0.60 * power, pose.t + 2, color);
+    sparks(ctx, x, y, pose.t, color, size * 0.5, size * 1.32);
+    ctx.restore();
+  };
+}
+
+function blade(base: Anchor, tip: Anchor, color: string, strength: number): Effect {
+  return (ctx, { frame, t }) => {
+    const [x, y] = at(base, frame);
+    const [ex, ey] = at(tip, frame);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 11;
+    ctx.globalAlpha *= 0.33;
+    ctx.beginPath();
+    ctx.moveTo(mix(x, ex, 0.17), mix(y, ey, 0.17));
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    const alpha = ctx.globalAlpha;
+    for (let i = 0; i < 4; i++) {
+      const p = 0.19 + 0.8 * loop(i / 4 + t * 0.8);
+      const px = mix(x, ex, p);
+      const py = mix(y, ey, p);
+      ctx.globalAlpha = alpha * (0.3 + 0.52 * Math.sin(p * Math.PI));
+      flame(ctx, px, py, strength * 0.19, strength * (0.58 + 0.5 * pulse(t * 7 + i)), t + i, color);
+    }
+    ctx.restore();
+    sparks(ctx, ex, ey, t, color, 55, strength * 1.5);
+  };
+}
+
+function wisps(ctx: Canvas, t: number, x: number, width: number, y: number, rise: number, color: string, speed: number) {
+  ctx.save();
+  const alpha = ctx.globalAlpha;
+  ctx.fillStyle = color;
+  for (let i = 0; i < 9; i++) {
+    const p = loop(t * speed + i * 0.618);
+    const side = i % 2 === 0 ? -1 : 1;
+    const distance = width * (0.58 + 0.42 * pulse(i * 3.6 + p * 3));
+    const px = x + side * (distance + 40 * p);
+    const py = y - rise * p - (i % 3) * 24;
+    const curve = side * (17 + 17 * Math.sin(t * 3.2 + i));
+    const length = 35 + (i % 4) * 12;
+    const thickness = 5 + (i % 4) * 2;
+    ctx.globalAlpha = alpha * Math.sin(p * Math.PI) * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(px - curve - side * 24, py + length);
+    ctx.bezierCurveTo(px + curve, py + length * 0.46, px - curve, py - length * 0.28, px + curve + side * 21, py - length);
+    ctx.bezierCurveTo(px - curve + thickness, py - length * 0.19, px + curve + thickness, py + length * 0.55, px - curve - side * 24, py + length);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+const rising = (x: number, width: number, y: number, height: number, color: string, speed: number): Effect =>
+  (ctx, { t }) => wisps(ctx, t, x, width, y, height, color, speed);
+
+function smoke(x: number, y: number, spread: number, color: string): Effect {
+  return (ctx, { t }) => {
+    for (let i = 0; i < 5; i++) {
+      const p = loop(t * 0.43 + i / 5);
+      const side = i % 2 ? 1 : -1;
+      glow(ctx, x + side * (spread + 41 * Math.sin(p * 4 + i)), y - 385 * p,
+        34 + 69 * p, color, 0.44 * Math.sin(p * Math.PI), 1.56);
+    }
+  };
+}
+
+function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.19);
+  ctx.strokeStyle = '#ff8eae';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 3; i++) {
+    const angle = t * 2.8 + i * TAU / 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+  glow(ctx, x, y, size * 1.8, color, 0.72);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 32, size / 32);
+  ctx.rotate(0.16 * Math.sin(t * 2.5));
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-20, 11);
+  ctx.bezierCurveTo(-45, -24, -19, -41, 5, -35);
+  ctx.bezierCurveTo(35, -36, 39, -1, 19, 12);
+  ctx.lineTo(14, 29);
+  ctx.lineTo(-14, 29);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1b1429';
+  ctx.beginPath();
+  ctx.ellipse(-13, -5, 9, 6, 0.24, 0, TAU);
+  ctx.ellipse(12, -5, 9, 6, -0.24, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 3);
+  ctx.lineTo(-4, 12);
+  ctx.lineTo(4, 12);
+  ctx.fill();
+  ctx.fillRect(-8, 23, 2, 7);
+  ctx.fillRect(0, 23, 2, 7);
+  ctx.fillRect(8, 23, 2, 7);
+  ctx.restore();
+}
+
+function skullFire(x: number, y: number, size: number, color: string, phase = 0): Effect {
+  return (ctx, { t }) => {
+    const angle = t * 2 + phase;
+    const px = x + 18 * Math.sin(angle * 0.83);
+    const py = y + 24 * Math.cos(angle);
+    ctx.save();
+    ctx.globalAlpha *= 0.8;
+    flame(ctx, px - size * 0.15, py - size * 0.28, size * 0.74, size * 1.9, t + phase, color);
+    skull(ctx, px, py, size, color, t + phase);
+    ctx.restore();
+    sparks(ctx, px, py, t + phase, color, size * 1.4, size * 2.8);
+  };
+}
+
+function bolt(ctx: Canvas, x: number, y: number, ex: number, ey: number, t: number, weight: number) {
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let i = 1; i < 7; i++) {
+    const p = i / 7;
+    ctx.lineTo(mix(x, ex, p) + Math.sin(t * 30 + i * 15.4) * weight, mix(y, ey, p) + Math.cos(t * 26 + i * 7.2) * weight);
+  }
+  ctx.lineTo(ex, ey);
+  ctx.strokeStyle = '#866bff';
+  ctx.lineWidth = 13;
+  ctx.stroke();
+  ctx.strokeStyle = '#e0ecff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
+
+type Glyph = (ctx: Canvas, t: number, index: number) => void;
+function orbit(glyph: Glyph, count: number, rx: number, ry: number, y: number, speed: number, front: boolean): Effect {
+  return (ctx, { t }) => {
+    for (let i = 0; i < count; i++) {
+      const a = t * speed + i * TAU / count;
+      const depth = Math.sin(a);
+      if ((depth >= 0) !== front) continue;
+      const scale = 1 + depth * 0.21;
+      ctx.save();
+      ctx.translate(400 + rx * Math.cos(a), y + ry * depth + 27 * Math.sin(t * 2 + i * 2.9));
+      ctx.scale(scale, scale);
+      ctx.rotate(0.42 * Math.sin(a * 2 + i));
+      glyph(ctx, t, i);
+      ctx.restore();
+    }
+  };
+}
+
+const bone: Glyph = (ctx) => {
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = '#f1dec4';
+  ctx.fillRect(-5, -18, 10, 36);
+  dot(ctx, -5, -17, 6);
+  dot(ctx, 5, -17, 6);
+  dot(ctx, -5, 17, 6);
+  dot(ctx, 5, 17, 6);
+};
+
+const note: Glyph = (ctx, t, i) => {
+  ctx.fillStyle = '#b9ffcd';
+  ctx.fillRect(2, -24, 3, 28);
+  ctx.beginPath();
+  ctx.ellipse(-2, 5, 8, 5, -0.48, 0, TAU);
+  ctx.moveTo(4, -24);
+  ctx.quadraticCurveTo(21, -15 - 4 * Math.sin(t * 3 + i), 11, -6);
+  ctx.quadraticCurveTo(14, -14, 4, -16);
+  ctx.fill();
+};
+
+const card: Glyph = (ctx, t, i) => {
+  ctx.scale(0.18 + 0.82 * Math.cos(t * 2.2 + i * 1.7), 1);
+  ctx.fillStyle = '#30224e';
+  ctx.strokeStyle = '#ffe892';
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(-13, -21, 26, 42);
+  ctx.strokeRect(-13, -21, 26, 42);
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(6, 0);
+  ctx.lineTo(0, 12);
+  ctx.lineTo(-6, 0);
+  ctx.closePath();
+  ctx.stroke();
+};
+
+const bat: Glyph = (ctx, t, i) => {
+  const flap = 17 * Math.sin(t * 13 + i * 2.3);
+  ctx.fillStyle = '#291022';
+  ctx.strokeStyle = '#e26997';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-5, -3);
+  ctx.quadraticCurveTo(-17, flap - 10, -34, flap);
+  ctx.quadraticCurveTo(-23, flap + 3, -19, 10);
+  ctx.quadraticCurveTo(-9, 1, 0, 10);
+  ctx.quadraticCurveTo(9, 1, 19, 10);
+  ctx.quadraticCurveTo(23, flap + 3, 34, flap);
+  ctx.quadraticCurveTo(17, flap - 10, 5, -3);
+  ctx.lineTo(5, -10);
+  ctx.lineTo(0, -6);
+  ctx.lineTo(-5, -10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+};
+
+function snow(ctx: Canvas, { t }: FighterIdlePose) {
+  for (let i = 0; i < 24; i++) {
+    const p = loop(t * (0.16 + i % 4 * 0.023) + i * 0.618);
+    const x = 400 + (i % 2 ? 1 : -1) * (116 + (i * 37) % 217) + Math.sin(t * 1.8 + i) * 26;
+    const y = 130 + 650 * p;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(t * (i % 2 ? 0.72 : -0.68) + i);
+    ctx.globalAlpha *= 0.8 * Math.sin(p * Math.PI);
+    ctx.fillStyle = i % 3 === 0 ? cyan : '#edfaff';
+    if (i % 3 === 0) {
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(6, -1);
+      ctx.lineTo(0, 13);
+      ctx.lineTo(-5, 0);
+      ctx.fill();
+    } else {
+      dot(ctx, 0, 0, 2 + i % 4);
+    }
+    ctx.restore();
+  }
+}
+
+const thunderHands: Track = [[311, 508], [257, 470], [244, 378], [311, 508]];
+function overheadLightning(ctx: Canvas, { frame, t, raised }: FighterIdlePose) {
+  if (frame !== 2) return;
+  const [x, y] = at(thunderHands, frame);
+  ctx.globalAlpha *= 0.35 + raised * (0.36 + 0.25 * pulse(t * 22));
+  bolt(ctx, x, y, x - 87 + 20 * Math.sin(t * 7), 30, t, 29);
+  bolt(ctx, x - 37, y - 162, x + 17, 99, t + 1.2, 15);
+}
+
+function perimeterLightning(ctx: Canvas, { t }: FighterIdlePose) {
+  for (let i = 0; i < 3; i++) {
+    const a = t * 2.5 + i * TAU / 3;
+    ctx.save();
+    ctx.globalAlpha *= 0.24 + 0.63 * pulse(t * 11 + i);
+    bolt(ctx, 400 + 280 * Math.cos(a), 443 + 199 * Math.sin(a),
+      400 + 280 * Math.cos(a + 0.69), 443 + 199 * Math.sin(a + 0.69), t + i, 17);
+    ctx.restore();
+  }
+}
+
+function demonShadow(ctx: Canvas, { t, raised }: FighterIdlePose) {
+  const height = 1 + raised * 0.31;
+  const sway = Math.sin(t * 2) * 20;
+  glow(ctx, 280, 370 - raised * 90, 270 + raised * 48, purple, 0.68);
+  ctx.translate(282 + sway, 674);
+  ctx.scale(1 + raised * 0.16, height);
+  const mist = ctx.createLinearGradient(0, -525, 0, 0);
+  mist.addColorStop(0, '#1b0b31');
+  mist.addColorStop(0.67, '#201133e8');
+  mist.addColorStop(1, '#20113300');
+  ctx.fillStyle = mist;
+  const edge = ctx.createLinearGradient(0, -525, 0, -29);
+  edge.addColorStop(0, '#bd79ef');
+  edge.addColorStop(0.65, '#9e61c8a8');
+  edge.addColorStop(1, '#9e61c800');
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-225, -8);
+  ctx.quadraticCurveTo(-244, -251, -170, -324);
+  ctx.quadraticCurveTo(-117, -370, -69, -363);
+  ctx.quadraticCurveTo(-152, -448, -120, -522);
+  ctx.quadraticCurveTo(-99, -456, -44, -446);
+  ctx.quadraticCurveTo(0, -467, 44, -446);
+  ctx.quadraticCurveTo(99, -456, 120, -522);
+  ctx.quadraticCurveTo(152, -448, 69, -363);
+  ctx.quadraticCurveTo(215, -371, 230, -177);
+  ctx.quadraticCurveTo(237, -65, 200, -8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e3a5ff';
+  ctx.beginPath();
+  ctx.moveTo(-56, -405);
+  ctx.lineTo(-16, -387);
+  ctx.lineTo(-39, -390);
+  ctx.moveTo(56, -405);
+  ctx.lineTo(16, -387);
+  ctx.lineTo(39, -390);
+  ctx.fill();
+}
+
+function ghostCopies(ctx: Canvas, { t, frame }: FighterIdlePose, sheet: HTMLImageElement) {
+  ctx.save();
+  const alpha = ctx.globalAlpha;
+  for (let i = 0; i < 2; i++) {
+    const p = pulse(t * 2.8 + i * Math.PI);
+    const side = i ? 1 : -1;
+    ctx.globalAlpha = alpha * 0.43 * p;
+    const ghostFrame = (frame + i + 1) % 4;
+    ctx.drawImage(sheet, ghostFrame * IDLE_CELL, 0, IDLE_CELL, IDLE_CELL,
+      side * (100 + p * 52), -34 - p * 24, IDLE_CELL, IDLE_CELL);
+  }
+  ctx.restore();
+}
+
+function web(ctx: Canvas, { t }: FighterIdlePose) {
+  ctx.translate(390, 395);
+  ctx.rotate(Math.sin(t * 1.2) * 0.07);
+  ctx.globalAlpha *= 0.28 + 0.62 * pulse(t * 2.4);
+  ctx.strokeStyle = '#dfb9ff';
+  ctx.lineWidth = 3.2;
+  const strands = 10;
+  const radius = 350;
+  for (let i = 0; i < strands; i++) {
+    const a = i * TAU / strands;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(radius * Math.cos(a), radius * Math.sin(a));
+    ctx.stroke();
+  }
+  for (let ring = 1; ring <= 5; ring++) {
+    const r = radius * ring / 5;
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    for (let i = 0; i < strands; i++) {
+      const a = (i + 0.5) * TAU / strands;
+      const b = (i + 1) * TAU / strands;
+      ctx.quadraticCurveTo(r * 0.70 * Math.cos(a), r * 0.70 * Math.sin(a), r * Math.cos(b), r * Math.sin(b));
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+}
+
+function waves(ctx: Canvas, { t }: FighterIdlePose, front: boolean) {
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const p = loop(t * 0.66 + i / 3);
+    const x = (front ? 438 : 295) + 90 * p;
+    const y = (front ? 738 : 624) + p * 58;
+    const span = (front ? 180 : 223) + 30 * p;
+    const crest = (front ? 54 : 143) * (1 - 0.66 * p);
+    ctx.save();
+    ctx.globalAlpha *= Math.sin(p * Math.PI) * 0.77;
+    ctx.beginPath();
+    ctx.moveTo(x - span, y);
+    ctx.bezierCurveTo(x - span * 0.55, y + 44, x + span * 0.27, y + 13, x + span * 0.43, y - crest * 0.63);
+    ctx.bezierCurveTo(x + span * 0.64, y - crest, x + span, y - crest, x + span, y - crest * 0.54);
+    ctx.quadraticCurveTo(x + span * 0.77, y - crest * 0.78, x + span * 0.68, y - crest * 0.29);
+    ctx.strokeStyle = '#278ed3';
+    ctx.lineWidth = 17;
+    ctx.stroke();
+    ctx.strokeStyle = '#9bf5ff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function bubbles(ctx: Canvas, { t }: FighterIdlePose, anchor: Anchor, frame: FighterIdlePose['frame'], around: boolean) {
+  const [x, y] = at(anchor, frame);
+  ctx.strokeStyle = '#70ffbc';
+  for (let i = 0; i < (around ? 12 : 5); i++) {
+    const p = loop(t * (0.56 + i % 3 * 0.14) + i * 0.618);
+    const px = x + (around ? (i % 2 ? 1 : -1) * (127 + (i * 17) % 173) : 0) + Math.sin(p * 7 + i) * 28;
+    const py = y - p * (around ? 270 + i % 4 * 50 : 94);
+    const r = 7 + i % 5 * 2;
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, p * 6) * (p > 0.84 ? (1 - p) / 0.16 : 1);
+    ctx.lineWidth = 2.5;
+    if (p <= 0.84) {
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, TAU);
+      ctx.fillStyle = '#32c78a33';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#d1ffe8';
+      dot(ctx, px - r / 3, py - r / 2, 2);
+    } else {
+      ctx.fillStyle = green;
+      for (let j = 0; j < 5; j++) {
+        const a = j * TAU / 5 + i;
+        const dist = r + (p - 0.84) * 93;
+        dot(ctx, px + Math.cos(a) * dist, py + Math.sin(a) * dist, 2.6);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+const flask: Track = [[524, 469], [548, 405], [564, 343], [531, 446]];
+const eye: Track = [[402, 217], [402, 217], [402, 218], [401, 217]];
+const staff: Track = [[555, 241], [551, 242], [549, 242], [550, 242]];
+
+// Tracks measure each packed 800px cell, before the renderer's horizontal correction.
+const auras: Partial<Record<FighterId, Aura>> = {
+  'knight-of-night': {
+    front: [(ctx, pose) => shieldAura(ctx, pose, pose.frame === 2 ? 611 : 598, pose.frame === 2 ? 417 : 436)],
+  },
+  'dragon-king-black': {
+    front: [fire([[693, 383], [749, 385], [716, 383], [704, 383]], 105, '#ff5050')],
+  },
+  'crimson-warrior': {
+    front: [blade([[406, 478], [406, 479], [406, 478], [406, 480]],
+      [[710, 267], [708, 257], [703, 255], [714, 269]], ember, 65)],
+  },
+  'night-reaper': { behind: [skullFire(366, 137, 33, '#c493ff')] },
+  'hollow-knight': {
+    front: [
+      blade([[307, 553], [312, 562], [312, 464], [315, 564]],
+        [[573, 646], [561, 642], [600, 397], [576, 646]], '#9a80ff', 53),
+      halo([[314, 345], [289, 305], [298, 278], [311, 318]], 58, '#a79aff', 0.34, 0.9),
+    ],
+  },
+  'wraith-samurai': {
+    behind: [halo([423, 463], 311, purple, 0.74), rising(400, 315, 760, 490, '#c98cff', 0.57)],
+  },
+  'hell-mage': {
+    front: [fire([[349, 406], [348, 378], [258, 281], [330, 390]], 129, '#dc55ff', true)],
+  },
+  'abyss-lord': {
+    behind: [halo([406, 511], 330, '#fc4926', 0.48), fire([88, 675], 173, ember), fire([690, 741], 174, ember), fire([226, 582], 120, ember)],
+    front: [blade([528, 477], [[732, 223], [730, 221], [737, 219], [730, 221]], '#ff5629', 72)],
+  },
+  'bone-king': {
+    behind: [orbit(bone, 6, 310, 128, 465, 1.18, false)],
+    front: [orbit(bone, 6, 310, 128, 465, 1.18, true)],
+  },
+  'ice-queen': {
+    behind: [halo([416, 478], 318, '#6ed9ff', 0.84), rising(408, 315, 735, 370, '#9feaff', 0.36)],
+    front: [snow],
+  },
+  'thunder-lord': {
+    behind: [halo([406, 416], 292, '#7955ff', 0.52), perimeterLightning],
+    front: [overheadLightning],
+  },
+  'lava-fiend': {
+    front: [
+      fire([[227, 354], [232, 332], [230, 321], [228, 354]], 89, ember),
+      fire([[171, 520], [171, 502], [175, 492], [171, 520]], 76, ember),
+      fire([[570, 546], [585, 580], [584, 577], [571, 547]], 70, '#ff7935'),
+      fire([[338, 629], [334, 631], [338, 633], [338, 629]], 75, '#ff7935'),
+    ],
+  },
+  'shadow-summoner': {
+    behind: [rising(390, 278, 742, 464, '#a464d3', 0.42), demonShadow],
+  },
+  'storm-ranger': {
+    behind: [skullFire(120, 358, 41, '#64ff8d'), skullFire(747, 365, 41, '#64ff8d', Math.PI)],
+  },
+  'wolf-of-night': {
+    behind: [halo([405, 482], 315, '#2df5a3', 0.68), rising(395, 324, 778, 548, green, 1.14)],
+    front: [(ctx, { t }) => sparks(ctx, 600, 632, t, green, 172, 249, 11)],
+  },
+  'blood-moon-werewolf': {
+    behind: [halo([411, 460], 325, '#db2349', 0.7), smoke(411, 770, 256, '#d22651'),
+      rising(411, 302, 775, 552, '#f24263', 0.56)],
+  },
+  // The gunner has a timing entry. Its crows already live in the sheet.
+  'black-crow-gunner': {},
+  'death-poet': {
+    behind: [orbit(note, 8, 312, 138, 431, 1.23, false)],
+    front: [
+      orbit(note, 8, 312, 138, 431, 1.23, true),
+      (ctx, { frame, t }) => {
+        const [x, y] = at(eye, frame);
+        glow(ctx, x, y, 15, '#71ff99', 0.63 + 0.25 * pulse(t * 5), 0.6);
+        ctx.strokeStyle = '#b5ffd2';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x - 15, y - 5, x - 38, y - 11 + 9 * Math.sin(t * 7));
+        ctx.stroke();
+      },
+    ],
+  },
+  'shadowless-ninja': {
+    behind: [halo([410, 446], 302, '#6a70ce', 0.65), smoke(405, 752, 264, '#5458b0'),
+      ghostCopies, rising(393, 312, 747, 447, '#7d87ce', 0.52)],
+  },
+  'twin-fang-assassin': {
+    behind: [rising(410, 322, 717, 390, '#ff6858', 1.6)],
+    front: [
+      (ctx, { t }) => {
+        sparks(ctx, 608, 567, t * 1.72, '#ff9872', 131, 167, 8);
+        sparks(ctx, 254, 631, t * 1.72 + 0.5, '#ff9872', 153, 199, 8);
+      },
+    ],
+  },
+  'vampire-prince': {
+    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 14, 324, 156, 341, 1.05, false),
+      orbit(bat, 10, 269, 131, 482, -1.27, false)],
+    front: [orbit(bat, 10, 269, 131, 482, -1.27, true)],
+  },
+  'spider-queen': { behind: [halo([390, 395], 342, '#9c60ce', 0.58), web] },
+  'ghost-ship-captain': {
+    behind: [halo([368, 551], 291, '#3caae6', 0.63), (ctx, pose) => waves(ctx, pose, false)],
+    front: [(ctx, pose) => waves(ctx, pose, true)],
+  },
+  'poison-brewer': {
+    behind: [halo([418, 525], 277, '#43d79c', 0.58), (ctx, pose) => bubbles(ctx, pose, [409, 763], pose.frame, true)],
+    front: [(ctx, pose) => bubbles(ctx, pose, flask, pose.frame, false)],
+  },
+  'night-healer': {
+    behind: [halo([396, 398], 318, gold, 0.83), rising(392, 314, 727, 481, '#ffdf86', 0.48)],
+    front: [halo([666, 276], 52, '#ffe4a2', 0.64, 1)],
+  },
+  'beast-tamer': {
+    front: [halo(staff, 72, gold, 0.82, 1),
+      (ctx, { frame, t }) => {
+        const [x, y] = at(staff, frame);
+        glow(ctx, x, y, 23, '#fff5bd', 0.84);
+        sparks(ctx, x, y, t, '#ffe498', 37, 84);
+      }],
+  },
+  'star-seer': {
+    behind: [orbit(card, 8, 302, 111, 472, 1.67, false)],
+    front: [orbit(card, 8, 302, 111, 472, 1.67, true)],
+  },
+  'dark-phoenix': {
+    behind: [halo([400, 416], 303, '#8454ff', 0.52),
+      (ctx, { t }) => {
+        sparks(ctx, 158, 461, t, '#b487ff', 94, 196, 8);
+        sparks(ctx, 644, 461, t + 0.6, '#b487ff', 94, 196, 8);
+      }],
+    front: [blade([352, 566], [[655, 675], [660, 676], [659, 676], [657, 676]], '#ba72ff', 49)],
+  },
+};
+
+export function fighterAura(id: FighterId) {
+  return auras[id];
+}
+
+export function drawFighterAura(ctx: Canvas, effects: readonly Effect[] | undefined, pose: FighterIdlePose, sheet: HTMLImageElement) {
+  if (!effects) return;
+  for (const effect of effects) {
+    ctx.save();
+    effect(ctx, pose, sheet);
+    ctx.restore();
+  }
+}
+
+import type { FighterId } from './fightConfig';
+
+export const IDLE_CELL = 800;
+type Frame = 0 | 1 | 2 | 3;
+type Beat = readonly [frame: Frame, ms: number];
+type Timing = {
+  beats: readonly Beat[];
+  x?: readonly [number, number, number, number];
+};
+
+const cycle = (ms: number): readonly Beat[] => [[0, ms], [1, ms], [2, ms], [3, ms]];
+const unchanged = { beats: cycle(200) };
+
+// Indexes refer to cells from left to right. Short return beats keep the rest pose
+// from lingering twice when the first and last cells are nearly identical.
+const timings: Record<FighterId, Timing> = {
+  'moon-blade': unchanged,
+  'demon-hunter': unchanged,
+  'knight-of-night': { beats: [[0, 380], [1, 300], [2, 300], [1, 300], [3, 220]] },
+  'dragon-king-black': { beats: [[0, 360], [1, 310], [2, 370], [1, 310], [3, 210]] },
+  'crimson-warrior': { beats: cycle(230) },
+  'night-reaper': { beats: cycle(240) },
+  'hollow-knight': { beats: [[0, 350], [1, 320], [2, 290], [3, 320]], x: [0, -3, 0, 4] },
+  'wraith-samurai': { beats: [[0, 360], [2, 310], [0, 260], [1, 370], [3, 240]] },
+  'hell-mage': { beats: [[0, 360], [1, 300], [2, 400], [3, 310]] },
+  'abyss-lord': { beats: [[0, 360], [1, 160], [2, 300], [1, 160], [3, 240]] },
+  'bone-king': { beats: [[0, 390], [1, 330], [2, 360], [3, 340], [1, 250]] },
+  'ice-queen': { beats: cycle(270) },
+  'thunder-lord': { beats: [[0, 310], [1, 240], [2, 390], [1, 240], [3, 180]] },
+  'lava-fiend': { beats: cycle(230) },
+  'shadow-summoner': { beats: [[0, 330], [1, 180], [2, 400], [3, 300]] },
+  'storm-ranger': { beats: cycle(235) },
+  'wolf-of-night': { beats: cycle(240) },
+  'blood-moon-werewolf': { beats: cycle(245) },
+  'black-crow-gunner': { beats: [[0, 400], [1, 260], [2, 240], [3, 280]] },
+  'death-poet': { beats: cycle(245) },
+  'shadowless-ninja': { beats: cycle(235) },
+  'twin-fang-assassin': { beats: [[0, 360], [1, 290], [2, 310], [1, 290], [3, 160]] },
+  'vampire-prince': { beats: cycle(245) },
+  'spider-queen': { beats: cycle(285) },
+  'ghost-ship-captain': { beats: [[0, 400], [1, 320], [2, 300], [1, 320], [3, 220]] },
+  'poison-brewer': { beats: cycle(235) },
+  'night-healer': { beats: [[0, 300], [1, 260], [2, 320], [3, 260], [1, 230]] },
+  'beast-tamer': { beats: cycle(240) },
+  'star-seer': { beats: cycle(240) },
+  'dark-phoenix': { beats: [[0, 320], [1, 150], [2, 270], [1, 150], [3, 200]] },
+};
+
+const idleLoops = Object.fromEntries(
+  Object.entries(timings).map(([id, timing]) => [
+    id, { ...timing, duration: timing.beats.reduce((sum, [, ms]) => sum + ms, 0) },
+  ]),
+) as Record<FighterId, Timing & { duration: number }>;
+
+export function fighterIdlePose(id: FighterId, now: number, flip: boolean) {
+  const { beats, duration, x } = idleLoops[id];
+  const phase = now + (flip ? duration / 2 : 0);
+  let elapsed = ((phase % duration) + duration) % duration;
+  let index = 0;
+  while (elapsed >= beats[index][1]) {
+    elapsed -= beats[index][1];
+    index++;
+  }
+  const frame = beats[index][0];
+  const previous = beats[(index + beats.length - 1) % beats.length][0];
+  const entry = Math.min(1, elapsed / 115);
+  const blend = entry * entry * (3 - 2 * entry);
+  return {
+    frame,
+    x: x?.[frame] ?? 0,
+    t: phase / 1000,
+    // The raised-hand effects can ease in and out across cell boundaries.
+    raised: (previous === 2 ? 1 - blend : 0) + (frame === 2 ? blend : 0),
+  };
+}
+
+export type FighterIdlePose = ReturnType<typeof fighterIdlePose>;
+
+
+ succeeded in 337ms:
+# Idle effects: dev brief
+
+Game: fight game idle pose (`src/games/fight/`). Sheets: `public/assets/fighters/idle/<id>.webp`, 3200x800, 4 frames of 800x800, feet aligned. Loader and draw: `fighterArt.ts` (`drawFighter` idle branch, `animateFighterIdle`). Used by the arena, the picker (`FightDisplay.tsx`) and the size lineup (`FighterLineup.tsx`).
+
+## What to build
+1. Per-fighter idle timing in one table: frame order (may repeat or drop frames), ms per frame, optional per-frame x offset to stop the body sliding, optional short crossfade if it looks smoother without ghosting. "ขยับไวไป" = slower.
+2. Procedural effects layer (new file, e.g. `fighterAura.ts`): drawn in code behind and/or in front of the sprite, moving continuously (smooth at 60fps, not tied to the 4 frames). Reusable primitives (aura glow, flames, wisps, sparks, orbiting objects, lightning, snow/ice, smoke) plus one spec per fighter. Anchors (blade, spear tip, hand, eye, shoulders, staff head) are in 800-cell coordinates and may differ per frame: LOOK at the sheet to get them right. `fx/<id>.jpg` (4 x 512 tiles on black) may be reused as texture where it helps.
+3. Picker and lineup must repaint often enough for effects to be smooth (about 30fps is fine); arena already repaints.
+4. A preview page `tools_anim/idle_preview.html` (served by vite dev, never in the build) that draws fighters through the real `drawFighter(..., 'idle')`, large, with names, for a fixed time given by `?t=<ms>&from=<index>&count=<n>`, so a tester can screenshot it headless.
+
+## Rules
+- No squash/stretch/mesh warp of the sprite. Effects must be clearly visible but never hide the face or the character design.
+- Effects follow `flip` and scale with the character size. Keep the existing fallback when a sheet is missing.
+- Keep it cheap: two fighters at 60fps and 30 in the picker without jank. No new dependencies. No per-frame allocation of canvases; avoid heavy shadowBlur per particle.
+- Do not commit. Do not touch files outside `src/games/fight/`, `tools_anim/`, `docs/idle/`. `src/games/mathmonsters/LocalDuel.tsx` has someone else's changes.
+- `npm run typecheck` and `npm run build` must pass.
+
+## Requests from the owner (every line is an acceptance criterion; Thai, verbatim)
+- knight-of-night อัศวินรัติกาล : เพิ่มออร่าที่โล่แบบขยับไปมา แขนข้างมือดาบขยับไวไป
+- dragon-king-black ราชันมังกรดำ : ขยับปีกช้าลงหน่อย ปลายหอกให้เปลวไฟขยับไปมา
+- crimson-warrior นักรบเพลิงชาด : ออร่าดาบขอเพิ่มอีกหน่อย
+- night-reaper ยมทูตเคียวราตรี : เพิ่มออร่าหัวกะโหลกบนหัว
+- hollow-knight อัศวินวิญญาณเกราะเปล่า : ผ้าคลุมขยับ ดาบขยับเร็วไปและให้เปลวไฟที่ดาบขยับ เกราะไหล่มีออร่านิดหน่อย ตัวละครไม่ต้องเลื่อนไปข้างหน้า
+- wraith-samurai ซามูไรวิญญาณ : ดาบฟันลงมาถึงแค่ด้านหน้าพอไม่ต้องลงข้างล่างและช้าลงหน่อย เพิ่มแสงออร่ารอบตัว
+- hell-mage จอมเวทเพลิงนรก : ตอนยกมือเพิ่มเพลิงนรกที่มือ และมือขยับไวไป
+- abyss-lord จอมมารอเวจี : ปีกขยับขึ้นลงพอไม่ต้องพับมาข้างหลังมันไม่สมูท ดาบเพิ่มเปลวไฟลุกไปมา รอบตัวมีเปลวไฟลุก
+- bone-king ราชันโครงกระดูก : ขยับไวไปลดลง และรอบๆตัวขอมีกระดูกขยับไปมา
+- ice-queen ราชินีเหมันต์ : รอบตัวมีเกล็ดน้ำแข็งและหิมะลอยไปมา และมีออร่าหนาวเย็น
+- thunder-lord เจ้าแห่งอัสนี : รอบตัวมีสายฟ้าวิ่งไปมา ตอนยกมือขึ้นให้มีสายฟ้าพุ่งขึ้นฟ้า
+- lava-fiend อสูรลาวา : เกราะส่วนอื่นมีเปลวไฟมากกว่านี้
+- shadow-summoner ผู้อัญเชิญเงา : ให้ข้างหลังมีเงาปีศาจเป็นออร่า ตอนยกมือออร่าเงาใหญ่ขึ้น
+- storm-ranger พรานเงาพายุ : มีลูกไฟหัวกะโหลกสีเขียว 2 หัว ลอยอยู่ข้างๆ
+- wolf-of-night เจ้าหมาป่าราตรี : เพิ่มออร่าสีเขียวพุ่งรอบตัว
+- blood-moon-werewolf มนุษย์หมาป่าจันทร์แดง : มีออร่าสีเลือดลอยขึ้นรอบตัว
+- black-crow-gunner มือปืนอีกาดำ : ให้ปืนขยับนิดหน่อย (new art may arrive separately; do the timing)
+- death-poet กวีมรณะ : ออร่าที่ตาขยับได้ และรอบตัวมีตัวโน้ตมรณะลอยไปมา
+- shadowless-ninja นินจาไร้เงา : ให้มีออร่าเงา และเงานินจาจางๆ หายๆ (ghost copies of the ninja fading in and out)
+- twin-fang-assassin นักฆ่าเขี้ยวคู่ : มือขยับไวไป ทำออร่าให้รู้สึกว่องไว
+- vampire-prince เจ้าชายแวมไพร์ : เพิ่มขนาดฝูงค้างคาว (a bigger swarm)
+- spider-queen ราชินีแมงมุม : เบื้องหลังมีออร่า ใยแมงมุมจางๆ เข้มๆ (web fading faint/strong)
+- ghost-ship-captain กัปตันเรือ : ขยับไวไป และเพิ่มออร่าคลื่นทะเล
+- poison-brewer นักปรุงพิษ : เพิ่มออร่าฟองพิษลอยแตกรอบตัว
+- night-healer เอลฟ์หมอจันทรา : ปีกขยับไวไป และขอเพิ่มแสงออร่าสีทอง
+- beast-tamer เอลฟ์นักเลี้ยงสัตว์ : หัวคทาเพิ่มแสง ให้เสือขยับนิดหน่อย (new art may arrive separately; do the staff light)
+- star-seer เอลฟ์โหรดารา : ให้ไพ่หมุนรอบตัว (cards orbiting, passing behind and in front)
+- dark-phoenix ฟีนิกซ์ : ปีกขยับดูสมูทหน่อย และดาบมีออร่า
+- moon-blade, demon-hunter: no request; keep as they are.
+
+## Report
+Write `docs/idle/fx-dev.md`: per fighter what was done (one line), and anything that needs new art instead of code.
+
+# Idle effects: test report
+
+Evidence: all 10 shots (p01..p10) opened. Judged from the shots only. Timing requests (slower or faster motion) can only be judged from frame spacing, so they are noted where visible.
+
+- knight-of-night: FAIL - no visible shield aura in any column; the shield looks like the plain sprite (its red cracks are artwork) - add a large bright red/crimson pulsing glow plus wisps on the shield face, roughly 1.5x the shield size, anchored to the shield centre.
+- dragon-king-black: PASS
+- crimson-warrior: FAIL - sword aura is almost invisible, only a few tiny embers near the tip, and the columns barely differ - add a thick orange glow along the whole blade plus bigger flame tongues and embers rising from the edge.
+- night-reaper: PASS
+- hollow-knight: FAIL - no clearly visible flame on the sword (the purple glow is the artwork) and no noticeable shoulder aura; the cloak is the only thing that moves - add bigger violet/blue flame licks along the blade, and a visible glow on both shoulder pauldrons.
+- wraith-samurai: FAIL - the aura is good, but column t=1030 still shows the blade swung down to hip level and pointing down-forward. The request was for the cut to stop at the front, not go down - drop or replace that frame so the blade stays at or above the horizontal.
+- hell-mage: PASS
+- abyss-lord: PASS
+- bone-king: PASS
+- ice-queen: PASS
+- thunder-lord: PASS
+- lava-fiend: PASS
+- shadow-summoner: PASS
+- storm-ranger: PASS
+- wolf-of-night: PASS
+- blood-moon-werewolf: PASS
+- black-crow-gunner: PASS
+- death-poet: PASS
+- shadowless-ninja: PASS
+- twin-fang-assassin: PASS
+- vampire-prince: FAIL - the bats are tiny thin pink outlines, so the swarm does not read as bigger than before - draw about 2x larger, filled dark bats (some with a red rim), more of them, flying in wider arcs, some in front of the body.
+- spider-queen: PASS
+- ghost-ship-captain: PASS
+- poison-brewer: FAIL - the bubbles are tiny, thin rings that are hard to see, and no pop is visible - make them 2-3x bigger and brighter with a filled glow, and add a visible pop burst (ring or sparkle) when they burst.
+- night-healer: PASS
+- beast-tamer: PASS
+- star-seer: PASS
+- dark-phoenix: FAIL - the sword aura is not noticeable; the purple blade glow is the artwork and the columns do not change along the blade - add a bright violet glow along the whole blade with flame/wisps rising from it, anchored to the blade.
+
+Moon-blade and demon-hunter (no request) were not graded.
+
+Count: 28 graded, 21 PASS, 7 FAIL (knight-of-night, crimson-warrior, hollow-knight, wraith-samurai, vampire-prince, poison-brewer, dark-phoenix).
+
+// Contact sheets of the idle pose: node tools_anim/idle_shots.mjs  (vite dev must be on :5174)
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const BASE = 'http://localhost:5174';
+const OUT = 'docs/idle/fx-shots';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--remote-debugging-port=9333',
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'idle-'))}`, `${BASE}/tools_anim/idle_preview.html?count=0`]);
+let page;
+for (let i = 0; i < 60 && !page; i++) {
+  await sleep(500);
+  const list = await fetch('http://127.0.0.1:9333/json').then((r) => r.json()).catch(() => []);
+  page = list.find((t) => t.type === 'page' && t.url.startsWith(BASE));
+}
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let next = 0;
+const waiting = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m); };
+const run = (expression) => new Promise((resolve, reject) => {
+  waiting.set(++next, (m) => (m.result.exceptionDetails ? reject(new Error(JSON.stringify(m.result.exceptionDetails))) : resolve(m.result.result.value)));
+  ws.send(JSON.stringify({ id: next, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+});
+
+// Same placement as idle_preview.html, composed in one canvas: 3 fighters per sheet, 6 times per row.
+const sheets = await run(`(async () => {
+  const art = await import('/src/games/fight/fighterArt.ts');
+  const { FIGHTER_IDS } = await import('/src/games/fight/fightConfig.ts');
+  const framing = await import('/src/games/fight/fighterFraming.ts');
+  const { IDLE_CELL } = await import('/src/games/fight/fighterIdleTiming.ts');
+  const missing = [];
+  for (const id of FIGHTER_IDS) if (!(await art.loadFighterIdle(id))) missing.push(id);
+  if (missing.length) throw new Error('no idle art: ' + missing);
+  const times = [0, 330, 640, 810, 1030, 1350], W = 480, H = 460, unit = 0.49, out = [];
+  const cell = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const c = cell.getContext('2d');
+  for (let s = 0; s * 3 < FIGHTER_IDS.length; s++) {
+    const sheet = Object.assign(document.createElement('canvas'), { width: W * times.length, height: H * 3 });
+    const g = sheet.getContext('2d');
+    g.fillStyle = '#1c1729'; g.fillRect(0, 0, sheet.width, sheet.height);
+    FIGHTER_IDS.slice(s * 3, s * 3 + 3).forEach((id, row) => times.forEach((t, col) => {
+      const natural = framing.fighterIdleBounds(id, framing.FIGHTER_FRAMING[id].stature);
+      const height = unit * framing.POSE_CELL / natural.width;
+      const x = (W - IDLE_CELL * unit) / 2 - natural.x * height + 80 * unit;
+      c.clearRect(0, 0, W, H);
+      art.drawFighter(c, id, x, H - 26, height, t, false, 'idle');
+      g.drawImage(cell, col * W, row * H);
+      g.fillStyle = '#fff'; g.font = '16px sans-serif';
+      g.fillText('#' + (s * 3 + row) + ' ' + id + ' t=' + t, col * W + 8, row * H + 20);
+    }));
+    out.push(sheet.toDataURL('image/jpeg', 0.9));
+  }
+  return out;
+})()`);
+
+mkdirSync(OUT, { recursive: true });
+sheets.forEach((url, i) => writeFileSync(`${OUT}/p${String(i + 1).padStart(2, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64')));
+console.log('wrote', sheets.length, 'sheets');
+edge.kill();
+process.exit(0);
+
+
+ succeeded in 1831ms:
+
+
+    Directory: C:\Project\MathMonstersWeb\docs\idle
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        12/11/2026   8:30 PM                fx-shots                                                             
+-a----        12/11/2026   5:52 PM          84544 dev1.log                                                             
+-a----        12/11/2026   5:52 PM           1272 dev1.md                                                              
+-a----        12/11/2026   5:55 PM         211741 dev2.log                                                             
+-a----        12/11/2026   5:55 PM           1374 dev2.md                                                              
+-a----        12/11/2026   5:50 PM           1454 dev3.log                                                             
+-a----        12/11/2026   8:15 PM           7705 fx-brief.md                                                          
+-a----        12/11/2026   8:27 PM            855 fx-dev-final.md                                                      
+-a----        12/11/2026   8:27 PM         453767 fx-dev.log                                                           
+-a----        12/11/2026   8:27 PM           3998 fx-dev.md                                                            
+-a----        12/11/2026   8:33 PM            892 fx-fix1-brief.md                                                     
+-a----        12/11/2026   8:33 PM              0 fx-fix1-final.md                                                     
+-a----        12/11/2026   8:33 PM           1422 fx-fix1.log                                                          
+-a----        12/11/2026   8:31 PM           1198 fx-test-brief.md                                                     
+-a----        12/11/2026   8:31 PM           6386 fx-test-round0-bad-shots.md                                          
+-a----        12/11/2026   8:33 PM           2626 fx-test-round1.md                                                    
+-a----        12/11/2026   8:33 PM           1089 fx-test.log                                                          
+-a----        12/11/2026   8:33 PM           2626 fx-test.md                                                           
+-a----        12/11/2026   7:36 PM         121246 test1-final.log                                                      
+-a----        12/11/2026   7:36 PM           1335 test1-final.md                                                       
+-a----        12/11/2026   6:45 PM         147320 test1.log                                                            
+-a----        12/11/2026   6:45 PM           2245 test1.md                                                             
+-a----        12/11/2026   7:35 PM           1374 test2-final.log                                                      
+-a----        12/11/2026   7:34 PM           2571 test2-final.md                                                       
+-a----        12/11/2026   6:43 PM           2626 test2.log                                                            
+{
+  "name": "math-monsters-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.469.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "node --version; python -c 'import PIL; print(PIL.__version__)'; git check-ignore docs/idle/fx-shots/p01.jpg" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'shieldAura|function orbit|function bat|function bubbles|function blade' src/games/fight/fighterAura.ts; rg -n 'FIGHTER_IDS' src/games/fight/fightConfig.ts; Get-ChildItem docs/idle/fx-shots | Select-Object Name,Length; curl.exe -s -o NUL -w '%{http_code}' http://localhost:5174/tools_anim/idle_preview.html" in C:\Project\MathMonstersWeb
+ exited 1 in 400ms:
+v26.13.1
+13.0.0
+
+ succeeded in 525ms:
+101:function blade(base: Anchor, tip: Anchor, color: string, strength: number): Effect {
+166:function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+246:function orbit(glyph: Glyph, count: number, rx: number, ry: number, y: number, speed: number, front: boolean): Effect {
+474:function bubbles(ctx: Canvas, { t }: FighterIdlePose, anchor: Anchor, frame: FighterIdlePose['frame'], around: boolean) {
+512:    front: [(ctx, pose) => shieldAura(ctx, pose, pose.frame === 2 ? 611 : 598, pose.frame === 2 ? 417 : 436)],
+228:export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];
+
+200Name    Length
+----    ------
+p01.jpg 419256
+p02.jpg 428102
+p03.jpg 503518
+p04.jpg 460006
+p05.jpg 462860
+p06.jpg 524527
+p07.jpg 423204
+p08.jpg 561854
+p09.jpg 455367
+p10.jpg 495764
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$lines=Get-Content src/games/fight/fighterAura.ts; $lines[148..282]; Get-Content src/games/fight/fighterArt.ts | Select-String -Pattern '"'Aura|idlePose|IDLE_CELL' -Context 3; rg -n \""'^  '"'[a-z-]+':\" src/games/fight/fightConfig.ts" in C:\Project\MathMonstersWeb
+ succeeded in 411ms:
+  ctx.restore();
+}
+
+const rising = (x: number, width: number, y: number, height: number, color: string, speed: number): Effect =>
+  (ctx, { t }) => wisps(ctx, t, x, width, y, height, color, speed);
+
+function smoke(x: number, y: number, spread: number, color: string): Effect {
+  return (ctx, { t }) => {
+    for (let i = 0; i < 5; i++) {
+      const p = loop(t * 0.43 + i / 5);
+      const side = i % 2 ? 1 : -1;
+      glow(ctx, x + side * (spread + 41 * Math.sin(p * 4 + i)), y - 385 * p,
+        34 + 69 * p, color, 0.44 * Math.sin(p * Math.PI), 1.56);
+    }
+  };
+}
+
+function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.19);
+  ctx.strokeStyle = '#ff8eae';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 3; i++) {
+    const angle = t * 2.8 + i * TAU / 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+  glow(ctx, x, y, size * 1.8, color, 0.72);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 32, size / 32);
+  ctx.rotate(0.16 * Math.sin(t * 2.5));
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-20, 11);
+  ctx.bezierCurveTo(-45, -24, -19, -41, 5, -35);
+  ctx.bezierCurveTo(35, -36, 39, -1, 19, 12);
+  ctx.lineTo(14, 29);
+  ctx.lineTo(-14, 29);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1b1429';
+  ctx.beginPath();
+  ctx.ellipse(-13, -5, 9, 6, 0.24, 0, TAU);
+  ctx.ellipse(12, -5, 9, 6, -0.24, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 3);
+  ctx.lineTo(-4, 12);
+  ctx.lineTo(4, 12);
+  ctx.fill();
+  ctx.fillRect(-8, 23, 2, 7);
+  ctx.fillRect(0, 23, 2, 7);
+  ctx.fillRect(8, 23, 2, 7);
+  ctx.restore();
+}
+
+function skullFire(x: number, y: number, size: number, color: string, phase = 0): Effect {
+  return (ctx, { t }) => {
+    const angle = t * 2 + phase;
+    const px = x + 18 * Math.sin(angle * 0.83);
+    const py = y + 24 * Math.cos(angle);
+    ctx.save();
+    ctx.globalAlpha *= 0.8;
+    flame(ctx, px - size * 0.15, py - size * 0.28, size * 0.74, size * 1.9, t + phase, color);
+    skull(ctx, px, py, size, color, t + phase);
+    ctx.restore();
+    sparks(ctx, px, py, t + phase, color, size * 1.4, size * 2.8);
+  };
+}
+
+function bolt(ctx: Canvas, x: number, y: number, ex: number, ey: number, t: number, weight: number) {
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let i = 1; i < 7; i++) {
+    const p = i / 7;
+    ctx.lineTo(mix(x, ex, p) + Math.sin(t * 30 + i * 15.4) * weight, mix(y, ey, p) + Math.cos(t * 26 + i * 7.2) * weight);
+  }
+  ctx.lineTo(ex, ey);
+  ctx.strokeStyle = '#866bff';
+  ctx.lineWidth = 13;
+  ctx.stroke();
+  ctx.strokeStyle = '#e0ecff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
+
+type Glyph = (ctx: Canvas, t: number, index: number) => void;
+function orbit(glyph: Glyph, count: number, rx: number, ry: number, y: number, speed: number, front: boolean): Effect {
+  return (ctx, { t }) => {
+    for (let i = 0; i < count; i++) {
+      const a = t * speed + i * TAU / count;
+      const depth = Math.sin(a);
+      if ((depth >= 0) !== front) continue;
+      const scale = 1 + depth * 0.21;
+      ctx.save();
+      ctx.translate(400 + rx * Math.cos(a), y + ry * depth + 27 * Math.sin(t * 2 + i * 2.9));
+      ctx.scale(scale, scale);
+      ctx.rotate(0.42 * Math.sin(a * 2 + i));
+      glyph(ctx, t, i);
+      ctx.restore();
+    }
+  };
+}
+
+const bone: Glyph = (ctx) => {
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = '#f1dec4';
+  ctx.fillRect(-5, -18, 10, 36);
+  dot(ctx, -5, -17, 6);
+  dot(ctx, 5, -17, 6);
+  dot(ctx, -5, 17, 6);
+  dot(ctx, 5, 17, 6);
+};
+
+const note: Glyph = (ctx, t, i) => {
+  ctx.fillStyle = '#b9ffcd';
+  ctx.fillRect(2, -24, 3, 28);
+  ctx.beginPath();
+  ctx.ellipse(-2, 5, 8, 5, -0.48, 0, TAU);
+  ctx.moveTo(4, -24);
+  ctx.quadraticCurveTo(21, -15 - 4 * Math.sin(t * 3 + i), 11, -6);
+  ctx.quadraticCurveTo(14, -14, 4, -16);
+  ctx.fill();
+};
+
+
+  import { FIGHTERS, FIGHTER_IDS, type FighterId } from './fightConfig';
+  import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds, fighterPoseBounds, type FighterPose } from 
+'./fighterFraming';
+> import { drawFighterAura, fighterAura } from './fighterAura';
+> import { fighterIdlePose, IDLE_CELL } from './fighterIdleTiming';
+  
+  const portraitUrl = (id: FighterId) => `/assets/fighters/${id}.webp`;
+  
+  }
+  
+  export function loadFighterIdle(id: FighterId) {
+>   const asset = { src: idleUrl(id), cell: IDLE_CELL };
+    // เธเธฃเธฑเนเธเธเนเธญเธเธญเธฒเธเนเธซเธฅเธ”เธเธฅเธฒเธ”เธเธฑเนเธงเธเธฃเธฒเธง: 
+เธฅเธญเธเนเธซเธกเนเธซเธเธถเนเธเธเธฃเธฑเนเธเนเธ—เธเธเธฒเธฃเธเนเธฒเธเน€เธเนเธเธเธฒเธเธเธดเนเธ
+    const first = requestImage(asset);
+    // เธเธเน€เธฃเธตเธขเธเธเธฃเนเธญเธกเธเธฑเธเธ•เนเธญเธเนเธเนเธเธฒเธฃเธฅเธญเธเนเธซเธกเนเธ•เธฑเธงเน€เธ”เ
+ธตเธขเธงเธเธฑเธ เนเธกเนเธเธฑเนเธเธ•เธฑเธงเธซเธฅเธฑเธเธ—เธฑเธเธ•เธฑเธงเธ—เธตเนเนเธซเธฅเธ”เธชเธณเน€เธฃเนเธ
+    ctx.translate(x, footY);
+    if (flip) ctx.scale(-1, 1);
+    if (idle) {
+>     const idlePose = fighterIdlePose(id, now, flip);
+>     const aura = fighterAura(id);
+      const bounds = fighterIdleBounds(id, bodyHeight);
+      const unit = bounds.width / POSE_CELL;
+>     ctx.translate(bounds.x + (idlePose.x - 80) * unit, bounds.y - 160 * unit);
+      ctx.scale(unit, unit);
+      ctx.shadowBlur = 0;
+>     drawFighterAura(ctx, aura?.behind, idlePose, idle);
+>     if (!aura?.behind && !aura?.front) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 16;
+      }
+>     const sourceX = idlePose.frame * IDLE_CELL;
+>     ctx.drawImage(idle, sourceX, 0, IDLE_CELL, IDLE_CELL, 0, 0, IDLE_CELL, IDLE_CELL);
+      ctx.shadowBlur = 0;
+>     drawFighterAura(ctx, aura?.front, idlePose, idle);
+      if (flash > 0) {
+        ctx.globalAlpha *= flash;
+        ctx.filter = 'brightness(0) invert(1)';
+>       ctx.drawImage(idle, sourceX, 0, IDLE_CELL, IDLE_CELL, 0, 0, IDLE_CELL, IDLE_CELL);
+      }
+      ctx.restore();
+      return;
+44:  'moon-blade': {
+50:  'knight-of-night': {
+56:  'dragon-king-black': {
+62:  'crimson-warrior': {
+68:  'night-reaper': {
+74:  'hollow-knight': {
+80:  'wraith-samurai': {
+86:  'hell-mage': {
+92:  'abyss-lord': {
+98:  'bone-king': {
+104:  'ice-queen': {
+110:  'thunder-lord': {
+116:  'lava-fiend': {
+122:  'shadow-summoner': {
+128:  'storm-ranger': {
+134:  'wolf-of-night': {
+140:  'blood-moon-werewolf': {
+146:  'black-crow-gunner': {
+152:  'death-poet': {
+158:  'shadowless-ninja': {
+164:  'twin-fang-assassin': {
+170:  'vampire-prince': {
+176:  'spider-queen': {
+182:  'ghost-ship-captain': {
+188:  'poison-brewer': {
+194:  'night-healer': {
+200:  'beast-tamer': {
+206:  'demon-hunter': {
+212:  'star-seer': {
+218:  'dark-phoenix': {
+234:  'moon-blade': ['basic'],
+235:  'knight-of-night': ['basic'],
+236:  'crimson-warrior': ['basic'],
+237:  'night-reaper': ['skill'],
+238:  'hollow-knight': ['basic'],
+239:  'lava-fiend': ['skill'],
+240:  'blood-moon-werewolf': ['basic'],
+241:  'shadowless-ninja': ['basic'],
+242:  'twin-fang-assassin': ['basic', 'skill'],
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$lines=Get-Content src/games/fight/fighterAura.ts; $lines[281..325]; Get-Content -Encoding UTF8 -Tail 10 CLAUDE.md; Get-Content -Raw AGENTS.md' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from PIL import Image, ImageDraw
+from pathlib import Path
+import tempfile, shutil
+ref = Path(tempfile.mkdtemp(prefix='mathmonsters-fx-'))
+print(ref)
+shutil.copytree('docs/idle/fx-shots', ref/'before')
+for name in ['knight-of-night','crimson-warrior','hollow-knight','wraith-samurai','dark-phoenix','vampire-prince','poison-brewer']:
+    source = Image.open(f'public/assets/fighters/idle/{name}.webp').convert('RGBA')
+    img = Image.new('RGB',(1600,400),'#201a2f')
+    for i in range(4):
+        frame = source.crop((i*800,0,(i+1)*800,800)).resize((400,400))
+        img.paste(frame,(i*400,0),frame)
+    d=ImageDraw.Draw(img)
+    for i in range(4):
+        for j in range(0,400,25):
+            for k in range(0,400,25):
+                d.point((i*400+j,k), fill='#fff')
+            if j%50==0:
+                d.text((i*400+j,0),str(j*2),fill='#fff')
+                d.text((i*400,j),str(j*2),fill='#fff')
+    img.save(ref/f'{name}.png')
+'@ | python -" in C:\Project\MathMonstersWeb
+ succeeded in 265ms:
+};
+
+const card: Glyph = (ctx, t, i) => {
+  ctx.scale(0.18 + 0.82 * Math.cos(t * 2.2 + i * 1.7), 1);
+  ctx.fillStyle = '#30224e';
+  ctx.strokeStyle = '#ffe892';
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(-13, -21, 26, 42);
+  ctx.strokeRect(-13, -21, 26, 42);
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(6, 0);
+  ctx.lineTo(0, 12);
+  ctx.lineTo(-6, 0);
+  ctx.closePath();
+  ctx.stroke();
+};
+
+const bat: Glyph = (ctx, t, i) => {
+  const flap = 17 * Math.sin(t * 13 + i * 2.3);
+  ctx.fillStyle = '#291022';
+  ctx.strokeStyle = '#e26997';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-5, -3);
+  ctx.quadraticCurveTo(-17, flap - 10, -34, flap);
+  ctx.quadraticCurveTo(-23, flap + 3, -19, 10);
+  ctx.quadraticCurveTo(-9, 1, 0, 10);
+  ctx.quadraticCurveTo(9, 1, 19, 10);
+  ctx.quadraticCurveTo(23, flap + 3, 34, flap);
+  ctx.quadraticCurveTo(17, flap - 10, 5, -3);
+  ctx.lineTo(5, -10);
+  ctx.lineTo(0, -6);
+  ctx.lineTo(-5, -10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+};
+
+function snow(ctx: Canvas, { t }: FighterIdlePose) {
+  for (let i = 0; i < 24; i++) {
+    const p = loop(t * (0.16 + i % 4 * 0.023) + i * 0.618);
+    const x = 400 + (i % 2 ? 1 : -1) * (116 + (i * 37) % 217) + Math.sin(t * 1.8 + i) * 26;
+    const y = 130 + 650 * p;
+    ctx.save();
+- `tools_anim/pack_dragon_atlas.py` — แยกภาพมังกรจากแอตลาส ImageGen โปร่งใส 4×4 (แถวละหนึ่งร่าง) แล้วแพ็กแอนิเมชัน 4 เฟรม (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) พรอมป์กับภาพอ้างอิงอยู่ใน `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` — เช็กสถานะ Sprite Sheet ของมอนสเตอร์ทุกร่างที่มีแอนิเมชัน (`python tools_anim/status.py`)
+
+## 5. กติกาประหยัด token (ใช้ทุกครั้งที่มีงานใหม่ ถ้าผู้ใช้สั่ง)
+- ก่อนเริ่มงานใหม่: archive session ทีม BA / dev / test ของงานเก่า (หรือสั่ง /compact) แล้วเปิดชุดใหม่ ไม่ใช้แชทเก่าต่อ
+- ทีม = sub session แยก: `ba` (วิเคราะห์) -> `dev` (เขียนโค้ด) -> `test` (เทสในเบราว์เซอร์) ใช้ haiku, effort medium, `use_worktree: false`
+- ทำต่อเนื่องอัตโนมัติ ไม่ต้องถามระหว่างขั้น: เปิด ba/dev/test ให้ครบตั้งแต่รอบที่ผู้ใช้สั่ง (ตัวที่ยังไม่ถึงคิวให้รอข้อความ) แล้วส่งงานต่อด้วย SendMessage เพราะแอปไม่ให้เปิด session ใหม่จากรอบที่ระบบปลุก
+- test เจอที่ผิด -> ส่งกลับ dev แก้แล้วเทสซ้ำ; test เจอที่ไม่ชัดเจน -> ส่งกลับ BA วิเคราะห์ใหม่
+- brief ให้สั้น ระบุไฟล์ + เกณฑ์ว่าเสร็จ ไม่เล่าประวัติยาว; ห้าม commit/deploy ถ้าผู้ใช้ไม่สั่ง
+- ไฟล์ที่ session อื่นแก้ค้างอยู่ ห้าม revert/commit รวม
+# Agent Instructions (Codex / OpenAI / Multi-Agent)
+
+Read and follow `CLAUDE.md` in this repository root as the single source of truth for:
+- Project architecture (`Math Monsters Web` at `c:\Project\MathMonstersWeb`)
+- Monster sprite sheet animation rules (Stage 1 = bouncy jelly; Stages 2โ€“4 = real 4-frame 2x2 sprite sheets; NO mesh warping)
+- `tools_anim/` pipeline (`animation_specs.json`, `process_sheet.py`, `watch_inbox.py`, `gen_sheet_api.py`, `status.py`)
+
+Always run `npm run typecheck` and `npm run build` after editing TypeScript/React files.
+
+
+ succeeded in 2068ms:
+C:\Users\PiiNzx\AppData\Local\Temp\mathmonsters-fx-zclgye08
+
+codex
+I’ve checked the source frames and confirmed which Wraith Samurai frame drops the blade below horizontal. I’ll remove that frame and use the artwork to track the shield, blades, and pauldrons through each pose.
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\src\games\fight\fighterAura.ts
+diff --git a/src/games/fight/fighterAura.ts b/src/games/fight/fighterAura.ts
+index 20983811f5eb7576b138ed011e0435f08a1e235f..dbba3a8aef65d581cef3e2571bb4a7a7c6e988c1
+--- a/src/games/fight/fighterAura.ts
++++ b/src/games/fight/fighterAura.ts
+@@ -126,6 +126,51 @@
+   };
+ }
+ 
++function blazingBlade(base: Anchor, tip: Anchor, color: string, accent: string, size: number): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(base, frame);
++    const [ex, ey] = at(tip, frame);
++    const alpha = ctx.globalAlpha;
++    const intensity = pulse(t * 6);
++    ctx.lineCap = 'round';
++    ctx.strokeStyle = color;
++    ctx.beginPath();
++    ctx.moveTo(x, y);
++    ctx.lineTo(ex, ey);
++    ctx.globalAlpha = alpha * (0.19 + 0.10 * intensity);
++    ctx.lineWidth = size * (0.97 + 0.17 * intensity);
++    ctx.stroke();
++    ctx.globalAlpha = alpha * (0.32 + 0.15 * intensity);
++    ctx.lineWidth = size * 0.60;
++    ctx.stroke();
++    ctx.strokeStyle = accent;
++    ctx.globalAlpha = alpha * 0.46;
++    ctx.lineWidth = size * 0.14;
++    ctx.stroke();
++
++    const length = Math.hypot(ex - x, ey - y);
++    const nx = (ey - y) / length;
++    const ny = (x - ex) / length;
++    for (let i = 0; i < 6; i++) {
++      const p = 0.13 + 0.84 * loop(i / 6 + t * 0.46);
++      const flicker = pulse(t * 9 + i * 2.4);
++      const edge = size * (0.08 + 0.17 * Math.sin(p * Math.PI));
++      ctx.globalAlpha = alpha * (0.62 + 0.29 * flicker);
++      flame(ctx, mix(x, ex, p) + nx * edge, mix(y, ey, p) + ny * edge,
++        size * (0.14 + 0.10 * flicker), size * (0.54 + 0.56 * flicker), t * 1.13 + i, color);
++    }
++    ctx.fillStyle = accent;
++    for (let i = 0; i < 12; i++) {
++      const p = loop(t * (0.75 + i % 4 * 0.09) + i * 0.618);
++      const along = 0.18 + 0.80 * loop(i * 0.382);
++      const drift = size * (0.22 + p * 0.35);
++      ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
++      dot(ctx, mix(x, ex, along) + nx * drift + 12 * Math.sin(p * 5 + i),
++        mix(y, ey, along) + ny * drift - p * size * 1.6, 3.2 + i % 3 * 1.4);
++    }
++  };
++}
++
+ function wisps(ctx: Canvas, t: number, x: number, width: number, y: number, rise: number, color: string, speed: number) {
+   ctx.save();
+   const alpha = ctx.globalAlpha;
+@@ -163,22 +208,51 @@
+   };
+ }
+ 
+-function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+-  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+-  ctx.save();
+-  ctx.translate(x, y);
+-  ctx.rotate(-0.19);
+-  ctx.strokeStyle = '#ff8eae';
+-  ctx.lineWidth = 4;
+-  for (let i = 0; i < 3; i++) {
+-    const angle = t * 2.8 + i * TAU / 3;
++const shieldCenter: Track = [[599, 422], [599, 422], [613, 396], [599, 422]];
++
++function shieldAura(ctx: Canvas, { frame, t }: FighterIdlePose) {
++  const [x, y] = at(shieldCenter, frame);
++  const swell = pulse(t * 4.2);
++  const alpha = ctx.globalAlpha;
++  ctx.translate(x + 7 * Math.sin(t * 3), y + 15 * Math.cos(t * 3));
++  ctx.rotate(-0.17);
++  glow(ctx, 0, 0, 124 + 12 * swell, '#ff1746', 0.55 + 0.24 * swell, 2.35);
++  glow(ctx, 10, 0, 84, '#ff5174', 0.32 + 0.16 * swell, 2.1);
++  ctx.lineCap = 'round';
++  for (let i = 0; i < 5; i++) {
++    const p = loop(t * 0.73 + i / 5);
++    const side = i % 2 ? -1 : 1;
++    const px = side * (52 + 28 * Math.sin(p * Math.PI)) + 13 * Math.sin(p * 7 + i);
++    const py = 215 - p * 415;
++    ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+     ctx.beginPath();
+-    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
++    ctx.moveTo(px * 0.82, py + 58);
++    ctx.bezierCurveTo(px + side * 29, py + 39, px - side * 24, py - 14, px, py - 43);
++    ctx.strokeStyle = '#ff2959';
++    ctx.lineWidth = 18;
++    ctx.stroke();
++    ctx.strokeStyle = '#ffadc0';
++    ctx.lineWidth = 5;
+     ctx.stroke();
+   }
+-  ctx.restore();
+ }
+ 
++function pauldronAura(anchor: Track): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(anchor, frame);
++    const shimmer = pulse(t * 5 + x);
++    glow(ctx, x, y, 68 + 10 * shimmer, '#8c79ff', 0.70 + 0.18 * shimmer, 0.79);
++    ctx.globalAlpha *= 0.72 + 0.21 * shimmer;
++    ctx.strokeStyle = '#c4d8ff';
++    ctx.lineWidth = 4.5;
++    ctx.lineCap = 'round';
++    const phase = t * 2.2;
++    ctx.beginPath();
++    ctx.ellipse(x, y, 51, 29, -0.25, phase, phase + 1.30);
++    ctx.stroke();
++  };
++}
++
+ function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+   glow(ctx, x, y, size * 1.8, color, 0.72);
+   ctx.save();
+
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\src\games\fight\fighterAura.ts
+diff --git a/src/games/fight/fighterAura.ts b/src/games/fight/fighterAura.ts
+index 20983811f5eb7576b138ed011e0435f08a1e235f..a0f191aea4f8dae4dc13934517b23c6fce502f30
+--- a/src/games/fight/fighterAura.ts
++++ b/src/games/fight/fighterAura.ts
+@@ -126,6 +126,51 @@
+   };
+ }
+ 
++function blazingBlade(base: Anchor, tip: Anchor, color: string, accent: string, size: number): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(base, frame);
++    const [ex, ey] = at(tip, frame);
++    const alpha = ctx.globalAlpha;
++    const intensity = pulse(t * 6);
++    ctx.lineCap = 'round';
++    ctx.strokeStyle = color;
++    ctx.beginPath();
++    ctx.moveTo(x, y);
++    ctx.lineTo(ex, ey);
++    ctx.globalAlpha = alpha * (0.19 + 0.10 * intensity);
++    ctx.lineWidth = size * (0.97 + 0.17 * intensity);
++    ctx.stroke();
++    ctx.globalAlpha = alpha * (0.32 + 0.15 * intensity);
++    ctx.lineWidth = size * 0.60;
++    ctx.stroke();
++    ctx.strokeStyle = accent;
++    ctx.globalAlpha = alpha * 0.46;
++    ctx.lineWidth = size * 0.14;
++    ctx.stroke();
++
++    const length = Math.hypot(ex - x, ey - y);
++    const nx = (ey - y) / length;
++    const ny = (x - ex) / length;
++    for (let i = 0; i < 6; i++) {
++      const p = 0.13 + 0.84 * loop(i / 6 + t * 0.46);
++      const flicker = pulse(t * 9 + i * 2.4);
++      const edge = size * (0.08 + 0.17 * Math.sin(p * Math.PI));
++      ctx.globalAlpha = alpha * (0.62 + 0.29 * flicker);
++      flame(ctx, mix(x, ex, p) + nx * edge, mix(y, ey, p) + ny * edge,
++        size * (0.14 + 0.10 * flicker), size * (0.54 + 0.56 * flicker), t * 1.13 + i, color);
++    }
++    ctx.fillStyle = accent;
++    for (let i = 0; i < 12; i++) {
++      const p = loop(t * (0.75 + i % 4 * 0.09) + i * 0.618);
++      const along = 0.18 + 0.80 * loop(i * 0.382);
++      const drift = size * (0.22 + p * 0.35);
++      ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
++      dot(ctx, mix(x, ex, along) + nx * drift + 12 * Math.sin(p * 5 + i),
++        mix(y, ey, along) + ny * drift - p * size * 1.6, 3.2 + i % 3 * 1.4);
++    }
++  };
++}
++
+ function wisps(ctx: Canvas, t: number, x: number, width: number, y: number, rise: number, color: string, speed: number) {
+   ctx.save();
+   const alpha = ctx.globalAlpha;
+@@ -163,22 +208,51 @@
+   };
+ }
+ 
+-function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+-  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+-  ctx.save();
+-  ctx.translate(x, y);
+-  ctx.rotate(-0.19);
+-  ctx.strokeStyle = '#ff8eae';
+-  ctx.lineWidth = 4;
+-  for (let i = 0; i < 3; i++) {
+-    const angle = t * 2.8 + i * TAU / 3;
++const shieldCenter: Track = [[599, 422], [599, 422], [613, 396], [599, 422]];
++
++function shieldAura(ctx: Canvas, { frame, t }: FighterIdlePose) {
++  const [x, y] = at(shieldCenter, frame);
++  const swell = pulse(t * 4.2);
++  const alpha = ctx.globalAlpha;
++  ctx.translate(x + 7 * Math.sin(t * 3), y + 15 * Math.cos(t * 3));
++  ctx.rotate(-0.17);
++  glow(ctx, 0, 0, 124 + 12 * swell, '#ff1746', 0.55 + 0.24 * swell, 2.35);
++  glow(ctx, 10, 0, 84, '#ff5174', 0.32 + 0.16 * swell, 2.1);
++  ctx.lineCap = 'round';
++  for (let i = 0; i < 5; i++) {
++    const p = loop(t * 0.73 + i / 5);
++    const side = i % 2 ? -1 : 1;
++    const px = side * (52 + 28 * Math.sin(p * Math.PI)) + 13 * Math.sin(p * 7 + i);
++    const py = 215 - p * 415;
++    ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+     ctx.beginPath();
+-    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
++    ctx.moveTo(px * 0.82, py + 58);
++    ctx.bezierCurveTo(px + side * 29, py + 39, px - side * 24, py - 14, px, py - 43);
++    ctx.strokeStyle = '#ff2959';
++    ctx.lineWidth = 18;
++    ctx.stroke();
++    ctx.strokeStyle = '#ffadc0';
++    ctx.lineWidth = 5;
+     ctx.stroke();
+   }
+-  ctx.restore();
+ }
+ 
++function pauldronAura(anchor: Track): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(anchor, frame);
++    const shimmer = pulse(t * 5 + x);
++    glow(ctx, x, y, 68 + 10 * shimmer, '#8c79ff', 0.70 + 0.18 * shimmer, 0.79);
++    ctx.globalAlpha *= 0.72 + 0.21 * shimmer;
++    ctx.strokeStyle = '#c4d8ff';
++    ctx.lineWidth = 4.5;
++    ctx.lineCap = 'round';
++    const phase = t * 2.2;
++    ctx.beginPath();
++    ctx.ellipse(x, y, 51, 29, -0.25, phase, phase + 1.30);
++    ctx.stroke();
++  };
++}
++
+ function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+   glow(ctx, x, y, size * 1.8, color, 0.72);
+   ctx.save();
+@@ -298,21 +372,27 @@
+ };
+ 
+ const bat: Glyph = (ctx, t, i) => {
+-  const flap = 17 * Math.sin(t * 13 + i * 2.3);
+-  ctx.fillStyle = '#291022';
+-  ctx.strokeStyle = '#e26997';
+-  ctx.lineWidth = 2.2;
++  const flap = 23 * Math.sin(t * 13 + i * 2.3);
++  const size = 0.84 + i % 5 * 0.071;
++  ctx.scale(size, size);
++  ctx.fillStyle = '#160d1e';
++  ctx.strokeStyle = i % 3 === 0 ? '#ff6177' : '#96435e';
++  ctx.lineWidth = i % 3 === 0 ? 3.4 : 2.2;
++  ctx.lineJoin = 'round';
+   ctx.beginPath();
+-  ctx.moveTo(-5, -3);
+-  ctx.quadraticCurveTo(-17, flap - 10, -34, flap);
+-  ctx.quadraticCurveTo(-23, flap + 3, -19, 10);
+-  ctx.quadraticCurveTo(-9, 1, 0, 10);
+-  ctx.quadraticCurveTo(9, 1, 19, 10);
+-  ctx.quadraticCurveTo(23, flap + 3, 34, flap);
+-  ctx.quadraticCurveTo(17, flap - 10, 5, -3);
+-  ctx.lineTo(5, -10);
+-  ctx.lineTo(0, -6);
+-  ctx.lineTo(-5, -10);
++  ctx.moveTo(-9, -6);
++  ctx.quadraticCurveTo(-32, flap - 23, -65, flap - 7);
++  ctx.quadraticCurveTo(-45, flap - 4, -42, flap + 14);
++  ctx.quadraticCurveTo(-26, flap + 3, -21, 17);
++  ctx.quadraticCurveTo(-9, 12, 0, 22);
++  ctx.quadraticCurveTo(9, 12, 21, 17);
++  ctx.quadraticCurveTo(26, flap + 3, 42, flap + 14);
++  ctx.quadraticCurveTo(45, flap - 4, 65, flap - 7);
++  ctx.quadraticCurveTo(32, flap - 23, 9, -6);
++  ctx.lineTo(8, -18);
++  ctx.lineTo(2, -11);
++  ctx.lineTo(-2, -11);
++  ctx.lineTo(-8, -18);
+   ctx.closePath();
+   ctx.fill();
+   ctx.stroke();
+@@ -471,59 +551,81 @@
+   }
+ }
+ 
+-function bubbles(ctx: Canvas, { t }: FighterIdlePose, anchor: Anchor, frame: FighterIdlePose['frame'], around: boolean) {
++function bubbles(anchor: Anchor, around: boolean): Effect {
++  return (ctx, { t, frame }) => {
+   const [x, y] = at(anchor, frame);
+-  ctx.strokeStyle = '#70ffbc';
+-  for (let i = 0; i < (around ? 12 : 5); i++) {
++  const alpha = ctx.globalAlpha;
++  const popAt = 0.78;
++  for (let i = 0; i < (around ? 13 : 4); i++) {
+     const p = loop(t * (0.56 + i % 3 * 0.14) + i * 0.618);
+-    const px = x + (around ? (i % 2 ? 1 : -1) * (127 + (i * 17) % 173) : 0) + Math.sin(p * 7 + i) * 28;
+-    const py = y - p * (around ? 270 + i % 4 * 50 : 94);
+-    const r = 7 + i % 5 * 2;
+-    ctx.save();
+-    ctx.globalAlpha *= Math.min(1, p * 6) * (p > 0.84 ? (1 - p) / 0.16 : 1);
+-    ctx.lineWidth = 2.5;
+-    if (p <= 0.84) {
++    const rise = Math.min(p, popAt);
++    const offset = around ? (i % 2 ? 1 : -1) * (168 + (i * 31) % 170) : 20 + rise * 90;
++    const px = x + offset + Math.sin(rise * 7 + i) * 22;
++    const py = y - rise * (around ? 385 + i % 4 * 66 : 173);
++    const radius = (around ? 19 + i % 5 * 5 : 16 + i % 4 * 4) * (0.68 + rise * 0.41);
++    if (p <= popAt) {
++      ctx.globalAlpha = alpha * Math.min(1, p * 7);
++      const fill = ctx.createRadialGradient(px - radius * 0.3, py - radius * 0.35, 0, px, py, radius);
++      fill.addColorStop(0, '#ccffad');
++      fill.addColorStop(0.46, '#63ff91c9');
++      fill.addColorStop(1, '#0fba695c');
++      ctx.fillStyle = fill;
++      ctx.strokeStyle = '#a4ffb8';
++      ctx.lineWidth = 3.6;
+       ctx.beginPath();
+-      ctx.arc(px, py, r, 0, TAU);
+-      ctx.fillStyle = '#32c78a33';
++      ctx.arc(px, py, radius, 0, TAU);
+       ctx.fill();
+       ctx.stroke();
+-      ctx.fillStyle = '#d1ffe8';
+-      dot(ctx, px - r / 3, py - r / 2, 2);
++      ctx.fillStyle = '#efffe0';
++      dot(ctx, px - radius * 0.37, py - radius * 0.44, radius * 0.16);
+     } else {
+-      ctx.fillStyle = green;
+-      for (let j = 0; j < 5; j++) {
+-        const a = j * TAU / 5 + i;
+-        const dist = r + (p - 0.84) * 93;
+-        dot(ctx, px + Math.cos(a) * dist, py + Math.sin(a) * dist, 2.6);
++      const burst = (p - popAt) / (1 - popAt);
++      const radiusNow = radius + burst * 49;
++      ctx.globalAlpha = alpha * (1 - burst);
++      ctx.strokeStyle = '#b3ff97';
++      ctx.lineWidth = 5 * (1 - burst) + 1;
++      ctx.beginPath();
++      ctx.arc(px, py, radiusNow, 0, TAU);
++      ctx.stroke();
++      ctx.strokeStyle = '#deffb2';
++      ctx.lineCap = 'round';
++      ctx.beginPath();
++      for (let j = 0; j < 7; j++) {
++        const a = j * TAU / 7 + i;
++        const dx = Math.cos(a);
++        const dy = Math.sin(a);
++        ctx.moveTo(px + dx * (radiusNow + 5), py + dy * (radiusNow + 5));
++        ctx.lineTo(px + dx * (radiusNow + 20), py + dy * (radiusNow + 20));
+       }
++      ctx.stroke();
+     }
+-    ctx.restore();
+   }
++  };
+ }
+ 
+-const flask: Track = [[524, 469], [548, 405], [564, 343], [531, 446]];
++const flask: Track = [[536, 430], [547, 371], [565, 291], [542, 407]];
+ const eye: Track = [[402, 217], [402, 217], [402, 218], [401, 217]];
+ const staff: Track = [[555, 241], [551, 242], [549, 242], [550, 242]];
+ 
+ // Tracks measure each packed 800px cell, before the renderer's horizontal correction.
+ const auras: Partial<Record<FighterId, Aura>> = {
+   'knight-of-night': {
+-    front: [(ctx, pose) => shieldAura(ctx, pose, pose.frame === 2 ? 611 : 598, pose.frame === 2 ? 417 : 436)],
++    front: [shieldAura],
+   },
+   'dragon-king-black': {
+     front: [fire([[693, 383], [749, 385], [716, 383], [704, 383]], 105, '#ff5050')],
+   },
+   'crimson-warrior': {
+-    front: [blade([[406, 478], [406, 479], [406, 478], [406, 480]],
+-      [[710, 267], [708, 257], [703, 255], [714, 269]], ember, 65)],
++    front: [blazingBlade([[411, 472], [413, 470], [413, 469], [410, 471]],
++      [[714, 270], [707, 263], [703, 260], [716, 273]], '#ff741f', '#ffe19a', 88)],
+   },
+   'night-reaper': { behind: [skullFire(366, 137, 33, '#c493ff')] },
+   'hollow-knight': {
+     front: [
+-      blade([[307, 553], [312, 562], [312, 464], [315, 564]],
+-        [[573, 646], [561, 642], [600, 397], [576, 646]], '#9a80ff', 53),
+-      halo([[314, 345], [289, 305], [298, 278], [311, 318]], 58, '#a79aff', 0.34, 0.9),
++      blazingBlade([[314, 550], [309, 547], [313, 468], [313, 550]],
++        [[573, 652], [568, 647], [596, 392], [574, 651]], '#9977ff', '#c4ecff', 73),
++      pauldronAura([[306, 337], [291, 296], [296, 271], [303, 311]]),
++      pauldronAura([[517, 333], [534, 303], [536, 283], [533, 312]]),
+     ],
+   },
+   'wraith-samurai': {
+@@ -602,9 +704,9 @@
+     ],
+   },
+   'vampire-prince': {
+-    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 14, 324, 156, 341, 1.05, false),
+-      orbit(bat, 10, 269, 131, 482, -1.27, false)],
+-    front: [orbit(bat, 10, 269, 131, 482, -1.27, true)],
++    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 22, 373, 155, 374, 1.05, false),
++      orbit(bat, 12, 317, 150, 518, -1.27, false)],
++    front: [orbit(bat, 12, 317, 150, 518, -1.27, true)],
+   },
+   'spider-queen': { behind: [halo([390, 395], 342, '#9c60ce', 0.58), web] },
+   'ghost-ship-captain': {
+@@ -612,8 +714,8 @@
+     front: [(ctx, pose) => waves(ctx, pose, true)],
+   },
+   'poison-brewer': {
+-    behind: [halo([418, 525], 277, '#43d79c', 0.58), (ctx, pose) => bubbles(ctx, pose, [409, 763], pose.frame, true)],
+-    front: [(ctx, pose) => bubbles(ctx, pose, flask, pose.frame, false)],
++    behind: [halo([418, 525], 277, '#43d79c', 0.58), bubbles([409, 763], true)],
++    front: [bubbles(flask, false)],
+   },
+   'night-healer': {
+     behind: [halo([396, 398], 318, gold, 0.83), rising(392, 314, 727, 481, '#ffdf86', 0.48)],
+@@ -637,7 +739,7 @@
+         sparks(ctx, 158, 461, t, '#b487ff', 94, 196, 8);
+         sparks(ctx, 644, 461, t + 0.6, '#b487ff', 94, 196, 8);
+       }],
+-    front: [blade([352, 566], [[655, 675], [660, 676], [659, 676], [657, 676]], '#ba72ff', 49)],
++    front: [blazingBlade([366, 561], [[653, 675], [657, 675], [657, 675], [655, 675]], '#b14bff', '#ead5ff', 81)],
+   },
+ };
+ 
+
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\src\games\fight\fighterIdleTiming.ts
+diff --git a/src/games/fight/fighterAura.ts b/src/games/fight/fighterAura.ts
+index 20983811f5eb7576b138ed011e0435f08a1e235f..a0f191aea4f8dae4dc13934517b23c6fce502f30
+--- a/src/games/fight/fighterAura.ts
++++ b/src/games/fight/fighterAura.ts
+@@ -126,6 +126,51 @@
+   };
+ }
+ 
++function blazingBlade(base: Anchor, tip: Anchor, color: string, accent: string, size: number): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(base, frame);
++    const [ex, ey] = at(tip, frame);
++    const alpha = ctx.globalAlpha;
++    const intensity = pulse(t * 6);
++    ctx.lineCap = 'round';
++    ctx.strokeStyle = color;
++    ctx.beginPath();
++    ctx.moveTo(x, y);
++    ctx.lineTo(ex, ey);
++    ctx.globalAlpha = alpha * (0.19 + 0.10 * intensity);
++    ctx.lineWidth = size * (0.97 + 0.17 * intensity);
++    ctx.stroke();
++    ctx.globalAlpha = alpha * (0.32 + 0.15 * intensity);
++    ctx.lineWidth = size * 0.60;
++    ctx.stroke();
++    ctx.strokeStyle = accent;
++    ctx.globalAlpha = alpha * 0.46;
++    ctx.lineWidth = size * 0.14;
++    ctx.stroke();
++
++    const length = Math.hypot(ex - x, ey - y);
++    const nx = (ey - y) / length;
++    const ny = (x - ex) / length;
++    for (let i = 0; i < 6; i++) {
++      const p = 0.13 + 0.84 * loop(i / 6 + t * 0.46);
++      const flicker = pulse(t * 9 + i * 2.4);
++      const edge = size * (0.08 + 0.17 * Math.sin(p * Math.PI));
++      ctx.globalAlpha = alpha * (0.62 + 0.29 * flicker);
++      flame(ctx, mix(x, ex, p) + nx * edge, mix(y, ey, p) + ny * edge,
++        size * (0.14 + 0.10 * flicker), size * (0.54 + 0.56 * flicker), t * 1.13 + i, color);
++    }
++    ctx.fillStyle = accent;
++    for (let i = 0; i < 12; i++) {
++      const p = loop(t * (0.75 + i % 4 * 0.09) + i * 0.618);
++      const along = 0.18 + 0.80 * loop(i * 0.382);
++      const drift = size * (0.22 + p * 0.35);
++      ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
++      dot(ctx, mix(x, ex, along) + nx * drift + 12 * Math.sin(p * 5 + i),
++        mix(y, ey, along) + ny * drift - p * size * 1.6, 3.2 + i % 3 * 1.4);
++    }
++  };
++}
++
+ function wisps(ctx: Canvas, t: number, x: number, width: number, y: number, rise: number, color: string, speed: number) {
+   ctx.save();
+   const alpha = ctx.globalAlpha;
+@@ -163,22 +208,51 @@
+   };
+ }
+ 
+-function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+-  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+-  ctx.save();
+-  ctx.translate(x, y);
+-  ctx.rotate(-0.19);
+-  ctx.strokeStyle = '#ff8eae';
+-  ctx.lineWidth = 4;
+-  for (let i = 0; i < 3; i++) {
+-    const angle = t * 2.8 + i * TAU / 3;
++const shieldCenter: Track = [[599, 422], [599, 422], [613, 396], [599, 422]];
++
++function shieldAura(ctx: Canvas, { frame, t }: FighterIdlePose) {
++  const [x, y] = at(shieldCenter, frame);
++  const swell = pulse(t * 4.2);
++  const alpha = ctx.globalAlpha;
++  ctx.translate(x + 7 * Math.sin(t * 3), y + 15 * Math.cos(t * 3));
++  ctx.rotate(-0.17);
++  glow(ctx, 0, 0, 124 + 12 * swell, '#ff1746', 0.55 + 0.24 * swell, 2.35);
++  glow(ctx, 10, 0, 84, '#ff5174', 0.32 + 0.16 * swell, 2.1);
++  ctx.lineCap = 'round';
++  for (let i = 0; i < 5; i++) {
++    const p = loop(t * 0.73 + i / 5);
++    const side = i % 2 ? -1 : 1;
++    const px = side * (52 + 28 * Math.sin(p * Math.PI)) + 13 * Math.sin(p * 7 + i);
++    const py = 215 - p * 415;
++    ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+     ctx.beginPath();
+-    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
++    ctx.moveTo(px * 0.82, py + 58);
++    ctx.bezierCurveTo(px + side * 29, py + 39, px - side * 24, py - 14, px, py - 43);
++    ctx.strokeStyle = '#ff2959';
++    ctx.lineWidth = 18;
++    ctx.stroke();
++    ctx.strokeStyle = '#ffadc0';
++    ctx.lineWidth = 5;
+     ctx.stroke();
+   }
+-  ctx.restore();
+ }
+ 
++function pauldronAura(anchor: Track): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(anchor, frame);
++    const shimmer = pulse(t * 5 + x);
++    glow(ctx, x, y, 68 + 10 * shimmer, '#8c79ff', 0.70 + 0.18 * shimmer, 0.79);
++    ctx.globalAlpha *= 0.72 + 0.21 * shimmer;
++    ctx.strokeStyle = '#c4d8ff';
++    ctx.lineWidth = 4.5;
++    ctx.lineCap = 'round';
++    const phase = t * 2.2;
++    ctx.beginPath();
++    ctx.ellipse(x, y, 51, 29, -0.25, phase, phase + 1.30);
++    ctx.stroke();
++  };
++}
++
+ function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+   glow(ctx, x, y, size * 1.8, color, 0.72);
+   ctx.save();
+@@ -298,21 +372,27 @@
+ };
+ 
+ const bat: Glyph = (ctx, t, i) => {
+-  const flap = 17 * Math.sin(t * 13 + i * 2.3);
+-  ctx.fillStyle = '#291022';
+-  ctx.strokeStyle = '#e26997';
+-  ctx.lineWidth = 2.2;
++  const flap = 23 * Math.sin(t * 13 + i * 2.3);
++  const size = 0.84 + i % 5 * 0.071;
++  ctx.scale(size, size);
++  ctx.fillStyle = '#160d1e';
++  ctx.strokeStyle = i % 3 === 0 ? '#ff6177' : '#96435e';
++  ctx.lineWidth = i % 3 === 0 ? 3.4 : 2.2;
++  ctx.lineJoin = 'round';
+   ctx.beginPath();
+-  ctx.moveTo(-5, -3);
+-  ctx.quadraticCurveTo(-17, flap - 10, -34, flap);
+-  ctx.quadraticCurveTo(-23, flap + 3, -19, 10);
+-  ctx.quadraticCurveTo(-9, 1, 0, 10);
+-  ctx.quadraticCurveTo(9, 1, 19, 10);
+-  ctx.quadraticCurveTo(23, flap + 3, 34, flap);
+-  ctx.quadraticCurveTo(17, flap - 10, 5, -3);
+-  ctx.lineTo(5, -10);
+-  ctx.lineTo(0, -6);
+-  ctx.lineTo(-5, -10);
++  ctx.moveTo(-9, -6);
++  ctx.quadraticCurveTo(-32, flap - 23, -65, flap - 7);
++  ctx.quadraticCurveTo(-45, flap - 4, -42, flap + 14);
++  ctx.quadraticCurveTo(-26, flap + 3, -21, 17);
++  ctx.quadraticCurveTo(-9, 12, 0, 22);
++  ctx.quadraticCurveTo(9, 12, 21, 17);
++  ctx.quadraticCurveTo(26, flap + 3, 42, flap + 14);
++  ctx.quadraticCurveTo(45, flap - 4, 65, flap - 7);
++  ctx.quadraticCurveTo(32, flap - 23, 9, -6);
++  ctx.lineTo(8, -18);
++  ctx.lineTo(2, -11);
++  ctx.lineTo(-2, -11);
++  ctx.lineTo(-8, -18);
+   ctx.closePath();
+   ctx.fill();
+   ctx.stroke();
+@@ -471,59 +551,81 @@
+   }
+ }
+ 
+-function bubbles(ctx: Canvas, { t }: FighterIdlePose, anchor: Anchor, frame: FighterIdlePose['frame'], around: boolean) {
++function bubbles(anchor: Anchor, around: boolean): Effect {
++  return (ctx, { t, frame }) => {
+   const [x, y] = at(anchor, frame);
+-  ctx.strokeStyle = '#70ffbc';
+-  for (let i = 0; i < (around ? 12 : 5); i++) {
++  const alpha = ctx.globalAlpha;
++  const popAt = 0.78;
++  for (let i = 0; i < (around ? 13 : 4); i++) {
+     const p = loop(t * (0.56 + i % 3 * 0.14) + i * 0.618);
+-    const px = x + (around ? (i % 2 ? 1 : -1) * (127 + (i * 17) % 173) : 0) + Math.sin(p * 7 + i) * 28;
+-    const py = y - p * (around ? 270 + i % 4 * 50 : 94);
+-    const r = 7 + i % 5 * 2;
+-    ctx.save();
+-    ctx.globalAlpha *= Math.min(1, p * 6) * (p > 0.84 ? (1 - p) / 0.16 : 1);
+-    ctx.lineWidth = 2.5;
+-    if (p <= 0.84) {
++    const rise = Math.min(p, popAt);
++    const offset = around ? (i % 2 ? 1 : -1) * (168 + (i * 31) % 170) : 20 + rise * 90;
++    const px = x + offset + Math.sin(rise * 7 + i) * 22;
++    const py = y - rise * (around ? 385 + i % 4 * 66 : 173);
++    const radius = (around ? 19 + i % 5 * 5 : 16 + i % 4 * 4) * (0.68 + rise * 0.41);
++    if (p <= popAt) {
++      ctx.globalAlpha = alpha * Math.min(1, p * 7);
++      const fill = ctx.createRadialGradient(px - radius * 0.3, py - radius * 0.35, 0, px, py, radius);
++      fill.addColorStop(0, '#ccffad');
++      fill.addColorStop(0.46, '#63ff91c9');
++      fill.addColorStop(1, '#0fba695c');
++      ctx.fillStyle = fill;
++      ctx.strokeStyle = '#a4ffb8';
++      ctx.lineWidth = 3.6;
+       ctx.beginPath();
+-      ctx.arc(px, py, r, 0, TAU);
+-      ctx.fillStyle = '#32c78a33';
++      ctx.arc(px, py, radius, 0, TAU);
+       ctx.fill();
+       ctx.stroke();
+-      ctx.fillStyle = '#d1ffe8';
+-      dot(ctx, px - r / 3, py - r / 2, 2);
++      ctx.fillStyle = '#efffe0';
++      dot(ctx, px - radius * 0.37, py - radius * 0.44, radius * 0.16);
+     } else {
+-      ctx.fillStyle = green;
+-      for (let j = 0; j < 5; j++) {
+-        const a = j * TAU / 5 + i;
+-        const dist = r + (p - 0.84) * 93;
+-        dot(ctx, px + Math.cos(a) * dist, py + Math.sin(a) * dist, 2.6);
++      const burst = (p - popAt) / (1 - popAt);
++      const radiusNow = radius + burst * 49;
++      ctx.globalAlpha = alpha * (1 - burst);
++      ctx.strokeStyle = '#b3ff97';
++      ctx.lineWidth = 5 * (1 - burst) + 1;
++      ctx.beginPath();
++      ctx.arc(px, py, radiusNow, 0, TAU);
++      ctx.stroke();
++      ctx.strokeStyle = '#deffb2';
++      ctx.lineCap = 'round';
++      ctx.beginPath();
++      for (let j = 0; j < 7; j++) {
++        const a = j * TAU / 7 + i;
++        const dx = Math.cos(a);
++        const dy = Math.sin(a);
++        ctx.moveTo(px + dx * (radiusNow + 5), py + dy * (radiusNow + 5));
++        ctx.lineTo(px + dx * (radiusNow + 20), py + dy * (radiusNow + 20));
+       }
++      ctx.stroke();
+     }
+-    ctx.restore();
+   }
++  };
+ }
+ 
+-const flask: Track = [[524, 469], [548, 405], [564, 343], [531, 446]];
++const flask: Track = [[536, 430], [547, 371], [565, 291], [542, 407]];
+ const eye: Track = [[402, 217], [402, 217], [402, 218], [401, 217]];
+ const staff: Track = [[555, 241], [551, 242], [549, 242], [550, 242]];
+ 
+ // Tracks measure each packed 800px cell, before the renderer's horizontal correction.
+ const auras: Partial<Record<FighterId, Aura>> = {
+   'knight-of-night': {
+-    front: [(ctx, pose) => shieldAura(ctx, pose, pose.frame === 2 ? 611 : 598, pose.frame === 2 ? 417 : 436)],
++    front: [shieldAura],
+   },
+   'dragon-king-black': {
+     front: [fire([[693, 383], [749, 385], [716, 383], [704, 383]], 105, '#ff5050')],
+   },
+   'crimson-warrior': {
+-    front: [blade([[406, 478], [406, 479], [406, 478], [406, 480]],
+-      [[710, 267], [708, 257], [703, 255], [714, 269]], ember, 65)],
++    front: [blazingBlade([[411, 472], [413, 470], [413, 469], [410, 471]],
++      [[714, 270], [707, 263], [703, 260], [716, 273]], '#ff741f', '#ffe19a', 88)],
+   },
+   'night-reaper': { behind: [skullFire(366, 137, 33, '#c493ff')] },
+   'hollow-knight': {
+     front: [
+-      blade([[307, 553], [312, 562], [312, 464], [315, 564]],
+-        [[573, 646], [561, 642], [600, 397], [576, 646]], '#9a80ff', 53),
+-      halo([[314, 345], [289, 305], [298, 278], [311, 318]], 58, '#a79aff', 0.34, 0.9),
++      blazingBlade([[314, 550], [309, 547], [313, 468], [313, 550]],
++        [[573, 652], [568, 647], [596, 392], [574, 651]], '#9977ff', '#c4ecff', 73),
++      pauldronAura([[306, 337], [291, 296], [296, 271], [303, 311]]),
++      pauldronAura([[517, 333], [534, 303], [536, 283], [533, 312]]),
+     ],
+   },
+   'wraith-samurai': {
+@@ -602,9 +704,9 @@
+     ],
+   },
+   'vampire-prince': {
+-    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 14, 324, 156, 341, 1.05, false),
+-      orbit(bat, 10, 269, 131, 482, -1.27, false)],
+-    front: [orbit(bat, 10, 269, 131, 482, -1.27, true)],
++    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 22, 373, 155, 374, 1.05, false),
++      orbit(bat, 12, 317, 150, 518, -1.27, false)],
++    front: [orbit(bat, 12, 317, 150, 518, -1.27, true)],
+   },
+   'spider-queen': { behind: [halo([390, 395], 342, '#9c60ce', 0.58), web] },
+   'ghost-ship-captain': {
+@@ -612,8 +714,8 @@
+     front: [(ctx, pose) => waves(ctx, pose, true)],
+   },
+   'poison-brewer': {
+-    behind: [halo([418, 525], 277, '#43d79c', 0.58), (ctx, pose) => bubbles(ctx, pose, [409, 763], pose.frame, true)],
+-    front: [(ctx, pose) => bubbles(ctx, pose, flask, pose.frame, false)],
++    behind: [halo([418, 525], 277, '#43d79c', 0.58), bubbles([409, 763], true)],
++    front: [bubbles(flask, false)],
+   },
+   'night-healer': {
+     behind: [halo([396, 398], 318, gold, 0.83), rising(392, 314, 727, 481, '#ffdf86', 0.48)],
+@@ -637,7 +739,7 @@
+         sparks(ctx, 158, 461, t, '#b487ff', 94, 196, 8);
+         sparks(ctx, 644, 461, t + 0.6, '#b487ff', 94, 196, 8);
+       }],
+-    front: [blade([352, 566], [[655, 675], [660, 676], [659, 676], [657, 676]], '#ba72ff', 49)],
++    front: [blazingBlade([366, 561], [[653, 675], [657, 675], [657, 675], [655, 675]], '#b14bff', '#ead5ff', 81)],
+   },
+ };
+ 
+diff --git a/src/games/fight/fighterIdleTiming.ts b/src/games/fight/fighterIdleTiming.ts
+index 222a0fca25f455c83c4df2dcc081dda21cf60fad..3efac0ee5399f1071035d23e51266ea74a1c6a33
+--- a/src/games/fight/fighterIdleTiming.ts
++++ b/src/games/fight/fighterIdleTiming.ts
+@@ -21,7 +21,7 @@
+   'crimson-warrior': { beats: cycle(230) },
+   'night-reaper': { beats: cycle(240) },
+   'hollow-knight': { beats: [[0, 350], [1, 320], [2, 290], [3, 320]], x: [0, -3, 0, 4] },
+-  'wraith-samurai': { beats: [[0, 360], [2, 310], [0, 260], [1, 370], [3, 240]] },
++  'wraith-samurai': { beats: [[0, 550], [2, 365], [3, 500]] },
+   'hell-mage': { beats: [[0, 360], [1, 300], [2, 400], [3, 310]] },
+   'abyss-lord': { beats: [[0, 360], [1, 160], [2, 300], [1, 160], [3, 240]] },
+   'bone-king': { beats: [[0, 390], [1, 330], [2, 360], [3, 340], [1, 250]] },
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+path = Path('src/games/fight/fighterAura.ts')
+source = path.read_bytes()
+start = source.index(b'  const [x, y] = at(anchor, frame);', source.index(b'function bubbles('))
+end = source.index(b'  };', start)
+source = source[:start] + b''.join(b'  ' + line if line.strip() else line for line in source[start:end].splitlines(keepends=True)) + source[end:]
+path.write_bytes(source)
+'@ | python -" in C:\Project\MathMonstersWeb
+ succeeded in 365ms:
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\src\games\fight\fighterAura.ts
+diff --git a/src/games/fight/fighterAura.ts b/src/games/fight/fighterAura.ts
+index 20983811f5eb7576b138ed011e0435f08a1e235f..a4f1f26c2522fea9afeb4d307f48f23ac5a1a896
+--- a/src/games/fight/fighterAura.ts
++++ b/src/games/fight/fighterAura.ts
+@@ -126,6 +126,53 @@
+   };
+ }
+ 
++function blazingBlade(base: Anchor, tip: Anchor, color: string, accent: string, size: number): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(base, frame);
++    const [ex, ey] = at(tip, frame);
++    const alpha = ctx.globalAlpha;
++    const intensity = pulse(t * 6);
++    ctx.lineCap = 'round';
++    ctx.strokeStyle = color;
++    ctx.beginPath();
++    ctx.moveTo(x, y);
++    ctx.lineTo(ex, ey);
++    ctx.globalAlpha = alpha * (0.19 + 0.10 * intensity);
++    ctx.lineWidth = size * (0.97 + 0.17 * intensity);
++    ctx.stroke();
++    ctx.globalAlpha = alpha * (0.32 + 0.15 * intensity);
++    ctx.lineWidth = size * 0.60;
++    ctx.stroke();
++    ctx.strokeStyle = accent;
++    ctx.globalAlpha = alpha * 0.46;
++    ctx.lineWidth = size * 0.14;
++    ctx.stroke();
++
++    const length = Math.hypot(ex - x, ey - y);
++    const nx = (ey - y) / length;
++    const ny = (x - ex) / length;
++    for (let i = 0; i < 6; i++) {
++      const travel = loop(i / 6 + t * 0.46);
++      const p = 0.13 + 0.84 * travel;
++      const flicker = pulse(t * 9 + i * 2.4);
++      const edge = size * (0.08 + 0.17 * Math.sin(p * Math.PI));
++      const fade = Math.min(1, travel * 8, (1 - travel) * 8);
++      ctx.globalAlpha = alpha * fade * (0.62 + 0.29 * flicker);
++      flame(ctx, mix(x, ex, p) + nx * edge, mix(y, ey, p) + ny * edge,
++        size * (0.14 + 0.10 * flicker), size * (0.54 + 0.56 * flicker), t * 1.13 + i, color);
++    }
++    ctx.fillStyle = accent;
++    for (let i = 0; i < 12; i++) {
++      const p = loop(t * (0.75 + i % 4 * 0.09) + i * 0.618);
++      const along = 0.18 + 0.80 * loop(i * 0.382);
++      const drift = size * (0.22 + p * 0.35);
++      ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
++      dot(ctx, mix(x, ex, along) + nx * drift + 12 * Math.sin(p * 5 + i),
++        mix(y, ey, along) + ny * drift - p * size * 1.6, 3.2 + i % 3 * 1.4);
++    }
++  };
++}
++
+ function wisps(ctx: Canvas, t: number, x: number, width: number, y: number, rise: number, color: string, speed: number) {
+   ctx.save();
+   const alpha = ctx.globalAlpha;
+@@ -163,22 +210,51 @@
+   };
+ }
+ 
+-function shieldAura(ctx: Canvas, { t }: FighterIdlePose, x: number, y: number) {
+-  glow(ctx, x, y, 79, '#fa5071', 0.42, 1.55);
+-  ctx.save();
+-  ctx.translate(x, y);
+-  ctx.rotate(-0.19);
+-  ctx.strokeStyle = '#ff8eae';
+-  ctx.lineWidth = 4;
+-  for (let i = 0; i < 3; i++) {
+-    const angle = t * 2.8 + i * TAU / 3;
++const shieldCenter: Track = [[599, 422], [599, 422], [613, 396], [599, 422]];
++
++function shieldAura(ctx: Canvas, { frame, t }: FighterIdlePose) {
++  const [x, y] = at(shieldCenter, frame);
++  const swell = pulse(t * 4.2);
++  const alpha = ctx.globalAlpha;
++  ctx.translate(x + 7 * Math.sin(t * 3), y + 15 * Math.cos(t * 3));
++  ctx.rotate(-0.17);
++  glow(ctx, 0, 0, 124 + 12 * swell, '#ff1746', 0.55 + 0.24 * swell, 2.35);
++  glow(ctx, 10, 0, 84, '#ff5174', 0.32 + 0.16 * swell, 2.1);
++  ctx.lineCap = 'round';
++  for (let i = 0; i < 5; i++) {
++    const p = loop(t * 0.73 + i / 5);
++    const side = i % 2 ? -1 : 1;
++    const px = side * (52 + 28 * Math.sin(p * Math.PI)) + 13 * Math.sin(p * 7 + i);
++    const py = 215 - p * 415;
++    ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+     ctx.beginPath();
+-    ctx.ellipse(0, 0, 55, 138, 0, angle, angle + 0.62);
++    ctx.moveTo(px * 0.82, py + 58);
++    ctx.bezierCurveTo(px + side * 29, py + 39, px - side * 24, py - 14, px, py - 43);
++    ctx.strokeStyle = '#ff2959';
++    ctx.lineWidth = 18;
++    ctx.stroke();
++    ctx.strokeStyle = '#ffadc0';
++    ctx.lineWidth = 5;
+     ctx.stroke();
+   }
+-  ctx.restore();
+ }
+ 
++function pauldronAura(anchor: Track): Effect {
++  return (ctx, { frame, t }) => {
++    const [x, y] = at(anchor, frame);
++    const shimmer = pulse(t * 5 + x);
++    glow(ctx, x, y, 68 + 10 * shimmer, '#8c79ff', 0.70 + 0.18 * shimmer, 0.79);
++    ctx.globalAlpha *= 0.72 + 0.21 * shimmer;
++    ctx.strokeStyle = '#c4d8ff';
++    ctx.lineWidth = 4.5;
++    ctx.lineCap = 'round';
++    const phase = t * 2.2;
++    ctx.beginPath();
++    ctx.ellipse(x, y, 51, 29, -0.25, phase, phase + 1.30);
++    ctx.stroke();
++  };
++}
++
+ function skull(ctx: Canvas, x: number, y: number, size: number, color: string, t: number) {
+   glow(ctx, x, y, size * 1.8, color, 0.72);
+   ctx.save();
+@@ -298,21 +374,27 @@
+ };
+ 
+ const bat: Glyph = (ctx, t, i) => {
+-  const flap = 17 * Math.sin(t * 13 + i * 2.3);
+-  ctx.fillStyle = '#291022';
+-  ctx.strokeStyle = '#e26997';
+-  ctx.lineWidth = 2.2;
++  const flap = 23 * Math.sin(t * 13 + i * 2.3);
++  const size = 0.84 + i % 5 * 0.071;
++  ctx.scale(size, size);
++  ctx.fillStyle = '#160d1e';
++  ctx.strokeStyle = i % 3 === 0 ? '#ff6177' : '#96435e';
++  ctx.lineWidth = i % 3 === 0 ? 3.4 : 2.2;
++  ctx.lineJoin = 'round';
+   ctx.beginPath();
+-  ctx.moveTo(-5, -3);
+-  ctx.quadraticCurveTo(-17, flap - 10, -34, flap);
+-  ctx.quadraticCurveTo(-23, flap + 3, -19, 10);
+-  ctx.quadraticCurveTo(-9, 1, 0, 10);
+-  ctx.quadraticCurveTo(9, 1, 19, 10);
+-  ctx.quadraticCurveTo(23, flap + 3, 34, flap);
+-  ctx.quadraticCurveTo(17, flap - 10, 5, -3);
+-  ctx.lineTo(5, -10);
+-  ctx.lineTo(0, -6);
+-  ctx.lineTo(-5, -10);
++  ctx.moveTo(-9, -6);
++  ctx.quadraticCurveTo(-32, flap - 23, -65, flap - 7);
++  ctx.quadraticCurveTo(-45, flap - 4, -42, flap + 14);
++  ctx.quadraticCurveTo(-26, flap + 3, -21, 17);
++  ctx.quadraticCurveTo(-9, 12, 0, 22);
++  ctx.quadraticCurveTo(9, 12, 21, 17);
++  ctx.quadraticCurveTo(26, flap + 3, 42, flap + 14);
++  ctx.quadraticCurveTo(45, flap - 4, 65, flap - 7);
++  ctx.quadraticCurveTo(32, flap - 23, 9, -6);
++  ctx.lineTo(8, -18);
++  ctx.lineTo(2, -11);
++  ctx.lineTo(-2, -11);
++  ctx.lineTo(-8, -18);
+   ctx.closePath();
+   ctx.fill();
+   ctx.stroke();
+@@ -471,59 +553,81 @@
+   }
+ }
+ 
+-function bubbles(ctx: Canvas, { t }: FighterIdlePose, anchor: Anchor, frame: FighterIdlePose['frame'], around: boolean) {
+-  const [x, y] = at(anchor, frame);
+-  ctx.strokeStyle = '#70ffbc';
+-  for (let i = 0; i < (around ? 12 : 5); i++) {
+-    const p = loop(t * (0.56 + i % 3 * 0.14) + i * 0.618);
+-    const px = x + (around ? (i % 2 ? 1 : -1) * (127 + (i * 17) % 173) : 0) + Math.sin(p * 7 + i) * 28;
+-    const py = y - p * (around ? 270 + i % 4 * 50 : 94);
+-    const r = 7 + i % 5 * 2;
+-    ctx.save();
+-    ctx.globalAlpha *= Math.min(1, p * 6) * (p > 0.84 ? (1 - p) / 0.16 : 1);
+-    ctx.lineWidth = 2.5;
+-    if (p <= 0.84) {
+-      ctx.beginPath();
+-      ctx.arc(px, py, r, 0, TAU);
+-      ctx.fillStyle = '#32c78a33';
+-      ctx.fill();
+-      ctx.stroke();
+-      ctx.fillStyle = '#d1ffe8';
+-      dot(ctx, px - r / 3, py - r / 2, 2);
+-    } else {
+-      ctx.fillStyle = green;
+-      for (let j = 0; j < 5; j++) {
+-        const a = j * TAU / 5 + i;
+-        const dist = r + (p - 0.84) * 93;
+-        dot(ctx, px + Math.cos(a) * dist, py + Math.sin(a) * dist, 2.6);
++function bubbles(anchor: Anchor, around: boolean): Effect {
++  return (ctx, { t, frame }) => {
++    const [x, y] = at(anchor, frame);
++    const alpha = ctx.globalAlpha;
++    const popAt = 0.78;
++    for (let i = 0; i < (around ? 13 : 4); i++) {
++      const p = loop(t * (0.56 + i % 3 * 0.14) + i * 0.618);
++      const rise = Math.min(p, popAt);
++      const offset = around ? (i % 2 ? 1 : -1) * (168 + (i * 31) % 170) : 20 + rise * 90;
++      const px = x + offset + Math.sin(rise * 7 + i) * 22;
++      const py = y - rise * (around ? 385 + i % 4 * 66 : 173);
++      const radius = (around ? 19 + i % 5 * 5 : 16 + i % 4 * 4) * (0.68 + rise * 0.41);
++      if (p <= popAt) {
++        ctx.globalAlpha = alpha * Math.min(1, p * 7);
++        const fill = ctx.createRadialGradient(px - radius * 0.3, py - radius * 0.35, 0, px, py, radius);
++        fill.addColorStop(0, '#ccffad');
++        fill.addColorStop(0.46, '#63ff91c9');
++        fill.addColorStop(1, '#0fba695c');
++        ctx.fillStyle = fill;
++        ctx.strokeStyle = '#a4ffb8';
++        ctx.lineWidth = 3.6;
++        ctx.beginPath();
++        ctx.arc(px, py, radius, 0, TAU);
++        ctx.fill();
++        ctx.stroke();
++        ctx.fillStyle = '#efffe0';
++        dot(ctx, px - radius * 0.37, py - radius * 0.44, radius * 0.16);
++      } else {
++        const burst = (p - popAt) / (1 - popAt);
++        const radiusNow = radius + burst * 49;
++        ctx.globalAlpha = alpha * (1 - burst);
++        ctx.strokeStyle = '#b3ff97';
++        ctx.lineWidth = 5 * (1 - burst) + 1;
++        ctx.beginPath();
++        ctx.arc(px, py, radiusNow, 0, TAU);
++        ctx.stroke();
++        ctx.strokeStyle = '#deffb2';
++        ctx.lineCap = 'round';
++        ctx.beginPath();
++        for (let j = 0; j < 7; j++) {
++          const a = j * TAU / 7 + i;
++          const dx = Math.cos(a);
++          const dy = Math.sin(a);
++          ctx.moveTo(px + dx * (radiusNow + 5), py + dy * (radiusNow + 5));
++          ctx.lineTo(px + dx * (radiusNow + 20), py + dy * (radiusNow + 20));
++        }
++        ctx.stroke();
+       }
+     }
+-    ctx.restore();
+-  }
++  };
+ }
+ 
+-const flask: Track = [[524, 469], [548, 405], [564, 343], [531, 446]];
++const flask: Track = [[536, 430], [547, 371], [565, 291], [542, 407]];
+ const eye: Track = [[402, 217], [402, 217], [402, 218], [401, 217]];
+ const staff: Track = [[555, 241], [551, 242], [549, 242], [550, 242]];
+ 
+ // Tracks measure each packed 800px cell, before the renderer's horizontal correction.
+ const auras: Partial<Record<FighterId, Aura>> = {
+   'knight-of-night': {
+-    front: [(ctx, pose) => shieldAura(ctx, pose, pose.frame === 2 ? 611 : 598, pose.frame === 2 ? 417 : 436)],
++    front: [shieldAura],
+   },
+   'dragon-king-black': {
+     front: [fire([[693, 383], [749, 385], [716, 383], [704, 383]], 105, '#ff5050')],
+   },
+   'crimson-warrior': {
+-    front: [blade([[406, 478], [406, 479], [406, 478], [406, 480]],
+-      [[710, 267], [708, 257], [703, 255], [714, 269]], ember, 65)],
++    front: [blazingBlade([[411, 472], [413, 470], [413, 469], [410, 471]],
++      [[714, 270], [707, 263], [703, 260], [716, 273]], '#ff741f', '#ffe19a', 88)],
+   },
+   'night-reaper': { behind: [skullFire(366, 137, 33, '#c493ff')] },
+   'hollow-knight': {
+     front: [
+-      blade([[307, 553], [312, 562], [312, 464], [315, 564]],
+-        [[573, 646], [561, 642], [600, 397], [576, 646]], '#9a80ff', 53),
+-      halo([[314, 345], [289, 305], [298, 278], [311, 318]], 58, '#a79aff', 0.34, 0.9),
++      blazingBlade([[314, 550], [309, 547], [313, 468], [313, 550]],
++        [[573, 652], [568, 647], [596, 392], [574, 651]], '#9977ff', '#c4ecff', 73),
++      pauldronAura([[306, 337], [291, 296], [296, 271], [303, 311]]),
++      pauldronAura([[517, 333], [534, 303], [536, 283], [533, 312]]),
+     ],
+   },
+   'wraith-samurai': {
+@@ -602,9 +706,9 @@
+     ],
+   },
+   'vampire-prince': {
+-    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 14, 324, 156, 341, 1.05, false),
+-      orbit(bat, 10, 269, 131, 482, -1.27, false)],
+-    front: [orbit(bat, 10, 269, 131, 482, -1.27, true)],
++    behind: [halo([431, 458], 299, '#a62354', 0.63), orbit(bat, 22, 373, 155, 374, 1.05, false),
++      orbit(bat, 12, 317, 150, 518, -1.27, false)],
++    front: [orbit(bat, 12, 317, 150, 518, -1.27, true)],
+   },
+   'spider-queen': { behind: [halo([390, 395], 342, '#9c60ce', 0.58), web] },
+   'ghost-ship-captain': {
+@@ -612,8 +716,8 @@
+     front: [(ctx, pose) => waves(ctx, pose, true)],
+   },
+   'poison-brewer': {
+-    behind: [halo([418, 525], 277, '#43d79c', 0.58), (ctx, pose) => bubbles(ctx, pose, [409, 763], pose.frame, true)],
+-    front: [(ctx, pose) => bubbles(ctx, pose, flask, pose.frame, false)],
++    behind: [halo([418, 525], 277, '#43d79c', 0.58), bubbles([409, 763], true)],
++    front: [bubbles(flask, false)],
+   },
+   'night-healer': {
+     behind: [halo([396, 398], 318, gold, 0.83), rising(392, 314, 727, 481, '#ffdf86', 0.48)],
+@@ -637,7 +741,7 @@
+         sparks(ctx, 158, 461, t, '#b487ff', 94, 196, 8);
+         sparks(ctx, 644, 461, t + 0.6, '#b487ff', 94, 196, 8);
+       }],
+-    front: [blade([352, 566], [[655, 675], [660, 676], [659, 676], [657, 676]], '#ba72ff', 49)],
++    front: [blazingBlade([366, 561], [[653, 675], [657, 675], [657, 675], [655, 675]], '#b14bff', '#ead5ff', 81)],
+   },
+ };
+ 
+diff --git a/src/games/fight/fighterIdleTiming.ts b/src/games/fight/fighterIdleTiming.ts
+index 222a0fca25f455c83c4df2dcc081dda21cf60fad..3efac0ee5399f1071035d23e51266ea74a1c6a33
+--- a/src/games/fight/fighterIdleTiming.ts
++++ b/src/games/fight/fighterIdleTiming.ts
+@@ -21,7 +21,7 @@
+   'crimson-warrior': { beats: cycle(230) },
+   'night-reaper': { beats: cycle(240) },
+   'hollow-knight': { beats: [[0, 350], [1, 320], [2, 290], [3, 320]], x: [0, -3, 0, 4] },
+-  'wraith-samurai': { beats: [[0, 360], [2, 310], [0, 260], [1, 370], [3, 240]] },
++  'wraith-samurai': { beats: [[0, 550], [2, 365], [3, 500]] },
+   'hell-mage': { beats: [[0, 360], [1, 300], [2, 400], [3, 310]] },
+   'abyss-lord': { beats: [[0, 360], [1, 160], [2, 300], [1, 160], [3, 240]] },
+   'bone-king': { beats: [[0, 390], [1, 330], [2, 360], [3, 340], [1, 250]] },
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm run build' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm run typecheck' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node tools_anim/idle_shots.mjs' in C:\Project\MathMonstersWeb
+ exited 1 in 385ms:
+npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scripts is disabled on this system. For 
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:2 char:1
++ npm run typecheck
++ ~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+ exited 1 in 395ms:
+npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scripts is disabled on this system. For 
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:2 char:1
++ npm run build
++ ~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm.cmd run typecheck' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm.cmd run build' in C:\Project\MathMonstersWeb
+ succeeded in 8557ms:
+
+> math-monsters-web@1.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1780 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.80 kB │ gzip:   0.48 kB
+dist/assets/index-BKta1LRz.css   42.73 kB │ gzip:  10.28 kB
+dist/assets/index-4Hl8VN2T.js   888.46 kB │ gzip: 258.88 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.98s
+
+ succeeded in 8631ms:
+
+> math-monsters-web@1.0.0 typecheck
+> tsc --noEmit
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "curl.exe -s http://127.0.0.1:9333/json; Get-ChildItem docs/idle/fx-shots | Select-Object Name,LastWriteTime; Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { "'$_.CommandLine -like '"'*9333*' } | Select-Object ProcessId,CommandLine" in C:\Project\MathMonstersWeb
+ exited 1 in 659ms:
+[ {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/713032AF3710C168DB07B4CD9E66B59E",
+   "faviconUrl": "https://welcome.adblockplus.org/favicon.ico",
+   "id": "713032AF3710C168DB07B4CD9E66B59E",
+   "title": "Adblock Plus has been installed!",
+   "type": "page",
+   "url": "https://welcome.adblockplus.org/en/installed?an=adblockpluschrome&ap=edge&apv=158&av=4.55.0&p=chromium&pv=158",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/713032AF3710C168DB07B4CD9E66B59E"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/EA0D9BDC82938DE704949CC4A6E31B07",
+   "id": "EA0D9BDC82938DE704949CC4A6E31B07",
+   "title": "MetaMask Offscreen Page",
+   "type": "background_page",
+   "url": "chrome-extension://ejbalbakoplchlghecdalmeeeajnimhm/offscreen.html",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/EA0D9BDC82938DE704949CC4A6E31B07"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/29579BB8C12654045617C8304697DEA7",
+   "faviconUrl": "chrome-extension://ejbalbakoplchlghecdalmeeeajnimhm/assets/icon-64.a4c8b72be64e26f4e637.png",
+   "id": "29579BB8C12654045617C8304697DEA7",
+   "title": "MetaMask",
+   "type": "page",
+   "url": "chrome-extension://ejbalbakoplchlghecdalmeeeajnimhm/home.html#/onboarding/welcome",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/29579BB8C12654045617C8304697DEA7"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/8DF97B5FAAA9EE7CAE8C6AE39334ABD9",
+   "id": "8DF97B5FAAA9EE7CAE8C6AE39334ABD9",
+   "title": "Welcome - GoFullPage",
+   "type": "page",
+   "url": "chrome-extension://fdpohaocaechififmbbbbbknoalclacl/welcome.html",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/8DF97B5FAAA9EE7CAE8C6AE39334ABD9"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/ABCB0A42AC8A1A3150382CABCD7CDDD5",
+   "id": "ABCB0A42AC8A1A3150382CABCD7CDDD5",
+   "title": "We are now syncing your browsing data across all your devices",
+   "type": "page",
+   "url": "edge://sync-confirmation-dialog/",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/ABCB0A42AC8A1A3150382CABCD7CDDD5"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/inspector.html?ws=127.0.0.1:9333/devtools/page/8BB5EAE4331F2AD0FFB4748FB92086A2",
+   "id": "8BB5EAE4331F2AD0FFB4748FB92086A2",
+   "title": "Fighter idle effects preview",
+   "type": "page",
+   "url": "http://localhost:5174/tools_anim/idle_preview.html?count=0",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/8BB5EAE4331F2AD0FFB4748FB92086A2"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/worker_app.html?ws=127.0.0.1:9333/devtools/page/E66564101E1C89A7685B5D1456A4A0CB",
+   "id": "E66564101E1C89A7685B5D1456A4A0CB",
+   "title": "Service Worker chrome-extension://aicmkgpgakddgnaphhhpliifpcfhicfo/background/background.js",
+   "type": "service_worker",
+   "url": "chrome-extension://aicmkgpgakddgnaphhhpliifpcfhicfo/background/background.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/E66564101E1C89A7685B5D1456A4A0CB"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/worker_app.html?ws=127.0.0.1:9333/devtools/page/E77672C8EB1791561DFCD1B07D247781",
+   "id": "E77672C8EB1791561DFCD1B07D247781",
+   "title": "Service Worker chrome-extension://fdpohaocaechififmbbbbbknoalclacl/js/background/index.js",
+   "type": "service_worker",
+   "url": "chrome-extension://fdpohaocaechififmbbbbbknoalclacl/js/background/index.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/E77672C8EB1791561DFCD1B07D247781"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/worker_app.html?ws=127.0.0.1:9333/devtools/page/A14FE0A78035D2BC14697990AB068B5C",
+   "id": "A14FE0A78035D2BC14697990AB068B5C",
+   "title": "Service Worker chrome-extension://ejbalbakoplchlghecdalmeeeajnimhm/service-worker.js",
+   "type": "service_worker",
+   "url": "chrome-extension://ejbalbakoplchlghecdalmeeeajnimhm/service-worker.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/A14FE0A78035D2BC14697990AB068B5C"
+}, {
+   "description": "",
+   "devtoolsFrontendUrl": "https://aka.ms/docs-landing-page/serve_rev/@933a6f1fcbadb6aa7d2048f66b7228145e38e68d/worker_app.html?ws=127.0.0.1:9333/devtools/page/F05469FC74BA3CB71B405492F7B20235",
+   "id": "F05469FC74BA3CB71B405492F7B20235",
+   "title": "Service Worker chrome-extension://gmgoamodcdcjnbaobigkjelfplakmdhh/background.js",
+   "type": "service_worker",
+   "url": "chrome-extension://gmgoamodcdcjnbaobigkjelfplakmdhh/background.js",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/page/F05469FC74BA3CB71B405492F7B20235"
+} ]
+
+Name    LastWriteTime        
+----    -------------        
+p01.jpg 12/11/2026 8:32:26 PM
+p02.jpg 12/11/2026 8:32:26 PM
+p03.jpg 12/11/2026 8:32:26 PM
+p04.jpg 12/11/2026 8:32:26 PM
+p05.jpg 12/11/2026 8:32:26 PM
+p06.jpg 12/11/2026 8:32:26 PM
+p07.jpg 12/11/2026 8:32:26 PM
+p08.jpg 12/11/2026 8:32:26 PM
+p09.jpg 12/11/2026 8:32:26 PM
+p10.jpg 12/11/2026 8:32:26 PM
+Get-CimInstance : Access denied 
+At line:2 char:110
++ ... tWriteTime; Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools_anim/idle_preview.html -Tail 55; curl.exe -s -o NUL -w '%{http_code}' http://localhost:5174/src/games/fight/fighterAura.ts; Get-Item Env:HTTP_PROXY,Env:NO_PROXY -ErrorAction SilentlyContinue; Get-Date" in C:\Project\MathMonstersWeb
+ succeeded in 457ms:
+    <script type="module">
+      import { drawFighter, loadFighterIdle, prepareFighterIdle } from '../src/games/fight/fighterArt.ts';
+      import { FIGHTERS, FIGHTER_IDS } from '../src/games/fight/fightConfig.ts';
+      import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds } from '../src/games/fight/fighterFraming.ts';
+      import { IDLE_CELL } from '../src/games/fight/fighterIdleTiming.ts';
+
+      const params = new URLSearchParams(location.search);
+      function numberParam(key, fallback) {
+        const value = params.get(key);
+        return value?.trim() && Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : fallback;
+      }
+
+      const time = numberParam('t', 0);
+      const from = Math.min(FIGHTER_IDS.length, Math.floor(numberParam('from', 0)));
+      const count = Math.floor(numberParam('count', FIGHTER_IDS.length));
+      const ids = FIGHTER_IDS.slice(from, from + count);
+      const main = document.querySelector('main');
+      document.querySelector('#selection').textContent = `${time} ms ยท ${ids.length} of ${FIGHTER_IDS.length} fighters ยท start index ${from}`;
+
+      await Promise.all(ids.map(async (id) => {
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        const caption = document.createElement('figcaption');
+        const name = document.createElement('span');
+        const label = document.createElement('code');
+        canvas.width = 480;
+        canvas.height = 460;
+        canvas.setAttribute('aria-hidden', 'true');
+        name.lang = 'th';
+        name.textContent = FIGHTERS[id].name;
+        label.textContent = id;
+        caption.append(name, label);
+        figure.append(canvas, caption);
+        main.append(figure);
+
+        const unit = 0.49;
+        const natural = fighterIdleBounds(id, FIGHTER_FRAMING[id].stature);
+        const height = unit * POSE_CELL / natural.width;
+        const left = (canvas.width - IDLE_CELL * unit) / 2;
+        const footY = canvas.height - 26;
+        const x = left - natural.x * height + 80 * unit;
+        const ctx = canvas.getContext('2d');
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFighter(ctx, id, x, footY, height, time, false, 'idle');
+        }
+        const ready = await loadFighterIdle(id);
+        if (!ready) await prepareFighterIdle(id, draw);
+        figure.dataset.art = ready ? 'idle' : 'fallback';
+        draw();
+      }));
+      main.dataset.ready = 'true';
+    </script>
+  </body>
+</html>
+200
+Friday, December 11, 2026 8:37:42 PM
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const data = await fetch('http://127.0.0.1:9333/json').then(r=>r.json());
+const {webSocketDebuggerUrl} = data.find(t=>t.url.startsWith('http://localhost:5174'));
+const ws = new WebSocket(webSocketDebuggerUrl);
+ws.onerror = (e) => console.log('error', e.error);
+ws.onclose = (e) => console.log('close', e.code, e.reason);
+ws.onopen = () => {
+  console.log('open');
+  ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:\"document.querySelector('main').dataset.ready\",returnByValue:true}}));
+};
+ws.onmessage = (e) => {console.log(e.data);ws.close()};
+setTimeout(()=>process.exit(),5000);
+'@ | node --input-type=module" in C:\Project\MathMonstersWeb
+ succeeded in 5380ms:
+open
+{"id":1,"result":{"result":{"type":"string","value":"true"}}}
+close 1000 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const data = await fetch('http://127.0.0.1:9333/json').then(r=>r.json());
+const {webSocketDebuggerUrl} = data.find(t=>t.url.startsWith('http://localhost:5174'));
+const ws = new WebSocket(webSocketDebuggerUrl);
+ws.onerror = (e) => console.log('error', e.error);
+ws.onclose = (e) => console.log('close', e.code, e.reason);
+ws.onopen = () => {
+  const expression = \"(async () => {const art = await import('/src/games/fight/fighterArt.ts'); const { FIGHTER_IDS } = await import('/src/games/fight/fightConfig.ts'); return Promise.all(FIGHTER_IDS.map(async id => [id, "'!!(await art.loadFighterIdle(id))]));})()";
+  ws.send(JSON.stringify({id:1,method:'"'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}));
+};
+ws.onmessage = (e) => {console.log(e.data);ws.close()};
+setTimeout(()=>process.exit(),10000);
+'@ | node --input-type=module" in C:\Project\MathMonstersWeb
+ succeeded in 10411ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem docs/idle/fx-shots | Select-Object Name,Length,LastWriteTime; curl.exe --max-time 4 -s -o NUL -w '%{http_code}' http://localhost:5174/assets/fighters/idle/knight-of-night.webp" in C:\Project\MathMonstersWeb
+ succeeded in 443ms:
+
+200Name    Length LastWriteTime        
+----    ------ -------------        
+p01.jpg 419256 12/11/2026 8:32:26 PM
+p02.jpg 428102 12/11/2026 8:32:26 PM
+p03.jpg 503518 12/11/2026 8:32:26 PM
+p04.jpg 460006 12/11/2026 8:32:26 PM
+p05.jpg 462860 12/11/2026 8:32:26 PM
+p06.jpg 524527 12/11/2026 8:32:26 PM
+p07.jpg 423204 12/11/2026 8:32:26 PM
+p08.jpg 561854 12/11/2026 8:32:26 PM
+p09.jpg 455367 12/11/2026 8:32:26 PM
+p10.jpg 495764 12/11/2026 8:32:26 PM
+
+
+
+codex
+TypeScript and the production build passed. The screenshot runner stalled before writing new sheets, so I’ll retry the capture with a fresh headless browser profile and compare the results with the tester’s baseline.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$runner = (Get-Content -Raw tools_anim/idle_shots.mjs).Replace('"'9333', '9334').Replace(\"'--disable-gpu',\", \"'--disable-gpu', '--disable-extensions', '--no-first-run',\").Replace('const ws = new WebSocket(page.webSocketDebuggerUrl);', 'console.log(\"preview found\"); const ws = new WebSocket(page.webSocketDebuggerUrl); ws.onerror = (e) => console.error(e.error);').Replace('let next = 0;', 'console.log(\"connected\"); let next = 0;').Replace('mkdirSync(OUT,', 'console.log(\"rendered\"); mkdirSync(OUT,')
+"'$runner | node --input-type=module' in C:\Project\MathMonstersWeb
+ exited 1 in 9219ms:
+preview found
+connected
+TypeError
+    at #onSocketClose (node:internal/deps/undici/undici:17153:20)
+    at Socket.onSocketClose (node:internal/deps/undici/undici:16838:72)
+    at Socket.emit (node:events:526:24)
+    at TCP.<anonymous> (node:net:362:12)
+Warning: Detected unsettled top-level await at file:///C:/Project/MathMonstersWeb/[eval1]:31
+const sheets = await run(`(async () => {
+               ^
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$runner = (Get-Content -Raw tools_anim/idle_shots.mjs).Replace('"'9333', '9335').Replace(\"'--disable-gpu',\", \"'--disable-gpu', '--disable-extensions', '--no-first-run',\").Replace('const ws = new WebSocket(page.webSocketDebuggerUrl);', 'const ws = new WebSocket(page.webSocketDebuggerUrl); ws.onerror = (e) => console.error(e.error);').Replace('const sheets = await run(', 'const sheets = []; for (let index = 0; index < 10; index++) { const [sheet] = await run(').Replace('for (let s = 0; s * 3 < FIGHTER_IDS.length; s++)', 'for (let s = "'${index}; s === ${index}; s++)'"').Replace('})()"'`);'"', '})()"'`); sheets.push(sheet); console.log("rendered sheet", index + 1); }'"')
+"'$runner | node --input-type=module' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Process msedge,node | Sort-Object WS -Descending | Select-Object -First 12 Name,Id,CPU,WS; Get-ChildItem docs/idle/fx-shots | Select-Object -First 1 Name,LastWriteTime; Get-Process -Id $PID | Select-Object Path' in C:\Project\MathMonstersWeb
+ succeeded in 1094ms:
+
+Name       Id CPU               WS
+----       -- ---               --
+msedge   4868            422035456
+msedge  78180 28.078125  243748864
+msedge  57392 95.28125   234455040
+node    35520 153.765625 141791232
+msedge  60308            138813440
+msedge  45708            118345728
+node    26844            103915520
+node    60248 120.25      96763904
+msedge  35800             94294016
+node    67708 0.34375     91906048
+node    86628 0.265625    89128960
+node    54132 358.296875  85225472
+p01.jpg                           
+                                  
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($port in 9333,9334,9335) { try { Invoke-RestMethod -TimeoutSec 2 "http://127.0.0.1:$port/json" | Where-Object { $_.url -like '"'*5174*' } | Select-Object -ExpandProperty url } catch { "'$_.Exception.Message } }; Test-Path '"'C:/Program Files/Google/Chrome/Application/chrome.exe'; Get-ChildItem Env: | Where-Object { "'$_.Name -match '"'PROXY' } | Select-Object Name" in C:\Project\MathMonstersWeb

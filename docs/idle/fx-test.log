@@ -1,0 +1,16 @@
+I tested all 28 requested fighters and wrote the report to [fx-test.md](file:///C:/Project/MathMonstersWeb/docs/idle/fx-test.md). Result: 21 pass and 7 fail.
+
+I opened all ten shots (`p01.jpg` to `p10.jpg`) and judged from the images only. I didn't read `fighterAura.ts` or `fighterIdleTiming.ts`. The "slower" and "faster" requests can only be judged roughly from how the frames change between columns.
+
+The 7 fails:
+- **knight-of-night:** no shield aura is visible.
+- **crimson-warrior:** the sword aura is almost invisible.
+- **hollow-knight:** no clear sword flame and no noticeable shoulder aura.
+- **wraith-samurai:** the aura is fine, but the t=1030 frame still swings the blade down to hip level.
+- **vampire-prince:** the bats are tiny thin outlines, so the swarm doesn't read as bigger.
+- **poison-brewer:** the bubbles are too small and faint, and no pop is visible.
+- **dark-phoenix:** the sword aura isn't noticeable.
+
+Each fail line in the report says what to change.
+
+I didn't grade moon-blade and demon-hunter, since they have no request. I didn't edit any code or assets.

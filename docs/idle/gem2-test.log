@@ -1,0 +1,963 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: C:\Project\MathMonstersWeb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a26605-1851-7eb2-8df6-17c3ae0cc527
+--------
+user
+Follow docs/idle/gem2-test-brief.md
+2026-12-11T16:52:21.621784Z  WARN codex_mcp_startup: MCP server unavailable server_name="context7" reason="startup still pending; omitted from this turn"
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+I’ll read the test brief and repository instructions, then work through the requested steps.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw -LiteralPath CLAUDE.md' in C:\Project\MathMonstersWeb
+ succeeded in 2676ms:
+ M src/games/fight/FightDisplay.tsx
+ M src/games/fight/FighterLineup.tsx
+ M src/games/fight/fighterArt.ts
+ M src/games/fight/fighterFraming.ts
+ M src/games/mathmonsters/LocalDuel.tsx
+ M tools_anim/cut_fight_sheet.py
+?? .claude/launch.json
+?? docs/agy-music-task.md
+?? docs/agy-polish-task.md
+?? docs/agy-report.md
+?? docs/agy-task.md
+?? docs/codex-ba-review.md
+?? docs/codex-ba-task.md
+?? docs/codex-bg-report.md
+?? docs/codex-bg-task.md
+?? docs/codex-online-report.md
+?? docs/codex-online-task.md
+?? docs/codex-polish-report.md
+?? docs/codex-polish-task.md
+?? docs/codex-render-report.md
+?? docs/codex-render-task.md
+?? docs/codex-stage-report.md
+?? docs/codex-stage-task.md
+?? docs/codex-test-report.md
+?? docs/codex-test-task.md
+?? docs/idle-anim-contract.md
+?? docs/idle/
+?? docs/shots/
+?? docs/skill-design-task.md
+?? public/assets/fighters/idle/
+?? src/games/fight/fighterIdleTiming.ts
+?? tools_anim/clip_idle.ps1
+?? tools_anim/fight_raw/
+?? tools_anim/idle_fx_prompts.json
+?? tools_anim/idle_motion.py
+?? tools_anim/idle_preview.html
+?? tools_anim/idle_prompts.json
+?? tools_anim/idle_raw/
+?? tools_anim/idle_refs/
+?? tools_anim/idle_shots.mjs
+?? tools_anim/make_fx_prompts.py
+?? tools_anim/make_idle_refs.py
+?? tools_anim/take_idle.sh
+
+ succeeded in 1056ms:
+# Math Monsters Web โ€” Shared Multi-Agent Project Guide
+
+เนเธเธฅเนเธเธตเนเน€เธเนเธเธเธ•เธดเธเธฒเธเธฅเธฒเธเธชเธณเธซเธฃเธฑเธเธ—เธธเธ Agent (**Antigravity**, **Claude Code (`claude`)**, **OpenAI Codex (`codex`)**) เน€เธเธทเนเธญเนเธซเนเน€เธเนเธฒเนเธเนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฃเน€เธเธเธ•เนเนเธฅเธฐเธกเธฒเธ•เธฃเธเธฒเธเนเธญเธเธดเน€เธกเธเธฑเธเธ•เธฃเธเธเธฑเธ 100%
+
+---
+
+## 1. เธ เธฒเธเธฃเธงเธกเนเธเธฃเน€เธเธเธ•เน
+- **เธ•เธณเนเธซเธเนเธเนเธเธฃเน€เธเธเธ•เน:** `c:\Project\MathMonstersWeb` (เนเธขเธเธเธฒเธเนเธเธฃเน€เธเธเธ•เน Roblox เน€เธ”เธดเธกเธ—เธตเน `c:\Project\ROBLOX`)
+- **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
+- **เธเธณเธชเธฑเนเธเธซเธฅเธฑเธ:**
+  - `npm run dev` โ€” เธฃเธฑเธเน€เธเธดเธฃเนเธเน€เธงเธญเธฃเน (port 3001) + Vite dev (port 5173)
+  - `npm run typecheck` โ€” เธ•เธฃเธงเธ TypeScript (`tsc --noEmit`)
+  - `npm run build` โ€” Build frontend เธฅเธ `dist/`
+  - `npm start` โ€” เธฃเธฑเธ Production server เธ—เธตเน `http://localhost:3001`
+
+## 2. เนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฅเนเธชเธณเธเธฑเธ
+- `shared/config.ts` โ€” เธเนเธฒเธเธเธ—เธตเนเน€เธเธก (เน€เธงเธฅเธฒ, เธซเธกเธงเธ”เนเธเธ—เธขเน `+ - ร— รท`, เน€เธเธ“เธ‘เนเน€เธเธฅเธตเนเธขเธเธฃเนเธฒเธ 10/20/30, เธเธฒเธ•เธธ 9 เธเธฒเธ•เธธ)
+- `shared/monsters.ts` โ€” เธฃเธฒเธขเธเธทเนเธญเธกเธญเธเธชเน€เธ•เธญเธฃเน + เธเธฒเธ•เธธ + path เธ เธฒเธ 4 เธฃเนเธฒเธ + เนเธเธฃเนเธเธฅเน `anim_profiles.json` เนเธฅเธฐเธเนเธญเธกเธนเธฅเธกเธฑเธเธเธฃเธเธฒเธ `shared/dragons.json`
+- `shared/spriteSheets.json` โ€” เธ—เธฐเน€เธเธตเธขเธ Sprite Sheet เธซเธฅเธฒเธขเน€เธเธฃเธกเธเธฃเธดเธ (เธชเธฃเนเธฒเธ/เธญเธฑเธเน€เธ”เธ•เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธ”เธข `tools_anim/process_sheet.py`)
+- `server/questionGenerator.ts` โ€” เธชเธธเนเธกเนเธเธ—เธขเนเธเธ“เธดเธ• เธ.3 เธเธฑเนเธ Server (เธซเนเธฒเธกเธชเนเธเน€เธเธฅเธขเนเธ Client)
+- `server/roomManager.ts` โ€” เธเธฑเธ”เธเธฒเธฃเธซเนเธญเธเน€เธฃเธตเธขเธ, เนเธซเธกเธ”เธเธถเธเธเธเน€เธ”เธตเธขเธง (+ เธเธญเธ— 3 เธ•เธฑเธงเธ•เธญเธเธเธฃเธฐเธฅเธญเธ), เธฅเธฒเธเธเธฃเธฐเธฅเธญเธเนเธ•เนเธฃเธฐเธ”เธฑเธ
+- `src/engine/monsterEngine.ts` โ€” เน€เธญเธเธเธดเธเน€เธฃเธเน€เธ”เธญเธฃเนเธกเธญเธเธชเน€เธ•เธญเธฃเน (เน€เธฅเนเธ Sprite Sheet เธเธฃเธดเธเธ–เนเธฒเธกเธต, เธฃเนเธฒเธ 1 เน€เธขเธฅเธฅเธตเนเน€เธ”เนเธเธ”เธถเนเธ, เธฃเนเธฒเธ 2-4 เธ—เธตเนเธขเธฑเธเนเธกเนเธกเธตเน€เธเธฃเธกเธขเธทเธเธเธดเนเธเธซเธฒเธขเนเธเน€เธเธฒเน **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธ**)
+- `src/components/MonsterStage.tsx` & `BattleArenaCanvas.tsx` โ€” เธเธญเนเธชเธ”เธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธฅเธฐเธฅเธฒเธเธเธฃเธฐเธฅเธญเธ 2D
+
+## 3. เธเธ•เธดเธเธฒเนเธญเธเธดเน€เธกเธเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเน (เธชเธณเธเธฑเธเธกเธฒเธ!)
+1. **เธ เธฒเธเธ•เนเธเธเธเธฑเธเธเธงเธฒเธกเธฅเธฐเน€เธญเธตเธขเธ”เธชเธนเธ:** เธญเธขเธนเนเธ—เธตเน `C:\Project\Clipz\MathBattle\ImageTo3D` (เนเธฅเธฐเธ เธฒเธเธ—เธตเนเนเธเนเนเธเน€เธเธกเธญเธขเธนเนเธ—เธตเน `public/assets/monsters/<Name>_Stage<1-4>.png`)
+2. **เธฃเนเธฒเธ 1 (Stage 1 = เน€เธขเธฅเธฅเธตเน):** เนเธเนเนเธญเธเธดเน€เธกเธเธฑเธเน€เธ”เนเธเธ”เธถเนเธเนเธเนเธเนเธ”เนเธ”เน เนเธกเนเธ•เนเธญเธเธงเธฒเธ” Sprite Sheet เน€เธเธดเนเธก
+3. **เธฃเนเธฒเธ 2, 3, 4 (Stage 2โ€“4):** เธ•เนเธญเธเน€เธเนเธ **Sprite Sheet 4 เน€เธเธฃเธกเธเธฃเธดเธ** (เธงเธฒเธ”/เน€เธเธเธเธฒเธเธ เธฒเธเธ•เนเธเธเธเธฑเธเนเธ”เธขเธฃเธฑเธเธฉเธฒเธ”เธตเนเธเธเนเน€เธ”เธดเธก 100%)
+   - เธฃเธนเธเนเธเธเธ”เธดเธเธเนเธญเธเธ•เธฑเธ”: **เธ•เธฒเธฃเธฒเธ 2ร—2 (4 เธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ, 16:9)** เธเธเธเธทเนเธเธชเธตเน€เธเธตเธขเธงเธฅเนเธงเธ `#00FF00` (เธซเธฃเธทเธญเธกเนเธงเธ `#FF00FF` เธ–เนเธฒเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ•เธฑเธงเธเธฑเนเธเธกเธตเธชเธตเน€เธเธตเธขเธงเน€เธขเธญเธฐ เน€เธเนเธ เธเธฒเธ•เธธ `nature`)
+   - เธซเนเธฒเธกเธกเธตเน€เธชเนเธเธ•เธฒเธฃเธฒเธ เธซเนเธฒเธกเธกเธตเธเธฃเธญเธ เธซเนเธฒเธกเธกเธตเธ•เธฑเธงเธญเธฑเธเธฉเธฃ เธซเนเธฒเธกเธกเธตเน€เธเธฒเธเธเธเธทเนเธเธซเธฅเธฑเธ
+   - เธ—เนเธฒเธ—เธฒเธเธ•เนเธญเธเธกเธตเธเธตเธงเธดเธ•เธเธตเธงเธฒเนเธฅเธฐเธ•เธฃเธเธเธฑเธเธชเธฃเธตเธฃเธฐ/เธเธฒเธ•เธธเธเธญเธเธ•เธฑเธงเธเธฑเนเธเน:
+     - เธกเธตเธเธตเธ โ’ เธเธฃเธฐเธเธทเธญเธเธตเธเธเธถเนเธ-เธฅเธเธเธฃเธดเธ
+     - เธกเธตเธซเธฒเธ/เนเธเธเธเธฒ/เธญเธฒเธงเธธเธ โ’ เนเธเธงเนเธเธซเธฒเธ, เธเนเธฒเธงเธเธฒ, เธเธฒเธ”เธญเธฒเธงเธธเธ
+     - เธกเธฑเธเธเธฃ/เธชเธฑเธ•เธงเนเธฃเนเธฒเธข โ’ เธญเนเธฒเธเธฒเธเธเธณเธฃเธฒเธก, เธเนเธเนเธ/เธเนเธเธเธงเธฑเธ/เธเนเธเธเนเธณเนเธเนเธ
+     - เธเธฒเธ•เธธเธ”เธดเธ โ’ เธเธฃเธฐเธ—เธทเธเน€เธ—เนเธฒเธเธทเนเธเนเธ•เธ/เธซเธดเธเธฅเธญเธข
+     - เธเธฒเธ•เธธเธเนเธณ โ’ เธเนเธณเนเธซเธฅเธงเธ/เธเธฅเธทเนเธเธเธฃเธฐเธเธฒเธข
+     - เธเธฒเธ•เธธเธชเธฒเธขเธเนเธฒ โ’ เธเธฃเธฐเธเธฒเธขเนเธเธเนเธฒเนเธฅเธ
+4. **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธเธเธดเนเธ** เน€เธเธฃเธฒเธฐเธ—เธณเนเธซเนเธซเธเนเธฒเนเธฅเธฐเธฅเธฒเธขเน€เธชเนเธเน€เธชเธตเธขเธ—เธฃเธ
+
+## 4. Pipeline เธญเธฑเธ•เนเธเธกเธฑเธ•เธด (`tools_anim/`)
+- `tools_anim/animation_specs.json` โ€” เธชเน€เธเธ 4 เน€เธเธฃเธก + Prompt เธชเธณเน€เธฃเนเธเธฃเธนเธเธชเธณเธซเธฃเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธ•เนเธฅเธฐเธ•เธฑเธง (Stage 2โ€“4)
+- `tools_anim/process_sheet.py` โ€” เธ•เธฑเธ”เธเธทเนเธเธซเธฅเธฑเธเน€เธเธตเธขเธง/เธกเนเธงเธ + เธเธฑเธ”เนเธเธงเนเธซเนเธฅเธณเธ•เธฑเธงเธเธดเนเธ + เนเธเนเธเน€เธเนเธเนเธ–เธเนเธเธงเธเธญเธ 4 เน€เธเธฃเธกเธฅเธ `public/assets/sheets/<Key>.png` + เธฅเธเธ—เธฐเน€เธเธตเธขเธเนเธ `shared/spriteSheets.json`
+- `tools_anim/watch_inbox.py` โ€” เน€เธเนเธฒเนเธเธฅเน€เธ”เธญเธฃเน `tools_anim/inbox/` เน€เธกเธทเนเธญเธกเธตเนเธเธฅเน `<Name>_Stage<N>.png` เธซเธฃเธทเธญ `.jpg` เน€เธเนเธฒเธกเธฒ เธเธฐเธฃเธฑเธ `process_sheet.py` เนเธซเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธฅเนเธงเธขเนเธฒเธขเธ•เนเธเธเธเธฑเธเนเธ `tools_anim/done/`
+- `tools_anim/gen_sheet_api.py` โ€” เธขเธดเธเน€เธเธ Sprite Sheet เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธเนเธฒเธ `GEMINI_API_KEY` เธซเธฃเธทเธญ `OPENAI_API_KEY` (เธญเนเธฒเธเธเธฒเธ `.env`) เนเธฅเนเธงเธชเนเธเน€เธเนเธฒ `process_sheet.py` เธเธเนเธเธเธณเธชเธฑเนเธเน€เธ”เธตเธขเธง
+- `tools_anim/pack_dragon_atlas.py` โ€” เนเธขเธเธ เธฒเธเธกเธฑเธเธเธฃเธเธฒเธเนเธญเธ•เธฅเธฒเธช ImageGen เนเธเธฃเนเธเนเธช 4ร—4 (เนเธ–เธงเธฅเธฐเธซเธเธถเนเธเธฃเนเธฒเธ) เนเธฅเนเธงเนเธเนเธเนเธญเธเธดเน€เธกเธเธฑเธ 4 เน€เธเธฃเธก (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) เธเธฃเธญเธกเธเนเธเธฑเธเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธญเธขเธนเนเนเธ `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` โ€” เน€เธเนเธเธชเธ–เธฒเธเธฐ Sprite Sheet เธเธญเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ—เธธเธเธฃเนเธฒเธเธ—เธตเนเธกเธตเนเธญเธเธดเน€เธกเธเธฑเธ (`python tools_anim/status.py`)
+
+## 5. เธเธ•เธดเธเธฒเธเธฃเธฐเธซเธขเธฑเธ” token (เนเธเนเธ—เธธเธเธเธฃเธฑเนเธเธ—เธตเนเธกเธตเธเธฒเธเนเธซเธกเน เธ–เนเธฒเธเธนเนเนเธเนเธชเธฑเนเธ)
+- เธเนเธญเธเน€เธฃเธดเนเธกเธเธฒเธเนเธซเธกเน: archive session เธ—เธตเธก BA / dev / test เธเธญเธเธเธฒเธเน€เธเนเธฒ (เธซเธฃเธทเธญเธชเธฑเนเธ /compact) เนเธฅเนเธงเน€เธเธดเธ”เธเธธเธ”เนเธซเธกเน เนเธกเนเนเธเนเนเธเธ—เน€เธเนเธฒเธ•เนเธญ
+- เธ—เธตเธก = sub session เนเธขเธ: `ba` (เธงเธดเน€เธเธฃเธฒเธฐเธซเน) -> `dev` (เน€เธเธตเธขเธเนเธเนเธ”) -> `test` (เน€เธ—เธชเนเธเน€เธเธฃเธฒเธงเนเน€เธเธญเธฃเน) เนเธเน haiku, effort medium, `use_worktree: false`
+- เธ—เธณเธ•เนเธญเน€เธเธทเนเธญเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด เนเธกเนเธ•เนเธญเธเธ–เธฒเธกเธฃเธฐเธซเธงเนเธฒเธเธเธฑเนเธ: เน€เธเธดเธ” ba/dev/test เนเธซเนเธเธฃเธเธ•เธฑเนเธเนเธ•เนเธฃเธญเธเธ—เธตเนเธเธนเนเนเธเนเธชเธฑเนเธ (เธ•เธฑเธงเธ—เธตเนเธขเธฑเธเนเธกเนเธ–เธถเธเธเธดเธงเนเธซเนเธฃเธญเธเนเธญเธเธงเธฒเธก) เนเธฅเนเธงเธชเนเธเธเธฒเธเธ•เนเธญเธ”เนเธงเธข SendMessage เน€เธเธฃเธฒเธฐเนเธญเธเนเธกเนเนเธซเนเน€เธเธดเธ” session เนเธซเธกเนเธเธฒเธเธฃเธญเธเธ—เธตเนเธฃเธฐเธเธเธเธฅเธธเธ
+- test เน€เธเธญเธ—เธตเนเธเธดเธ” -> เธชเนเธเธเธฅเธฑเธ dev เนเธเนเนเธฅเนเธงเน€เธ—เธชเธเนเธณ; test เน€เธเธญเธ—เธตเนเนเธกเนเธเธฑเธ”เน€เธเธ -> เธชเนเธเธเธฅเธฑเธ BA เธงเธดเน€เธเธฃเธฒเธฐเธซเนเนเธซเธกเน
+- brief เนเธซเนเธชเธฑเนเธ เธฃเธฐเธเธธเนเธเธฅเน + เน€เธเธ“เธ‘เนเธงเนเธฒเน€เธชเธฃเนเธ เนเธกเนเน€เธฅเนเธฒเธเธฃเธฐเธงเธฑเธ•เธดเธขเธฒเธง; เธซเนเธฒเธก commit/deploy เธ–เนเธฒเธเธนเนเนเธเนเนเธกเนเธชเธฑเนเธ
+- เนเธเธฅเนเธ—เธตเน session เธญเธทเนเธเนเธเนเธเนเธฒเธเธญเธขเธนเน เธซเนเธฒเธก revert/commit เธฃเธงเธก
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw -LiteralPath docs/idle/gem2-test-brief.md' in C:\Project\MathMonstersWeb
+ succeeded in 270ms:
+# Retest: 14 redrawn idle sheets (test only; do not edit code or images, do not commit)
+New sheets: public/assets/fighters/idle/<id>.webp. Previous versions: C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad/round2_old/<id>.webp
+Criteria: docs/idle/fx-brief.md and the FAIL notes in docs/idle/gem-test.md, plus these NEWER owner requests which override older ones:
+- wraith-samurai: both arms move together with the sword (not just the blade tip). Blade never points down.
+- bone-king: NO bones floating around him; cape moves; aura; flames in eyes; staff moves; ground cracks and bones slowly rise out of it.
+ids: hollow-knight abyss-lord bone-king ice-queen thunder-lord blood-moon-werewolf black-crow-gunner shadowless-ninja vampire-prince night-healer beast-tamer star-seer dark-phoenix wraith-samurai
+Check for each: all 4 frames, motion readable at preview size, nothing clipped, consistent body size/feet, no green leftovers.
+Report to docs/idle/gem2-test.md, short: table id | PASS/FAIL | one-line reason | better version (new/old) when FAIL. Do not change files other than that report (temp files go outside the repo).
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 -LiteralPath CLAUDE.md | Select-Object -Last 10' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw -Encoding UTF8 -LiteralPath docs/idle/fx-brief.md,docs/idle/gem-test.md; Get-ChildItem docs/idle | Select-Object -ExpandProperty Name' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath tools_anim/idle_preview.html; Get-ChildItem -LiteralPath 'C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad/round2_old' | Select-Object -ExpandProperty Name; python -c \"import PIL; print(PIL.__version__)\"" in C:\Project\MathMonstersWeb
+ succeeded in 397ms:
+- `tools_anim/pack_dragon_atlas.py` — แยกภาพมังกรจากแอตลาส ImageGen โปร่งใส 4×4 (แถวละหนึ่งร่าง) แล้วแพ็กแอนิเมชัน 4 เฟรม (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) พรอมป์กับภาพอ้างอิงอยู่ใน `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` — เช็กสถานะ Sprite Sheet ของมอนสเตอร์ทุกร่างที่มีแอนิเมชัน (`python tools_anim/status.py`)
+
+## 5. กติกาประหยัด token (ใช้ทุกครั้งที่มีงานใหม่ ถ้าผู้ใช้สั่ง)
+- ก่อนเริ่มงานใหม่: archive session ทีม BA / dev / test ของงานเก่า (หรือสั่ง /compact) แล้วเปิดชุดใหม่ ไม่ใช้แชทเก่าต่อ
+- ทีม = sub session แยก: `ba` (วิเคราะห์) -> `dev` (เขียนโค้ด) -> `test` (เทสในเบราว์เซอร์) ใช้ haiku, effort medium, `use_worktree: false`
+- ทำต่อเนื่องอัตโนมัติ ไม่ต้องถามระหว่างขั้น: เปิด ba/dev/test ให้ครบตั้งแต่รอบที่ผู้ใช้สั่ง (ตัวที่ยังไม่ถึงคิวให้รอข้อความ) แล้วส่งงานต่อด้วย SendMessage เพราะแอปไม่ให้เปิด session ใหม่จากรอบที่ระบบปลุก
+- test เจอที่ผิด -> ส่งกลับ dev แก้แล้วเทสซ้ำ; test เจอที่ไม่ชัดเจน -> ส่งกลับ BA วิเคราะห์ใหม่
+- brief ให้สั้น ระบุไฟล์ + เกณฑ์ว่าเสร็จ ไม่เล่าประวัติยาว; ห้าม commit/deploy ถ้าผู้ใช้ไม่สั่ง
+- ไฟล์ที่ session อื่นแก้ค้างอยู่ ห้าม revert/commit รวม
+
+ succeeded in 394ms:
+# Idle effects: dev brief
+
+Game: fight game idle pose (`src/games/fight/`). Sheets: `public/assets/fighters/idle/<id>.webp`, 3200x800, 4 frames of 800x800, feet aligned. Loader and draw: `fighterArt.ts` (`drawFighter` idle branch, `animateFighterIdle`). Used by the arena, the picker (`FightDisplay.tsx`) and the size lineup (`FighterLineup.tsx`).
+
+## What to build
+1. Per-fighter idle timing in one table: frame order (may repeat or drop frames), ms per frame, optional per-frame x offset to stop the body sliding, optional short crossfade if it looks smoother without ghosting. "ขยับไวไป" = slower.
+2. Procedural effects layer (new file, e.g. `fighterAura.ts`): drawn in code behind and/or in front of the sprite, moving continuously (smooth at 60fps, not tied to the 4 frames). Reusable primitives (aura glow, flames, wisps, sparks, orbiting objects, lightning, snow/ice, smoke) plus one spec per fighter. Anchors (blade, spear tip, hand, eye, shoulders, staff head) are in 800-cell coordinates and may differ per frame: LOOK at the sheet to get them right. `fx/<id>.jpg` (4 x 512 tiles on black) may be reused as texture where it helps.
+3. Picker and lineup must repaint often enough for effects to be smooth (about 30fps is fine); arena already repaints.
+4. A preview page `tools_anim/idle_preview.html` (served by vite dev, never in the build) that draws fighters through the real `drawFighter(..., 'idle')`, large, with names, for a fixed time given by `?t=<ms>&from=<index>&count=<n>`, so a tester can screenshot it headless.
+
+## Rules
+- No squash/stretch/mesh warp of the sprite. Effects must be clearly visible but never hide the face or the character design.
+- Effects follow `flip` and scale with the character size. Keep the existing fallback when a sheet is missing.
+- Keep it cheap: two fighters at 60fps and 30 in the picker without jank. No new dependencies. No per-frame allocation of canvases; avoid heavy shadowBlur per particle.
+- Do not commit. Do not touch files outside `src/games/fight/`, `tools_anim/`, `docs/idle/`. `src/games/mathmonsters/LocalDuel.tsx` has someone else's changes.
+- `npm run typecheck` and `npm run build` must pass.
+
+## Requests from the owner (every line is an acceptance criterion; Thai, verbatim)
+- knight-of-night อัศวินรัติกาล : เพิ่มออร่าที่โล่แบบขยับไปมา แขนข้างมือดาบขยับไวไป
+- dragon-king-black ราชันมังกรดำ : ขยับปีกช้าลงหน่อย ปลายหอกให้เปลวไฟขยับไปมา
+- crimson-warrior นักรบเพลิงชาด : ออร่าดาบขอเพิ่มอีกหน่อย
+- night-reaper ยมทูตเคียวราตรี : เพิ่มออร่าหัวกะโหลกบนหัว
+- hollow-knight อัศวินวิญญาณเกราะเปล่า : ผ้าคลุมขยับ ดาบขยับเร็วไปและให้เปลวไฟที่ดาบขยับ เกราะไหล่มีออร่านิดหน่อย ตัวละครไม่ต้องเลื่อนไปข้างหน้า
+- wraith-samurai ซามูไรวิญญาณ : ดาบฟันลงมาถึงแค่ด้านหน้าพอไม่ต้องลงข้างล่างและช้าลงหน่อย เพิ่มแสงออร่ารอบตัว
+- hell-mage จอมเวทเพลิงนรก : ตอนยกมือเพิ่มเพลิงนรกที่มือ และมือขยับไวไป
+- abyss-lord จอมมารอเวจี : ปีกขยับขึ้นลงพอไม่ต้องพับมาข้างหลังมันไม่สมูท ดาบเพิ่มเปลวไฟลุกไปมา รอบตัวมีเปลวไฟลุก
+- bone-king ราชันโครงกระดูก : ขยับไวไปลดลง และรอบๆตัวขอมีกระดูกขยับไปมา
+- ice-queen ราชินีเหมันต์ : รอบตัวมีเกล็ดน้ำแข็งและหิมะลอยไปมา และมีออร่าหนาวเย็น
+- thunder-lord เจ้าแห่งอัสนี : รอบตัวมีสายฟ้าวิ่งไปมา ตอนยกมือขึ้นให้มีสายฟ้าพุ่งขึ้นฟ้า
+- lava-fiend อสูรลาวา : เกราะส่วนอื่นมีเปลวไฟมากกว่านี้
+- shadow-summoner ผู้อัญเชิญเงา : ให้ข้างหลังมีเงาปีศาจเป็นออร่า ตอนยกมือออร่าเงาใหญ่ขึ้น
+- storm-ranger พรานเงาพายุ : มีลูกไฟหัวกะโหลกสีเขียว 2 หัว ลอยอยู่ข้างๆ
+- wolf-of-night เจ้าหมาป่าราตรี : เพิ่มออร่าสีเขียวพุ่งรอบตัว
+- blood-moon-werewolf มนุษย์หมาป่าจันทร์แดง : มีออร่าสีเลือดลอยขึ้นรอบตัว
+- black-crow-gunner มือปืนอีกาดำ : ให้ปืนขยับนิดหน่อย (new art may arrive separately; do the timing)
+- death-poet กวีมรณะ : ออร่าที่ตาขยับได้ และรอบตัวมีตัวโน้ตมรณะลอยไปมา
+- shadowless-ninja นินจาไร้เงา : ให้มีออร่าเงา และเงานินจาจางๆ หายๆ (ghost copies of the ninja fading in and out)
+- twin-fang-assassin นักฆ่าเขี้ยวคู่ : มือขยับไวไป ทำออร่าให้รู้สึกว่องไว
+- vampire-prince เจ้าชายแวมไพร์ : เพิ่มขนาดฝูงค้างคาว (a bigger swarm)
+- spider-queen ราชินีแมงมุม : เบื้องหลังมีออร่า ใยแมงมุมจางๆ เข้มๆ (web fading faint/strong)
+- ghost-ship-captain กัปตันเรือ : ขยับไวไป และเพิ่มออร่าคลื่นทะเล
+- poison-brewer นักปรุงพิษ : เพิ่มออร่าฟองพิษลอยแตกรอบตัว
+- night-healer เอลฟ์หมอจันทรา : ปีกขยับไวไป และขอเพิ่มแสงออร่าสีทอง
+- beast-tamer เอลฟ์นักเลี้ยงสัตว์ : หัวคทาเพิ่มแสง ให้เสือขยับนิดหน่อย (new art may arrive separately; do the staff light)
+- star-seer เอลฟ์โหรดารา : ให้ไพ่หมุนรอบตัว (cards orbiting, passing behind and in front)
+- dark-phoenix ฟีนิกซ์ : ปีกขยับดูสมูทหน่อย และดาบมีออร่า
+- moon-blade, demon-hunter: no request; keep as they are.
+
+## Report
+Write `docs/idle/fx-dev.md`: per fighter what was done (one line), and anything that needs new art instead of code.
+
+# Gemini idle sheet test report
+
+**28 graded · 15 PASS · 13 FAIL.** Typecheck and production build passed via `npm.cmd`. Vite emitted a chunk-size warning.
+
+I opened all ten [browser contact sheets](fx-shots/) and checked the source WebP frames and character references. The supplied screenshot command stalled, so I used Playwright with the script's rendering and capture logic to refresh the JPEGs. Timing judgments use the configured frame holds and the four-frame sequence. Moon Blade and Demon Hunter had no owner request.
+
+| Fighter | Result | Observation |
+| --- | --- | --- |
+| knight-of-night | PASS | Red fire shifts around the shield. The sword arm stays steady at 390 ms per frame. |
+| dragon-king-black | PASS | The wings rise and settle at 400 ms per frame. Flame flickers at the spear tip. |
+| crimson-warrior | PASS | Bright orange flames extend along the blade and vary across frames. |
+| night-reaper | PASS | A distinct violet skull floats beside and above the hood. |
+| hollow-knight | FAIL | **New art.** The feet stay planted and the shoulders glow, but the cape and blade flames change too little to read clearly at preview size. The sword hold is 360 ms. |
+| wraith-samurai | PASS | The blade travels through a short forward arc and stays above horizontal. The body aura is clear at the 480 ms hold. |
+| hell-mage | PASS | Purple fire grows as the palm rises, with a 380 ms hold. |
+| abyss-lord | FAIL | **New art.** Body and sword flames are visible, but the wings snap between two main poses and the sword flame barely changes. |
+| bone-king | FAIL | **New art.** At 400 ms per frame, the long bones stay nearly fixed and the skulls jump between opposite positions with no intermediate travel. |
+| ice-queen | FAIL | **New art.** Ice shards read clearly, but the snow is hard to see and the cold glow mostly reads as part of the cape. |
+| thunder-lord | FAIL | **New art.** The traveling arcs and raised-hand strike are visible. The large bolt in frame 2 ends in a flat cut already present in the WebP. |
+| lava-fiend | PASS | Flames are visible on the shoulders, gauntlets and waist armor. |
+| shadow-summoner | PASS | The demon silhouette behind the caster expands on the raised-hand frame. |
+| storm-ranger | PASS | Two green flaming skulls float on either side at changing heights. |
+| wolf-of-night | PASS | Green wisps flare around the fighter, separate from the spectral wolf. |
+| blood-moon-werewolf | FAIL | **New art.** Red flames surround the fighter, but the upper body drops abruptly in frames 1–2 and snaps back in frame 3 while the feet stay planted. |
+| black-crow-gunner | FAIL | **New art.** The crows flap while the barrels stay essentially fixed at the 280 ms hold. Timing cannot supply the missing gun motion. |
+| death-poet | PASS | The eye flame changes shape and skull notes drift around the violinist. |
+| shadowless-ninja | FAIL | **New art.** The shadow aura and copies are visible, but both copies disappear at once from frame 2 to 3. The sequence lacks a visible fade out. |
+| twin-fang-assassin | PASS | The hands hold steady at 360 ms per frame while bright slash trails convey speed. |
+| vampire-prince | FAIL | **New art.** The swarm is larger, but the dark bat silhouettes are hard to distinguish from the preview background. |
+| spider-queen | PASS | The web pulses from faint to bright behind the queen and leaves her face readable. |
+| ghost-ship-captain | PASS | The wave curls around the boots and recedes at 390 ms per frame. |
+| poison-brewer | PASS | Floating green bubbles visibly burst into droplets. |
+| night-healer | FAIL | **New art.** The golden wing color reads clearly, but there is little separate aura. The wings snap from low to high and stay high for three frames at the 350 ms hold. |
+| beast-tamer | FAIL | **New art.** The staff head flashes as requested. The cat holds the same pose across all four frames. |
+| star-seer | FAIL | **New art.** Cards are visible in front and behind, but mostly hold their slots and swap markings. No card visibly travels around the caster. |
+| dark-phoenix | FAIL | **New art.** Violet sword aura is visible. The wings alternate between low and raised poses without a clear intermediate, so the flap still snaps. |
+
+fx-shots
+agy-wraith.log
+agy-wraith.md
+dev1.log
+dev1.md
+dev2.log
+dev2.md
+dev3.log
+fx-brief.md
+fx-dev-final.md
+fx-dev.log
+fx-dev.md
+fx-fix1-brief.md
+fx-fix1-final.md
+fx-fix1.log
+fx-test-brief.md
+fx-test-round0-bad-shots.md
+fx-test-round1.md
+fx-test.log
+fx-test.md
+gem-brief.md
+gem-dev-final.md
+gem-dev.log
+gem-dev.md
+gem-test-final.md
+gem-test.log
+gem-test.md
+gem2-test-brief.md
+gem2-test-final.md
+gem2-test.log
+test1-final.log
+test1-final.md
+test1.log
+test1.md
+test2-final.log
+test2-final.md
+test2.log
+
+ succeeded in 528ms:
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fighter idle sheet preview</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100e19; color: #f9f4ff; }
+      body { margin: 20px auto; padding: 0 16px; max-width: 1200px; }
+      h1 { margin: 0 0 2px; font-size: 24px; }
+      p { margin: 0 0 16px; color: #c9bed7; }
+      main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 12px; }
+      figure { margin: 0; min-width: 0; overflow: hidden; border: 1px solid #3d304f; border-radius: 12px; background: radial-gradient(ellipse at 50% 52%, #282036, #13101f 75%); }
+      canvas { display: block; width: 100%; max-width: 480px; margin: auto; }
+      figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 10px 12px; background: #1b1626; }
+      code { color: #d1c0e5; }
+    </style>
+  </head>
+  <body>
+    <h1>Fighter idle sheet preview</h1>
+    <p id="selection"></p>
+    <main aria-label="Fighters"></main>
+    <script type="module">
+      import { drawFighter, loadFighterIdle, prepareFighterIdle } from '../src/games/fight/fighterArt.ts';
+      import { FIGHTERS, FIGHTER_IDS } from '../src/games/fight/fightConfig.ts';
+      import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds } from '../src/games/fight/fighterFraming.ts';
+      import { fighterIdleFrame, IDLE_CELL } from '../src/games/fight/fighterIdleTiming.ts';
+
+      const params = new URLSearchParams(location.search);
+      function numberParam(key, fallback) {
+        const value = params.get(key);
+        return value?.trim() && Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : fallback;
+      }
+
+      const time = numberParam('t', 0);
+      const from = Math.min(FIGHTER_IDS.length, Math.floor(numberParam('from', 0)));
+      const count = Math.floor(numberParam('count', FIGHTER_IDS.length));
+      const ids = FIGHTER_IDS.slice(from, from + count);
+      const main = document.querySelector('main');
+      document.querySelector('#selection').textContent = `${time} ms · ${ids.length} of ${FIGHTER_IDS.length} fighters · start index ${from}`;
+
+      await Promise.all(ids.map(async (id) => {
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        const caption = document.createElement('figcaption');
+        const name = document.createElement('span');
+        const label = document.createElement('code');
+        canvas.width = 480;
+        canvas.height = 460;
+        canvas.setAttribute('aria-hidden', 'true');
+        name.lang = 'th';
+        name.textContent = FIGHTERS[id].name;
+        caption.append(name, label);
+        figure.append(canvas, caption);
+        main.append(figure);
+
+        const unit = 0.49;
+        const natural = fighterIdleBounds(id, FIGHTER_FRAMING[id].stature);
+        const height = unit * POSE_CELL / natural.width;
+        const left = (canvas.width - IDLE_CELL * unit) / 2;
+        const footY = canvas.height - 26;
+        const x = left - natural.x * height + 80 * unit;
+        const ctx = canvas.getContext('2d');
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFighter(ctx, id, x, footY, height, time, false, 'idle');
+        }
+        const ready = await loadFighterIdle(id);
+        if (!ready) await prepareFighterIdle(id, draw);
+        figure.dataset.art = ready ? 'idle' : 'fallback';
+        label.textContent = ready ? `${id} · frame ${fighterIdleFrame(id, time, false)}` : `${id} · fallback`;
+        draw();
+      }));
+      main.dataset.ready = 'true';
+    </script>
+  </body>
+</html>
+abyss-lord.png
+abyss-lord.webp
+beast-tamer.png
+beast-tamer.webp
+black-crow-gunner.png
+black-crow-gunner.webp
+blood-moon-werewolf.png
+blood-moon-werewolf.webp
+bone-king.png
+bone-king.webp
+dark-phoenix.png
+dark-phoenix.webp
+hollow-knight.png
+hollow-knight.webp
+ice-queen.png
+ice-queen.webp
+night-healer.png
+night-healer.webp
+shadowless-ninja.png
+shadowless-ninja.webp
+star-seer.png
+star-seer.webp
+thunder-lord.png
+thunder-lord.webp
+vampire-prince.png
+vampire-prince.webp
+13.0.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath docs/idle/gem2-test-final.md -TotalCount 40; Get-ChildItem public/assets/fighters/idle -Filter '*wraith*' | Select-Object Name; Get-ChildItem Env:TEMP | Select-Object -ExpandProperty Value; Get-ChildItem node_modules -Name | Where-Object { "'$_ -match '"'playwright|vite' }" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 -LiteralPath src/games/fight/fighterIdleTiming.ts; Get-Content -Encoding UTF8 -LiteralPath tools_anim/idle_shots.mjs' in C:\Project\MathMonstersWeb
+ succeeded in 256ms:
+import type { FighterId } from './fightConfig';
+
+export const IDLE_CELL = 800;
+export const IDLE_FRAME_COUNT = 4;
+
+// Each sheet plays once through its cells from left to right.
+export const FIGHTER_IDLE_FRAME_MS: Record<FighterId, number> = {
+  'moon-blade': 200,
+  'demon-hunter': 200,
+  'knight-of-night': 390,
+  'dragon-king-black': 400,
+  'crimson-warrior': 230,
+  'night-reaper': 240,
+  'hollow-knight': 360,
+  'wraith-samurai': 480,
+  'hell-mage': 380,
+  'abyss-lord': 240,
+  'bone-king': 400,
+  'ice-queen': 270,
+  'thunder-lord': 270,
+  'lava-fiend': 230,
+  'shadow-summoner': 300,
+  'storm-ranger': 235,
+  'wolf-of-night': 240,
+  'blood-moon-werewolf': 245,
+  'black-crow-gunner': 280,
+  'death-poet': 245,
+  'shadowless-ninja': 235,
+  'twin-fang-assassin': 360,
+  'vampire-prince': 245,
+  'spider-queen': 285,
+  'ghost-ship-captain': 390,
+  'poison-brewer': 235,
+  'night-healer': 350,
+  'beast-tamer': 240,
+  'star-seer': 240,
+  'dark-phoenix': 270,
+};
+
+export function fighterIdleFrame(id: FighterId, now: number, flip: boolean) {
+  const step = Math.floor(now / FIGHTER_IDLE_FRAME_MS[id]) + (flip ? IDLE_FRAME_COUNT / 2 : 0);
+  return ((step % IDLE_FRAME_COUNT) + IDLE_FRAME_COUNT) % IDLE_FRAME_COUNT;
+}
+// Contact sheets of the idle pose: node tools_anim/idle_shots.mjs  (vite dev must be on :5174)
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const BASE = 'http://localhost:5174';
+const OUT = 'docs/idle/fx-shots';
+const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--remote-debugging-port=9333',
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'idle-'))}`, `${BASE}/tools_anim/idle_preview.html?count=0`]);
+let page;
+for (let i = 0; i < 60 && !page; i++) {
+  await sleep(500);
+  const list = await fetch('http://127.0.0.1:9333/json').then((r) => r.json()).catch(() => []);
+  page = list.find((t) => t.type === 'page' && t.url.startsWith(BASE));
+}
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let next = 0;
+const waiting = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m); };
+const run = (expression) => new Promise((resolve, reject) => {
+  waiting.set(++next, (m) => (m.result.exceptionDetails ? reject(new Error(JSON.stringify(m.result.exceptionDetails))) : resolve(m.result.result.value)));
+  ws.send(JSON.stringify({ id: next, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+});
+
+// Same placement as idle_preview.html, with one row of all four frames per fighter.
+const sheets = await run(`(async () => {
+  const art = await import('/src/games/fight/fighterArt.ts');
+  const { FIGHTER_IDS } = await import('/src/games/fight/fightConfig.ts');
+  const framing = await import('/src/games/fight/fighterFraming.ts');
+  const { FIGHTER_IDLE_FRAME_MS, IDLE_CELL, IDLE_FRAME_COUNT } = await import('/src/games/fight/fighterIdleTiming.ts');
+  const missing = [];
+  for (const id of FIGHTER_IDS) if (!(await art.loadFighterIdle(id))) missing.push(id);
+  if (missing.length) throw new Error('no idle art: ' + missing);
+  const W = 480, H = 460, unit = 0.49, out = [];
+  const cell = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const c = cell.getContext('2d');
+  for (let s = 0; s * 3 < FIGHTER_IDS.length; s++) {
+    const sheet = Object.assign(document.createElement('canvas'), { width: W * IDLE_FRAME_COUNT, height: H * 3 });
+    const g = sheet.getContext('2d');
+    g.fillStyle = '#1c1729'; g.fillRect(0, 0, sheet.width, sheet.height);
+    FIGHTER_IDS.slice(s * 3, s * 3 + 3).forEach((id, row) => {
+      const natural = framing.fighterIdleBounds(id, framing.FIGHTER_FRAMING[id].stature);
+      const height = unit * framing.POSE_CELL / natural.width;
+      const x = (W - IDLE_CELL * unit) / 2 - natural.x * height + 80 * unit;
+      g.fillStyle = '#fff'; g.font = '16px sans-serif';
+      for (let frame = 0; frame < IDLE_FRAME_COUNT; frame++) {
+        const t = frame * FIGHTER_IDLE_FRAME_MS[id];
+        c.clearRect(0, 0, W, H);
+        art.drawFighter(c, id, x, H - 26, height, t, false, 'idle');
+        g.drawImage(cell, frame * W, row * H);
+        g.fillText(id + ' · frame ' + frame + ' · ' + t + ' ms', frame * W + 8, row * H + 20);
+      }
+    });
+    out.push(sheet.toDataURL('image/jpeg', 0.9));
+  }
+  return out;
+})()`);
+
+mkdirSync(OUT, { recursive: true });
+sheets.forEach((url, i) => writeFileSync(`${OUT}/p${String(i + 1).padStart(2, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64')));
+console.log('wrote', sheets.length, 'sheets');
+edge.kill();
+process.exit(0);
+
+ succeeded in 376ms:
+
+Name               
+----               
+wraith-samurai.webp
+C:\Users\PiiNzx\AppData\Local\Temp
+.vite
+.vite-temp
+@vitejs
+playwright-core
+vite
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n -A 35 -B 8 'fighterIdleFrame\\(' src/games/fight/fighterArt.ts; Get-ChildItem -LiteralPath 'C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad' -Name" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from PIL import Image, ImageDraw
+import os, numpy as np
+root=Path(os.environ['TEMP'])
+dest=root/'mathmonsters-gem2-audit'
+dest.mkdir(exist_ok=True)
+old=root/'claude/s/303404026983/scratchpad/round2_old'
+new=Path('public/assets/fighters/idle')
+ids='hollow-knight abyss-lord bone-king ice-queen thunder-lord blood-moon-werewolf black-crow-gunner shadowless-ninja vampire-prince night-healer beast-tamer star-seer dark-phoenix wraith-samurai'.split()
+for id in ids:
+    out=Image.new('RGB',(1584,840),'#1c1729')
+    draw=ImageDraw.Draw(out)
+    for row,path in enumerate((new,old)):
+        asset=path/(id+'.webp')
+        version=('new','old')[row]
+        if not asset.is_file():
+            draw.text((8,418),f'{id} {version} unavailable',fill='white')
+            continue
+        im=Image.open(asset).convert('RGBA')
+        frames=[]
+        stats=[]
+        for i in range(4):
+            size=im.width//4
+            cell=im.crop((size*i,0,size*(i+1),im.height))
+            arr=np.asarray(cell).astype(int)
+            r,g,b,a=arr.transpose(2,0,1)
+            mask=a>24
+            yy,xx=np.where(mask)
+            bounds=(xx.min(),yy.min(),xx.max(),yy.max()) if xx.size else None
+            green=int((mask & (g>100) & (g>r*1.65) & (g>b*1.55)).sum())
+            edge=[int(x.sum()) for x in (mask[0,:],mask[-1,:],mask[:,0],mask[:,-1])]
+            stats.append((bounds,edge,green))
+            cell.thumbnail((392,392),Image.Resampling.LANCZOS)
+            x,y=i*396,row*420
+            out.paste(cell,(x+2,y+24),cell)
+            draw.text((x+8,y+6),f'{id} {version} frame {i+1}',fill='white')
+        print(id,version,im.size,stats)
+    out.save(dest/(id+'.jpg'),quality=94)
+print(dest)
+'@ | python -" in C:\Project\MathMonstersWeb
+ succeeded in 321ms:
+104-
+105-export function animateFighterIdle(id: FighterId, draw: (now: number) => void) {
+106-  const frameMs = FIGHTER_IDLE_FRAME_MS[id];
+107-  let timeout: number;
+108-  let lastFrame = -1;
+109-
+110-  function tick() {
+111-    const now = performance.now();
+112:    const frame = fighterIdleFrame(id, now, false);
+113-    if (frame !== lastFrame) {
+114-      lastFrame = frame;
+115-      draw(now);
+116-    }
+117-    timeout = window.setTimeout(tick, Math.ceil(frameMs - now % frameMs));
+118-  }
+119-
+120-  tick();
+121-  return () => window.clearTimeout(timeout);
+122-}
+123-
+124-export function loadedFightBackground(background: number) {
+125-  return decodedImage(backgroundUrl(background));
+126-}
+127-
+128-function transparentFxTile(id: FighterId, effect: FightFxFrame) {
+129-  const key = `${id}:${effect}`;
+130-  const cached = fxTiles.get(key);
+131-  if (cached) return cached;
+132-  const img = decodedImage(fxUrl(id));
+133-  if (!img) return null;
+134-
+135-  const tile = document.createElement('canvas');
+136-  tile.width = tile.height = FX_CELL;
+137-  const ctx = tile.getContext('2d', { willReadFrequently: true });
+138-  if (!ctx) return null;
+139-  ctx.drawImage(img, FX_FRAME[effect] * FX_CELL, 0, FX_CELL, FX_CELL, 0, 0, FX_CELL, FX_CELL);
+140-  const pixels = ctx.getImageData(0, 0, FX_CELL, FX_CELL);
+141-  const rgba = pixels.data;
+142-  // Derive coverage from the strongest channel and recover the color from the black matte.
+143-  for (let i = 0; i < rgba.length; i += 4) {
+144-    const peak = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
+145-    rgba[i + 3] = Math.min(255, Math.max(0, (peak - 14) * 1.7));
+146-    if (rgba[i + 3] === 0) continue;
+147-    const unmatte = 255 / peak;
+--
+194-  const sheet = idle || pose === undefined ? null : decodedImage(poseUrl(id));
+195-  const png = idle || sheet ? null : decodedImage(portraitUrl(id));
+196-  ctx.save();
+197-  ctx.translate(x, footY);
+198-  if (flip) ctx.scale(-1, 1);
+199-  if (idle) {
+200-    const bounds = fighterIdleBounds(id, bodyHeight);
+201-    const unit = bounds.width / POSE_CELL;
+202:    const sourceX = fighterIdleFrame(id, now, flip) * IDLE_CELL;
+203-    ctx.shadowBlur = 0;
+204-    ctx.drawImage(idle, sourceX, 0, IDLE_CELL, IDLE_CELL,
+205-      bounds.x - 80 * unit, bounds.y - 160 * unit, IDLE_CELL * unit, IDLE_CELL * unit);
+206-    ctx.restore();
+207-    return;
+208-  }
+209-  ctx.shadowColor = color;
+210-  ctx.shadowBlur = pose === 'idle' ? 0 : 16;
+211-
+212-  const paint = () => {
+213-    if (sheet && pose !== undefined) {
+214-      const { source, x, y, width, height } = fighterPoseBounds(id, pose, bodyHeight);
+215-      ctx.drawImage(sheet, source.x, source.y, source.width, source.height, x, y, width, height);
+216-      return;
+217-    }
+218-    if (png) {
+219-      const width = bodyHeight * png.naturalWidth / png.naturalHeight;
+220-      ctx.drawImage(png, -width / 2, -bodyHeight, width, bodyHeight);
+221-      return;
+222-    }
+223-    ctx.save();
+224-    ctx.scale(bodyHeight / 100, bodyHeight / 100);
+225-    silhouette(ctx, id, color, now);
+226-    ctx.restore();
+227-  };
+228-  paint();
+229-  if (pose !== 'idle' && flash > 0) {
+230-    ctx.globalAlpha *= flash;
+231-    ctx.shadowBlur = 0;
+232-    ctx.filter = 'brightness(0) invert(1)';
+233-    paint();
+234-  }
+235-  ctx.restore();
+236-}
+237-
+before_codeoff
+before_fx
+before_gemfx
+edgeprof
+ep
+gem1
+idle_old
+round2_old
+probe.png
+strips.py
+s_0_0.png
+s_0_1030.png
+s_0_1350.png
+s_0_330.png
+s_0_640.png
+s_0_810.png
+s_1_0.png
+s_1_1030.png
+s_1_1350.png
+s_1_330.png
+s_1_640.png
+s_1_810.png
+s_2_0.png
+s_2_1030.png
+s_2_1350.png
+s_2_330.png
+s_2_640.png
+s_2_810.png
+s_3_0.png
+s_3_1030.png
+s_3_1350.png
+s_3_330.png
+s_3_640.png
+s_3_810.png
+s_4_0.png
+s_4_1030.png
+s_4_1350.png
+s_4_330.png
+s_4_640.png
+s_4_810.png
+two.jpg
+wraith.jpg
+
+ succeeded in 11059ms:
+hollow-knight new (3200, 800) [((np.int64(151), np.int64(213), np.int64(663), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(100), np.int64(213), np.int64(663), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(94), np.int64(213), np.int64(662), np.int64(799)), [0, 8, 0, 0], 0), ((np.int64(134), np.int64(213), np.int64(662), np.int64(799)), [0, 7, 0, 0], 0)]
+hollow-knight old (3200, 800) [((np.int64(134), np.int64(213), np.int64(662), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(124), np.int64(213), np.int64(662), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(126), np.int64(213), np.int64(663), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(134), np.int64(213), np.int64(662), np.int64(799)), [0, 6, 0, 0], 0)]
+abyss-lord new (3200, 800) [((np.int64(148), np.int64(186), np.int64(721), np.int64(799)), [0, 3, 0, 0], 0), ((np.int64(63), np.int64(187), np.int64(725), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(76), np.int64(144), np.int64(725), np.int64(799)), [0, 1, 0, 0], 0), ((np.int64(78), np.int64(180), np.int64(723), np.int64(799)), [0, 2, 0, 0], 0)]
+abyss-lord old (3200, 800) [((np.int64(84), np.int64(186), np.int64(713), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(79), np.int64(195), np.int64(720), np.int64(799)), [0, 3, 0, 0], 0), ((np.int64(84), np.int64(186), np.int64(713), np.int64(799)), [0, 3, 0, 0], 0), ((np.int64(79), np.int64(195), np.int64(720), np.int64(799)), [0, 3, 0, 0], 0)]
+bone-king new (3200, 800) [((np.int64(108), np.int64(218), np.int64(692), np.int64(799)), [0, 4, 0, 0], 0), ((np.int64(129), np.int64(218), np.int64(711), np.int64(799)), [0, 4, 0, 0], 0), ((np.int64(128), np.int64(169), np.int64(689), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(130), np.int64(218), np.int64(714), np.int64(799)), [0, 6, 0, 0], 0)]
+bone-king old (3200, 800) [((np.int64(116), np.int64(218), np.int64(685), np.int64(799)), [0, 3, 0, 0], 0), ((np.int64(116), np.int64(232), np.int64(685), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(115), np.int64(218), np.int64(685), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(115), np.int64(230), np.int64(685), np.int64(799)), [0, 4, 0, 0], 0)]
+ice-queen new (3200, 800) [((np.int64(122), np.int64(210), np.int64(674), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(120), np.int64(211), np.int64(674), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(121), np.int64(211), np.int64(675), np.int64(799)), [0, 12, 0, 0], 0), ((np.int64(122), np.int64(210), np.int64(674), np.int64(799)), [0, 2, 0, 0], 0)]
+ice-queen old (3200, 800) [((np.int64(124), np.int64(210), np.int64(675), np.int64(799)), [0, 1, 0, 0], 0), ((np.int64(124), np.int64(209), np.int64(674), np.int64(799)), [0, 1, 0, 0], 0), ((np.int64(124), np.int64(213), np.int64(674), np.int64(799)), [0, 12, 0, 0], 0), ((np.int64(124), np.int64(210), np.int64(674), np.int64(799)), [0, 2, 0, 0], 0)]
+thunder-lord new (3200, 800) [((np.int64(198), np.int64(173), np.int64(604), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(198), np.int64(173), np.int64(610), np.int64(799)), [0, 21, 0, 0], 0), ((np.int64(198), np.int64(173), np.int64(614), np.int64(799)), [0, 23, 0, 0], 0), ((np.int64(198), np.int64(173), np.int64(600), np.int64(799)), [0, 23, 0, 0], 0)]
+thunder-lord old (3200, 800) [((np.int64(198), np.int64(173), np.int64(600), np.int64(799)), [0, 24, 0, 0], 0), ((np.int64(198), np.int64(173), np.int64(600), np.int64(799)), [0, 23, 0, 0], 0), ((np.int64(190), np.int64(97), np.int64(646), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(198), np.int64(175), np.int64(601), np.int64(799)), [0, 19, 0, 0], 0)]
+blood-moon-werewolf new (3200, 800) [((np.int64(112), np.int64(164), np.int64(688), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(102), np.int64(164), np.int64(687), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(106), np.int64(164), np.int64(687), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(98), np.int64(165), np.int64(687), np.int64(799)), [0, 2, 0, 0], 0)]
+blood-moon-werewolf old (3200, 800) [((np.int64(112), np.int64(164), np.int64(693), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(112), np.int64(191), np.int64(690), np.int64(799)), [0, 7, 0, 0], 1), ((np.int64(112), np.int64(192), np.int64(690), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(111), np.int64(168), np.int64(692), np.int64(799)), [0, 5, 0, 0], 0)]
+black-crow-gunner new (3200, 800) [((np.int64(77), np.int64(160), np.int64(722), np.int64(799)), [0, 9, 0, 0], 0), ((np.int64(76), np.int64(157), np.int64(724), np.int64(799)), [0, 11, 0, 0], 0), ((np.int64(77), np.int64(159), np.int64(717), np.int64(799)), [0, 32, 0, 0], 0), ((np.int64(76), np.int64(159), np.int64(723), np.int64(799)), [0, 32, 0, 0], 0)]
+black-crow-gunner old (3200, 800) [((np.int64(78), np.int64(160), np.int64(722), np.int64(799)), [0, 12, 0, 0], 0), ((np.int64(78), np.int64(165), np.int64(722), np.int64(799)), [0, 9, 0, 0], 0), ((np.int64(78), np.int64(163), np.int64(722), np.int64(799)), [0, 31, 0, 0], 0), ((np.int64(78), np.int64(161), np.int64(722), np.int64(799)), [0, 31, 0, 0], 0)]
+shadowless-ninja new (3200, 800) [((np.int64(115), np.int64(186), np.int64(682), np.int64(799)), [0, 22, 0, 0], 0), ((np.int64(115), np.int64(186), np.int64(682), np.int64(799)), [0, 23, 0, 0], 0), ((np.int64(90), np.int64(186), np.int64(694), np.int64(799)), [0, 24, 0, 0], 0), ((np.int64(112), np.int64(186), np.int64(682), np.int64(799)), [0, 26, 0, 0], 0)]
+shadowless-ninja old (3200, 800) [((np.int64(115), np.int64(186), np.int64(682), np.int64(799)), [0, 11, 0, 0], 0), ((np.int64(62), np.int64(182), np.int64(743), np.int64(799)), [0, 11, 0, 0], 2), ((np.int64(12), np.int64(182), np.int64(715), np.int64(799)), [0, 17, 0, 0], 0), ((np.int64(116), np.int64(186), np.int64(683), np.int64(799)), [0, 17, 0, 0], 0)]
+vampire-prince new (3200, 800) [((np.int64(166), np.int64(244), np.int64(674), np.int64(799)), [0, 5, 0, 0], 0), ((np.int64(160), np.int64(301), np.int64(694), np.int64(799)), [0, 5, 0, 0], 0), ((np.int64(166), np.int64(262), np.int64(679), np.int64(799)), [0, 5, 0, 0], 0), ((np.int64(156), np.int64(255), np.int64(672), np.int64(799)), [0, 5, 0, 0], 0)]
+vampire-prince old (3200, 800) [((np.int64(134), np.int64(244), np.int64(673), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(124), np.int64(244), np.int64(663), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(124), np.int64(246), np.int64(661), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(133), np.int64(245), np.int64(674), np.int64(799)), [0, 6, 0, 0], 0)]
+night-healer new (3200, 800) [((np.int64(104), np.int64(203), np.int64(670), np.int64(799)), [0, 8, 0, 0], 0), ((np.int64(102), np.int64(196), np.int64(671), np.int64(799)), [0, 6, 0, 0], 0), ((np.int64(126), np.int64(181), np.int64(671), np.int64(799)), [0, 4, 0, 0], 0), ((np.int64(104), np.int64(203), np.int64(670), np.int64(799)), [0, 5, 0, 0], 0)]
+night-healer old (3200, 800) [((np.int64(72), np.int64(203), np.int64(703), np.int64(799)), [0, 9, 0, 0], 0), ((np.int64(90), np.int64(100), np.int64(708), np.int64(799)), [0, 9, 0, 0], 0), ((np.int64(90), np.int64(98), np.int64(708), np.int64(799)), [0, 8, 0, 0], 0), ((np.int64(90), np.int64(98), np.int64(708), np.int64(799)), [0, 9, 0, 0], 0)]
+beast-tamer new (3200, 800) [((np.int64(87), np.int64(161), np.int64(710), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(116), np.int64(161), np.int64(673), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(88), np.int64(161), np.int64(713), np.int64(799)), [0, 20, 0, 0], 0), ((np.int64(108), np.int64(162), np.int64(713), np.int64(799)), [0, 20, 0, 0], 0)]
+beast-tamer old (3200, 800) [((np.int64(86), np.int64(161), np.int64(710), np.int64(799)), [0, 16, 0, 0], 224), ((np.int64(86), np.int64(160), np.int64(710), np.int64(799)), [0, 17, 0, 0], 224), ((np.int64(86), np.int64(161), np.int64(710), np.int64(799)), [0, 23, 0, 0], 204), ((np.int64(86), np.int64(161), np.int64(710), np.int64(799)), [0, 21, 0, 0], 209)]
+star-seer new (3200, 800) [((np.int64(172), np.int64(167), np.int64(644), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(172), np.int64(167), np.int64(634), np.int64(799)), [0, 8, 0, 0], 0), ((np.int64(172), np.int64(167), np.int64(630), np.int64(799)), [0, 12, 0, 0], 0), ((np.int64(172), np.int64(167), np.int64(643), np.int64(799)), [0, 11, 0, 0], 0)]
+star-seer old (3200, 800) [((np.int64(170), np.int64(167), np.int64(642), np.int64(799)), [0, 9, 0, 0], 0), ((np.int64(170), np.int64(167), np.int64(642), np.int64(799)), [0, 7, 0, 0], 0), ((np.int64(172), np.int64(167), np.int64(643), np.int64(799)), [0, 10, 0, 0], 0), ((np.int64(171), np.int64(167), np.int64(644), np.int64(799)), [0, 7, 0, 0], 0)]
+dark-phoenix new (3200, 800) [((np.int64(138), np.int64(222), np.int64(664), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(101), np.int64(228), np.int64(718), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(118), np.int64(176), np.int64(703), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(101), np.int64(230), np.int64(719), np.int64(799)), [0, 2, 0, 0], 0)]
+dark-phoenix old (3200, 800) [((np.int64(136), np.int64(222), np.int64(664), np.int64(799)), [0, 3, 0, 0], 0), ((np.int64(90), np.int64(228), np.int64(717), np.int64(799)), [0, 2, 0, 0], 0), ((np.int64(118), np.int64(217), np.int64(681), np.int64(799)), [0, 4, 0, 0], 0), ((np.int64(88), np.int64(230), np.int64(715), np.int64(799)), [0, 3, 0, 0], 0)]
+wraith-samurai new (3200, 800) [((np.int64(144), np.int64(207), np.int64(588), np.int64(799)), [0, 18, 0, 0], 0), ((np.int64(144), np.int64(170), np.int64(589), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(135), np.int64(253), np.int64(711), np.int64(799)), [0, 16, 0, 0], 0), ((np.int64(134), np.int64(253), np.int64(732), np.int64(799)), [0, 17, 0, 0], 0)]
+C:\Users\PiiNzx\AppData\Local\Temp\mathmonsters-gem2-audit
+
+codex
+I’ve reviewed all four frames for each fighter at preview scale. The specified backup folder has 13 of the 14 old sheets, so I’ll check whether another snapshot contains the previous Wraith Samurai.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$scratch = '"'C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad'; rg --files --hidden "'$scratch -g '"'*wraith*'; rg --files --hidden tools_anim -g '*wraith*'; Get-Content -Encoding UTF8 -LiteralPath docs/idle/agy-wraith.md; rg -n -A 18 'function fighterIdleBounds' src/games/fight/fighterFraming.ts" in C:\Project\MathMonstersWeb
+ succeeded in 418ms:
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\wraith.jpg
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\idle_old\wraith-samurai.webp
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_gemfx\wraith-samurai.webp
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\gem1\wraith-samurai.png
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_fx\idle\wraith-samurai.webp
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_gemfx\raw\wraith-samurai.png
+C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_codeoff\idle\wraith-samurai.webp
+tools_anim\idle_refs\wraith-samurai.png
+tools_anim\idle_raw\wraith-samurai.png
+tools_anim\fight_raw\wraith-samurai_poses.jpeg
+tools_anim\fight_raw\wraith-samurai_fx.jpeg
+tools_anim\fight_raw\png\wraith-samurai.png
+tools_anim\fight_raw\png\pose_wraith-samurai.png
+# Wraith Samurai idle sheet (Antigravity attempt)
+
+## Result
+**Could not generate.** I used the `image-generator` subagent (Nano Banana). It failed with:
+
+`RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 37h22m38s.`
+
+No file was written to `tools_anim/idle_raw/wraith-samurai-agy.png`. No code or game assets were changed.
+
+## Observations
+- The current `public/assets/fighters/idle/wraith-samurai.webp` has 4 near-identical frames. The sword is held diagonally up-right and never moves.
+- The reference is `tools_anim/idle_refs/wraith-samurai.png`. It shows a purple-black armored samurai in a low stance, with a katana held diagonally across the body.
+
+## Recommended prompt (use with the reference image attached)
+Owner request (Thai): the sword should cut down only to the front, not down low, and move a bit slower. Add an aura glow around the body.
+
+```
+Using the attached reference character exactly (purple and black armored samurai, kabuto helmet,
+purple cape, glowing violet katana, same face, armor, proportions and low stance), create a 2x2
+sprite sheet of 4 animation frames. Every figure is the same size, the same stance and in the same
+position within its cell, facing right. Only the sword arm and sword change between frames.
+Frame 1 (top-left): katana raised above the right shoulder, blade angled up and back.
+Frame 2 (top-right): katana cutting forward and slightly down, blade diagonal in front of the body.
+Frame 3 (bottom-left): sword stopped level in front of the chest, blade roughly horizontal and
+pointing forward. The swing ends here, with no follow-through to the ground.
+Frame 4 (bottom-right): katana returning upward toward the shoulder-raised pose.
+In no frame does the blade point downward.
+In all frames, add a blue-violet spirit-flame aura wrapping the whole body, with soft glow and
+flame tongues, the same intensity in every frame.
+Background: flat solid pure #00FF00 chroma green, no gradient, no shadow, no floor.
+Leave a very wide empty green gap between the four figures. Nothing touches or crosses the cell
+borders, and no text or grid lines.
+```
+
+## Notes for the pipeline
+- Because the swing should be slower, give frames 1–4 equal timing, or hold frame 3 slightly longer.
+- Re-run once the image quota resets (about 37 hours after the failure), or use another image generator.
+149:export function fighterIdleBounds(id: FighterId, bodyHeight: number) {
+150-  const [, , , , bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME.idle];
+151-  const scale = bodyHeight / (foot - head);
+152-  const size = POSE_CELL * scale;
+153-  return { x: -bodyX * scale, y: -foot * scale, width: size, height: size };
+154-}
+155-
+156-// Reserve room for the full idle cell, cropped action poses, and the procedural fallback.
+157-export const MAX_POSE_REACH = Math.max(...Object.values(FIGHTER_FRAMING).flatMap(({ stature, frames }) =>
+158-  frames.map(([, top, , , , head, foot], index) => {
+159-    const visibleTop = index === POSE_FRAME.idle ? 0 : top;
+160-    return stature * Math.max(1.08, (foot - visibleTop) / (foot - head));
+161-  }),
+162-));
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageChops
+import os
+base=Path(os.environ['TEMP'])
+out=base/'mathmonsters-gem2-audit'
+scratch=base/'claude/s/303404026983/scratchpad'
+new=Path('public/assets/fighters/idle')
+for id,box in [('bone-king',(280,185,500,410)),('beast-tamer',(190,174,440,385)),('shadowless-ninja',(80,240,720,670))]:
+    p=new/(id+'.webp')
+    raw=Image.open(p).convert('RGBA')
+    size=box[2]-box[0],box[3]-box[1]
+    sheet=Image.new('RGB',(size[0]*4,size[1]),'#1c1729')
+    last=None
+    for i in range(4):
+        cell=raw.crop((i*800+box[0],box[1],i*800+box[2],box[3]))
+        sheet.paste(cell,(i*size[0],0),cell)
+    sheet.save(out/(id+'-detail.jpg'),quality=95)
+paths=[p for p in scratch.rglob('wraith-samurai.webp') if p.is_file()]
+sheet=Image.new('RGB',(1584,420*len(paths)),'#1c1729')
+d=ImageDraw.Draw(sheet)
+for row,p in enumerate(paths):
+    raw=Image.open(p).convert('RGBA')
+    for i in range(4):
+        cell=raw.crop((i*800,0,(i+1)*800,800))
+        cell.thumbnail((392,392),Image.Resampling.LANCZOS)
+        sheet.paste(cell,(i*396,row*420+24),cell)
+        d.text((i*396+8,row*420+6),str(p.parent.relative_to(scratch)),fill='white')
+sheet.save(out/'wraith-alts.jpg',quality=93)
+'@ | python -" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n -i 'wraith|round2_old' docs/idle/gem-dev.md docs/idle/gem-dev-final.md docs/idle/gem2-test.log docs/idle/gem-test-final.md; Get-Item -LiteralPath (Get-ChildItem -Path \""'$env:TEMP/claude/s/303404026983/scratchpad" -Recurse -Filter '"'wraith-samurai.webp').FullName | Sort-Object LastWriteTime | Select-Object LastWriteTime,FullName | Format-List" in C:\Project\MathMonstersWeb
+ succeeded in 1382ms:
+docs/idle/gem-dev.md:4:- All 30 fighters loop through frames 0–3 in order. Longer holds apply to Knight of Night (390 ms), Dragon King Black (400 ms), Hollow Knight (360 ms), Wraith Samurai (480 ms), Hell Mage (380 ms), Bone King (400 ms), Twin Fang Assassin (360 ms), Ghost Ship Captain (390 ms), and Night Healer (350 ms).
+docs/idle/gem2-test.log:136:New sheets: public/assets/fighters/idle/<id>.webp. Previous versions: C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad/round2_old/<id>.webp
+docs/idle/gem2-test.log:138:- wraith-samurai: both arms move together with the sword (not just the blade tip). Blade never points down.
+docs/idle/gem2-test.log:140:ids: hollow-knight abyss-lord bone-king ice-queen thunder-lord blood-moon-werewolf black-crow-gunner shadowless-ninja vampire-prince night-healer beast-tamer star-seer dark-phoenix wraith-samurai
+docs/idle/gem2-test.log:150:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath tools_anim/idle_preview.html; Get-ChildItem -LiteralPath 'C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad/round2_old' | Select-Object -ExpandProperty Name; python -c \"import PIL; print(PIL.__version__)\"" in C:\Project\MathMonstersWeb
+docs/idle/gem2-test.log:187:- wraith-samurai ซามูไรวิญญาณ : ดาบฟันลงมาถึงแค่ด้านหน้าพอไม่ต้องลงข้างล่างและช้าลงหน่อย เพิ่มแสงออร่ารอบตัว
+docs/idle/gem2-test.log:228:| wraith-samurai | PASS | The blade travels through a short forward arc and stays above horizontal. The body aura is clear at the 480 ms hold. |
+docs/idle/gem2-test.log:253:agy-wraith.log
+docs/idle/gem2-test.log:254:agy-wraith.md
+docs/idle/gem2-test.log:397:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding UTF8 -LiteralPath docs/idle/gem2-test-final.md -TotalCount 40; Get-ChildItem public/assets/fighters/idle -Filter '*wraith*' | Select-Object Name; Get-ChildItem Env:TEMP | Select-Object -ExpandProperty Value; Get-ChildItem node_modules -Name | Where-Object { "'$_ -match '"'playwright|vite' }" in C:\Project\MathMonstersWeb
+docs/idle/gem2-test.log:415:  'wraith-samurai': 480,
+docs/idle/gem2-test.log:517:wraith-samurai.webp
+docs/idle/gem2-test.log:537:old=root/'claude/s/303404026983/scratchpad/round2_old'
+docs/idle/gem2-test.log:539:ids='hollow-knight abyss-lord bone-king ice-queen thunder-lord blood-moon-werewolf black-crow-gunner shadowless-ninja vampire-prince night-healer beast-tamer star-seer dark-phoenix wraith-samurai'.split()
+docs/idle/gem2-test.log:668:round2_old
+docs/idle/gem2-test.log:702:wraith.jpg
+docs/idle/gem2-test.log:731:wraith-samurai new (3200, 800) [((np.int64(144), np.int64(207), np.int64(588), np.int64(799)), [0, 18, 0, 0], 0), ((np.int64(144), np.int64(170), np.int64(589), np.int64(799)), [0, 19, 0, 0], 0), ((np.int64(135), np.int64(253), np.int64(711), np.int64(799)), [0, 16, 0, 0], 0), ((np.int64(134), np.int64(253), np.int64(732), np.int64(799)), [0, 17, 0, 0], 0)]
+docs/idle/gem2-test.log:735:I’ve reviewed all four frames for each fighter at preview scale. The specified backup folder has 13 of the 14 old sheets, so I’ll check whether another snapshot contains the previous Wraith Samurai.
+docs/idle/gem2-test.log:737:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$scratch = '"'C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad'; rg --files --hidden "'$scratch -g '"'*wraith*'; rg --files --hidden tools_anim -g '*wraith*'; Get-Content -Encoding UTF8 -LiteralPath docs/idle/agy-wraith.md; rg -n -A 18 'function fighterIdleBounds' src/games/fight/fighterFraming.ts" in C:\Project\MathMonstersWeb
+docs/idle/gem2-test.log:739:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\wraith.jpg
+docs/idle/gem2-test.log:740:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\idle_old\wraith-samurai.webp
+docs/idle/gem2-test.log:741:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_gemfx\wraith-samurai.webp
+docs/idle/gem2-test.log:742:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\gem1\wraith-samurai.png
+docs/idle/gem2-test.log:743:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_fx\idle\wraith-samurai.webp
+docs/idle/gem2-test.log:744:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_gemfx\raw\wraith-samurai.png
+docs/idle/gem2-test.log:745:C:/Users/PiiNzx/AppData/Local/Temp/claude/s/303404026983/scratchpad\before_codeoff\idle\wraith-samurai.webp
+docs/idle/gem2-test.log:746:tools_anim\idle_refs\wraith-samurai.png
+docs/idle/gem2-test.log:747:tools_anim\idle_raw\wraith-samurai.png
+docs/idle/gem2-test.log:748:tools_anim\fight_raw\wraith-samurai_poses.jpeg
+docs/idle/gem2-test.log:749:tools_anim\fight_raw\wraith-samurai_fx.jpeg
+docs/idle/gem2-test.log:750:tools_anim\fight_raw\png\wraith-samurai.png
+docs/idle/gem2-test.log:751:tools_anim\fight_raw\png\pose_wraith-samurai.png
+docs/idle/gem2-test.log:752:# Wraith Samurai idle sheet (Antigravity attempt)
+docs/idle/gem2-test.log:759:No file was written to `tools_anim/idle_raw/wraith-samurai-agy.png`. No code or game assets were changed.
+docs/idle/gem2-test.log:762:- The current `public/assets/fighters/idle/wraith-samurai.webp` has 4 near-identical frames. The sword is held diagonally up-right and never moves.
+docs/idle/gem2-test.log:763:- The reference is `tools_anim/idle_refs/wraith-samurai.png`. It shows a purple-black armored samurai in a low stance, with a katana held diagonally across the body.
+docs/idle/gem2-test.log:823:paths=[p for p in scratch.rglob('wraith-samurai.webp') if p.is_file()]
+docs/idle/gem2-test.log:833:sheet.save(out/'wraith-alts.jpg',quality=93)
+docs/idle/gem2-test.log:836:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n -i 'wraith|round2_old' docs/idle/gem-dev.md docs/idle/gem-dev-final.md docs/idle/gem2-test.log docs/idle/gem-test-final.md; Get-Item -LiteralPath (Get-ChildItem -Path \""'$env:TEMP/claude/s/303404026983/scratchpad" -Recurse -Filter '"'wraith-samurai.webp').FullName | Sort-Object LastWriteTime | Select-Object LastWriteTime,FullName | Format-List" in C:\Project\MathMonstersWeb
+
+
+LastWriteTime : 12/11/2026 7:22:19 PM
+FullName      : C:\Users\PiiNzx\AppData\Local\Temp\claude\s\303404026983\scratchpad\idle_old\wraith-samurai.webp
+
+LastWriteTime : 12/11/2026 8:15:13 PM
+FullName      : C:\Users\PiiNzx\AppData\Local\Temp\claude\s\303404026983\scratchpad\before_fx\idle\wraith-samurai.webp
+
+LastWriteTime : 12/11/2026 8:39:30 PM
+FullName      : C:\Users\PiiNzx\AppData\Local\Temp\claude\s\303404026983\scratchpad\before_gemfx\wraith-samurai.webp
+
+LastWriteTime : 12/11/2026 11:13:58 PM
+FullName      : C:\Users\PiiNzx\AppData\Local\Temp\claude\s\303404026983\scratchpad\before_codeoff\idle\wraith-samurai.
+                webp
+
+
+
+
+ succeeded in 2417ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from PIL import Image, ImageDraw
+import numpy as np, os
+out=Path(os.environ['TEMP'])/'mathmonsters-gem2-audit'
+new=Path('public/assets/fighters/idle')
+for id,box in [('bone-king',(260,700,660,800)),('abyss-lord',(215,205,745,800)),('beast-tamer',(215,185,440,400))]:
+    raw=Image.open(new/(id+'.webp')).convert('RGBA')
+    width,height=box[2]-box[0],box[3]-box[1]
+    orig=Image.new('RGB',(4*width,height),'#1c1729' if id"'!='"'beast-tamer' else '#cbafc2')
+    for i in range(4):
+        cell=raw.crop((i*800+box[0],box[1],i*800+box[2],box[3]))
+        orig.paste(cell,(i*width,0),cell)
+    orig.save(out/(id+'-detail2.jpg'),quality=92)
+'@ | python -" in C:\Project\MathMonstersWeb
+ succeeded in 931ms:
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\docs\idle\gem2-test.md
+diff --git a/docs/idle/gem2-test.md b/docs/idle/gem2-test.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7318566769ed41603688ec22e8e678a8789dca4
+--- /dev/null
++++ b/docs/idle/gem2-test.md
+@@ -0,0 +1,20 @@
++# Round 2 idle sheet retest
++
++**8 PASS, 6 FAIL.** Checked all four frames of each 3200 × 800 WebP at preview scale against the dark preview background and reviewed the configured frame holds. Feet and body scale were consistent, with no visible green-screen remnants. The Wraith Samurai comparison uses the `before_codeoff/idle` snapshot because `round2_old` lacks its WebP.
++
++| ID | Result | Reason | Better version on FAIL |
++| --- | --- | --- | --- |
++| hollow-knight | PASS | The cape lifts and settles, the blade flames flare, and the shoulders glow with the feet planted. | |
++| abyss-lord | FAIL | The wings now have intermediate poses, but the sword and body flames look nearly static. | new |
++| bone-king | PASS | Cape, aura, and staff move around the cyan eye flames as bones emerge in stages from the cracks and stay at ground level. | |
++| ice-queen | PASS | Snowflakes and ice shards drift around a distinct cold ring. | |
++| thunder-lord | PASS | Arcs shift around the body and the raised hand sends up a tapered, unclipped bolt. | |
++| blood-moon-werewolf | FAIL | The torso stays steady, but sparse orange flickers replace the clearly visible rising blood-red aura. | old |
++| black-crow-gunner | PASS | Both guns lift and settle together while the stance holds steady. | |
++| shadowless-ninja | FAIL | The aura reads, but both copies appear at full strength together and break into fragments before a faint silhouette reads. | new |
++| vampire-prince | PASS | The larger, brighter bat swarm is easy to read as it sweeps from above the shoulders to below the waist. | |
++| night-healer | FAIL | The gold halo reads clearly, but the wings still jump from low to high and spend three frames near the top at 350 ms per frame. | new |
++| beast-tamer | FAIL | The cat moves and the staff flares, but large patches of green hair are cut out in every frame. | old |
++| star-seer | PASS | The moon, sun, and star cards move around the caster, passing behind her and across the foreground. | |
++| dark-phoenix | PASS | The wings pass through intermediate poses on the way up and down, and the sword keeps its violet glow. | |
++| wraith-samurai | FAIL | Both arms follow the hilt and the aura reads, but the blade points down-left in frame 1. | old (`before_codeoff/idle`) |
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$report = Get-Content -Encoding UTF8 -LiteralPath docs/idle/gem2-test.md; $rows = $report | Where-Object { $_ -match '"'"'^'"\\| [a-z-]+ \\| (PASS|FAIL) \\|' }; "'$rows | Group-Object { ($_ -split '"'\\|')[2].Trim() } | Select-Object Name,Count; git status --short --untracked-files=all -- docs/idle/gem2-test.md" in C:\Project\MathMonstersWeb
+ succeeded in 424ms:
+
+?? docs/idle/gem2-test.md
+Name Count
+---- -----
+PASS     8
+FAIL     6
+
+
+
+codex
+Retested all 14 idle sheets. **8 passed and 6 failed.** The [test report](C:/Project/MathMonstersWeb/docs/idle/gem2-test.md) gives a one-line verdict for each fighter and identifies the better version for each failure.
+
+Bone King passed the updated criteria. Wraith Samurai failed because the blade points down in frame 1. Its comparison uses the `before_codeoff/idle` snapshot because the specified backup was missing that sheet.
+tokens used
+109,433
+Retested all 14 idle sheets. **8 passed and 6 failed.** The [test report](C:/Project/MathMonstersWeb/docs/idle/gem2-test.md) gives a one-line verdict for each fighter and identifies the better version for each failure.
+
+Bone King passed the updated criteria. Wraith Samurai failed because the blade points down in frame 1. Its comparison uses the `before_codeoff/idle` snapshot because the specified backup was missing that sheet.

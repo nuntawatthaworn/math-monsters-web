@@ -1,0 +1,4 @@
+Generation failed (quota). Writing the doc.
+I couldn't generate the sheet. The image-generator subagent failed with `RESOURCE_EXHAUSTED (429): Individual quota reached… Resets in 37h22m38s`. Nothing was saved to `tools_anim/idle_raw/wraith-samurai-agy.png`, and I didn't touch any code or game assets.
+
+I wrote [agy-wraith.md](file:///C:/Project/MathMonstersWeb/docs/idle/agy-wraith.md). It records the error and gives the recommended English prompt for the four frames. The prompt covers the sword positions with the blade never pointing down, the blue-violet flame aura, the #00FF00 background and the wide gaps between figures. It also suggests holding frame 3 slightly longer to slow the swing.

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { FIGHTERS, GAUGE_MAX, type FighterId } from './fightConfig';
 import type { FightVitals } from './fightOnlineProtocol';
 import type { Side } from './fightRules';
-import { drawFighter, FIGHTER_PNG } from './fighterArt';
+import { animateFighterIdle, drawFighter, FIGHTER_PNG, loadFighterIdle } from './fighterArt';
+import { FIGHTER_FRAMING, fighterIdleBounds } from './fighterFraming';
 
 export const SIDE_NAME = ['ผู้เล่น 1', 'ผู้เล่น 2'] as const;
 export const vars = (color: string) => ({ '--fight-color': color }) as CSSProperties;
@@ -14,21 +15,38 @@ export const clock = (ms: number) => {
 // การ์ดใช้ภาพเดียวกับในศึก; ถ้าภาพโหลดไม่สำเร็จจะวาด silhouette บน canvas แทน
 export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
   const [failed, setFailed] = useState(false);
+  const [animatedId, setAnimatedId] = useState<FighterId>();
   const ref = useRef<HTMLCanvasElement>(null);
   const png = FIGHTER_PNG[id];
-  const useImage = Boolean(png) && !failed;
+  const animated = animatedId === id;
+  const useImage = !animated && Boolean(png) && !failed;
+  useEffect(() => {
+    let active = true;
+    void loadFighterIdle(id).then((ready) => {
+      if (active && ready) setAnimatedId(id);
+    });
+    return () => { active = false; };
+  }, [id]);
+
   useEffect(() => {
     if (useImage) return;
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, '#1c1038');
-    bg.addColorStop(1, '#05030d');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    drawFighter(ctx, id, 80, 186, 160, 0, false);
-  }, [id, useImage]);
+    if (animated) {
+      const unitBounds = fighterIdleBounds(id, FIGHTER_FRAMING[id].stature);
+      // ชีต idle กว้างกว่าช่องปกติ 1.25 เท่า (800/640) จึงย่อให้พอดีทั้งช่อง ไม่ตัดปีกหรืออาวุธ
+      const height = canvas.width / (unitBounds.width * 1.25);
+      const x = (canvas.width - unitBounds.width * height) / 2 - unitBounds.x * height;
+      const footY = canvas.height - 8 - (unitBounds.y + unitBounds.height) * height;
+      return animateFighterIdle(id, (now) => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawFighter(ctx, id, x, footY, height, now, false, 'idle');
+      });
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawFighter(ctx, id, 80, 186, 160, performance.now(), false);
+  }, [animated, id, useImage]);
   if (useImage) return <img src={png} alt="" className="fight-portrait" loading="lazy" onError={() => setFailed(true)} />;
   return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
 };

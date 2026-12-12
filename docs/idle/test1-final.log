@@ -1,0 +1,1571 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: C:\Project\MathMonstersWeb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a26518-00e8-7072-bd46-255754449041
+--------
+user
+You are a tester. Read-only: do not edit any tracked or source file, do not commit, do not open a browser. Idle sprite sheets: public/assets/fighters/idle/<id>.webp (3200x800, 4 frames of 800x800), spec docs/idle-anim-contract.md, reference pose tools_anim/idle_refs/<id>.png. For ALL 30 fighters check: (1) src/games/fight/fighterArt.ts and the picker/lineup callers load and cycle the sheets correctly with a safe fallback, (2) every fighter id has a sheet and no extra files, (3) npm run typecheck passes and python tools_anim/cut_fight_sheet.py --self-test passes, (4) size and feet position of each frame match the reference pose. Reply with a short PASS/FAIL list with file:line or fighter id.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+2026-12-11T12:33:23.600259Z  WARN codex_mcp_startup: MCP server unavailable server_name="context7" reason="startup still pending; omitted from this turn"
+codex
+I’ll inspect the loader and its callers, then run the requested checks and compare all 120 frames with their reference poses. I’ll keep the review read-only and use no browser.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; rg -n 'fighterArt|loadIdle|idleSheet' src; Get-ChildItem public/assets/fighters/idle -Force | Select-Object Name; Get-ChildItem tools_anim/idle_refs -Force | Select-Object Name" in C:\Project\MathMonstersWeb
+ succeeded in 545ms:
+ M src/games/fight/FightDisplay.tsx
+ M src/games/fight/FighterLineup.tsx
+ M src/games/fight/fighterArt.ts
+ M src/games/fight/fighterFraming.ts
+ M src/games/mathmonsters/LocalDuel.tsx
+ M tools_anim/cut_fight_sheet.py
+?? .claude/launch.json
+?? docs/agy-music-task.md
+?? docs/agy-polish-task.md
+?? docs/agy-report.md
+?? docs/agy-task.md
+?? docs/codex-ba-review.md
+?? docs/codex-ba-task.md
+?? docs/codex-bg-report.md
+?? docs/codex-bg-task.md
+?? docs/codex-online-report.md
+?? docs/codex-online-task.md
+?? docs/codex-polish-report.md
+?? docs/codex-polish-task.md
+?? docs/codex-render-report.md
+?? docs/codex-render-task.md
+?? docs/codex-stage-report.md
+?? docs/codex-stage-task.md
+?? docs/codex-test-report.md
+?? docs/codex-test-task.md
+?? docs/idle-anim-contract.md
+?? docs/idle/
+?? docs/shots/
+?? docs/skill-design-task.md
+?? public/assets/fighters/idle/
+?? tools_anim/clip_idle.ps1
+?? tools_anim/fight_raw/
+?? tools_anim/idle_motion.py
+?? tools_anim/idle_prompts.json
+?? tools_anim/idle_raw/
+?? tools_anim/idle_refs/
+?? tools_anim/make_idle_refs.py
+?? tools_anim/take_idle.sh
+src\games\fight\FightGame.tsx:11:import { prepareFightArt } from './fighterArt';
+src\games\fight\OnlineFightBattle.tsx:6:import { prepareFightArt } from './fighterArt';
+src\games\fight\FighterLineup.tsx:3:import { animateFighterIdle, drawFighter, loadFighterIdle, prepareFighterIdle } from './fighterArt';
+src\games\fight\FightDisplay.tsx:5:import { animateFighterIdle, drawFighter, FIGHTER_PNG, loadFighterIdle } from './fighterArt';
+src\games\fight\SkillPreview.tsx:5:import { prepareFightArt } from './fighterArt';
+src\games\fight\FightArena.tsx:3:import { drawFightFxArt, drawFighter, FIGHTER_ANCHOR, loadedFightBackground } from './fighterArt';
+
+Name                    
+----                    
+abyss-lord.webp         
+beast-tamer.webp        
+black-crow-gunner.webp  
+blood-moon-werewolf.webp
+bone-king.webp          
+crimson-warrior.webp    
+dark-phoenix.webp       
+death-poet.webp         
+demon-hunter.webp       
+dragon-king-black.webp  
+ghost-ship-captain.webp 
+hell-mage.webp          
+hollow-knight.webp      
+ice-queen.webp          
+knight-of-night.webp    
+lava-fiend.webp         
+moon-blade.webp         
+night-healer.webp       
+night-reaper.webp       
+poison-brewer.webp      
+shadow-summoner.webp    
+shadowless-ninja.webp   
+spider-queen.webp       
+star-seer.webp          
+storm-ranger.webp       
+thunder-lord.webp       
+twin-fang-assassin.webp 
+vampire-prince.webp     
+wolf-of-night.webp      
+wraith-samurai.webp     
+abyss-lord.png          
+beast-tamer.png         
+black-crow-gunner.png   
+blood-moon-werewolf.png 
+bone-king.png           
+crimson-warrior.png     
+dark-phoenix.png        
+death-poet.png          
+demon-hunter.png        
+dragon-king-black.png   
+ghost-ship-captain.png  
+hell-mage.png           
+hollow-knight.png       
+ice-queen.png           
+knight-of-night.png     
+lava-fiend.png          
+moon-blade.png          
+night-healer.png        
+night-reaper.png        
+poison-brewer.png       
+shadow-summoner.png     
+shadowless-ninja.png    
+spider-queen.png        
+star-seer.png           
+storm-ranger.png        
+thunder-lord.png        
+twin-fang-assassin.png  
+vampire-prince.png      
+wolf-of-night.png       
+wraith-samurai.png      
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content CLAUDE.md; Get-Content docs/idle-anim-contract.md' in C:\Project\MathMonstersWeb
+ succeeded in 266ms:
+# Math Monsters Web โ€” Shared Multi-Agent Project Guide
+
+เนเธเธฅเนเธเธตเนเน€เธเนเธเธเธ•เธดเธเธฒเธเธฅเธฒเธเธชเธณเธซเธฃเธฑเธเธ—เธธเธ Agent (**Antigravity**, **Claude Code (`claude`)**, **OpenAI Codex (`codex`)**) เน€เธเธทเนเธญเนเธซเนเน€เธเนเธฒเนเธเนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฃเน€เธเธเธ•เนเนเธฅเธฐเธกเธฒเธ•เธฃเธเธฒเธเนเธญเธเธดเน€เธกเธเธฑเธเธ•เธฃเธเธเธฑเธ 100%
+
+---
+
+## 1. เธ เธฒเธเธฃเธงเธกเนเธเธฃเน€เธเธเธ•เน
+- **เธ•เธณเนเธซเธเนเธเนเธเธฃเน€เธเธเธ•เน:** `c:\Project\MathMonstersWeb` (เนเธขเธเธเธฒเธเนเธเธฃเน€เธเธเธ•เน Roblox เน€เธ”เธดเธกเธ—เธตเน `c:\Project\ROBLOX`)
+- **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
+- **เธเธณเธชเธฑเนเธเธซเธฅเธฑเธ:**
+  - `npm run dev` โ€” เธฃเธฑเธเน€เธเธดเธฃเนเธเน€เธงเธญเธฃเน (port 3001) + Vite dev (port 5173)
+  - `npm run typecheck` โ€” เธ•เธฃเธงเธ TypeScript (`tsc --noEmit`)
+  - `npm run build` โ€” Build frontend เธฅเธ `dist/`
+  - `npm start` โ€” เธฃเธฑเธ Production server เธ—เธตเน `http://localhost:3001`
+
+## 2. เนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฅเนเธชเธณเธเธฑเธ
+- `shared/config.ts` โ€” เธเนเธฒเธเธเธ—เธตเนเน€เธเธก (เน€เธงเธฅเธฒ, เธซเธกเธงเธ”เนเธเธ—เธขเน `+ - ร— รท`, เน€เธเธ“เธ‘เนเน€เธเธฅเธตเนเธขเธเธฃเนเธฒเธ 10/20/30, เธเธฒเธ•เธธ 9 เธเธฒเธ•เธธ)
+- `shared/monsters.ts` โ€” เธฃเธฒเธขเธเธทเนเธญเธกเธญเธเธชเน€เธ•เธญเธฃเน + เธเธฒเธ•เธธ + path เธ เธฒเธ 4 เธฃเนเธฒเธ + เนเธเธฃเนเธเธฅเน `anim_profiles.json` เนเธฅเธฐเธเนเธญเธกเธนเธฅเธกเธฑเธเธเธฃเธเธฒเธ `shared/dragons.json`
+- `shared/spriteSheets.json` โ€” เธ—เธฐเน€เธเธตเธขเธ Sprite Sheet เธซเธฅเธฒเธขเน€เธเธฃเธกเธเธฃเธดเธ (เธชเธฃเนเธฒเธ/เธญเธฑเธเน€เธ”เธ•เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธ”เธข `tools_anim/process_sheet.py`)
+- `server/questionGenerator.ts` โ€” เธชเธธเนเธกเนเธเธ—เธขเนเธเธ“เธดเธ• เธ.3 เธเธฑเนเธ Server (เธซเนเธฒเธกเธชเนเธเน€เธเธฅเธขเนเธ Client)
+- `server/roomManager.ts` โ€” เธเธฑเธ”เธเธฒเธฃเธซเนเธญเธเน€เธฃเธตเธขเธ, เนเธซเธกเธ”เธเธถเธเธเธเน€เธ”เธตเธขเธง (+ เธเธญเธ— 3 เธ•เธฑเธงเธ•เธญเธเธเธฃเธฐเธฅเธญเธ), เธฅเธฒเธเธเธฃเธฐเธฅเธญเธเนเธ•เนเธฃเธฐเธ”เธฑเธ
+- `src/engine/monsterEngine.ts` โ€” เน€เธญเธเธเธดเธเน€เธฃเธเน€เธ”เธญเธฃเนเธกเธญเธเธชเน€เธ•เธญเธฃเน (เน€เธฅเนเธ Sprite Sheet เธเธฃเธดเธเธ–เนเธฒเธกเธต, เธฃเนเธฒเธ 1 เน€เธขเธฅเธฅเธตเนเน€เธ”เนเธเธ”เธถเนเธ, เธฃเนเธฒเธ 2-4 เธ—เธตเนเธขเธฑเธเนเธกเนเธกเธตเน€เธเธฃเธกเธขเธทเธเธเธดเนเธเธซเธฒเธขเนเธเน€เธเธฒเน **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธ**)
+- `src/components/MonsterStage.tsx` & `BattleArenaCanvas.tsx` โ€” เธเธญเนเธชเธ”เธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธฅเธฐเธฅเธฒเธเธเธฃเธฐเธฅเธญเธ 2D
+
+## 3. เธเธ•เธดเธเธฒเนเธญเธเธดเน€เธกเธเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเน (เธชเธณเธเธฑเธเธกเธฒเธ!)
+1. **เธ เธฒเธเธ•เนเธเธเธเธฑเธเธเธงเธฒเธกเธฅเธฐเน€เธญเธตเธขเธ”เธชเธนเธ:** เธญเธขเธนเนเธ—เธตเน `C:\Project\Clipz\MathBattle\ImageTo3D` (เนเธฅเธฐเธ เธฒเธเธ—เธตเนเนเธเนเนเธเน€เธเธกเธญเธขเธนเนเธ—เธตเน `public/assets/monsters/<Name>_Stage<1-4>.png`)
+2. **เธฃเนเธฒเธ 1 (Stage 1 = เน€เธขเธฅเธฅเธตเน):** เนเธเนเนเธญเธเธดเน€เธกเธเธฑเธเน€เธ”เนเธเธ”เธถเนเธเนเธเนเธเนเธ”เนเธ”เน เนเธกเนเธ•เนเธญเธเธงเธฒเธ” Sprite Sheet เน€เธเธดเนเธก
+3. **เธฃเนเธฒเธ 2, 3, 4 (Stage 2โ€“4):** เธ•เนเธญเธเน€เธเนเธ **Sprite Sheet 4 เน€เธเธฃเธกเธเธฃเธดเธ** (เธงเธฒเธ”/เน€เธเธเธเธฒเธเธ เธฒเธเธ•เนเธเธเธเธฑเธเนเธ”เธขเธฃเธฑเธเธฉเธฒเธ”เธตเนเธเธเนเน€เธ”เธดเธก 100%)
+   - เธฃเธนเธเนเธเธเธ”เธดเธเธเนเธญเธเธ•เธฑเธ”: **เธ•เธฒเธฃเธฒเธ 2ร—2 (4 เธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ, 16:9)** เธเธเธเธทเนเธเธชเธตเน€เธเธตเธขเธงเธฅเนเธงเธ `#00FF00` (เธซเธฃเธทเธญเธกเนเธงเธ `#FF00FF` เธ–เนเธฒเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ•เธฑเธงเธเธฑเนเธเธกเธตเธชเธตเน€เธเธตเธขเธงเน€เธขเธญเธฐ เน€เธเนเธ เธเธฒเธ•เธธ `nature`)
+   - เธซเนเธฒเธกเธกเธตเน€เธชเนเธเธ•เธฒเธฃเธฒเธ เธซเนเธฒเธกเธกเธตเธเธฃเธญเธ เธซเนเธฒเธกเธกเธตเธ•เธฑเธงเธญเธฑเธเธฉเธฃ เธซเนเธฒเธกเธกเธตเน€เธเธฒเธเธเธเธทเนเธเธซเธฅเธฑเธ
+   - เธ—เนเธฒเธ—เธฒเธเธ•เนเธญเธเธกเธตเธเธตเธงเธดเธ•เธเธตเธงเธฒเนเธฅเธฐเธ•เธฃเธเธเธฑเธเธชเธฃเธตเธฃเธฐ/เธเธฒเธ•เธธเธเธญเธเธ•เธฑเธงเธเธฑเนเธเน:
+     - เธกเธตเธเธตเธ โ’ เธเธฃเธฐเธเธทเธญเธเธตเธเธเธถเนเธ-เธฅเธเธเธฃเธดเธ
+     - เธกเธตเธซเธฒเธ/เนเธเธเธเธฒ/เธญเธฒเธงเธธเธ โ’ เนเธเธงเนเธเธซเธฒเธ, เธเนเธฒเธงเธเธฒ, เธเธฒเธ”เธญเธฒเธงเธธเธ
+     - เธกเธฑเธเธเธฃ/เธชเธฑเธ•เธงเนเธฃเนเธฒเธข โ’ เธญเนเธฒเธเธฒเธเธเธณเธฃเธฒเธก, เธเนเธเนเธ/เธเนเธเธเธงเธฑเธ/เธเนเธเธเนเธณเนเธเนเธ
+     - เธเธฒเธ•เธธเธ”เธดเธ โ’ เธเธฃเธฐเธ—เธทเธเน€เธ—เนเธฒเธเธทเนเธเนเธ•เธ/เธซเธดเธเธฅเธญเธข
+     - เธเธฒเธ•เธธเธเนเธณ โ’ เธเนเธณเนเธซเธฅเธงเธ/เธเธฅเธทเนเธเธเธฃเธฐเธเธฒเธข
+     - เธเธฒเธ•เธธเธชเธฒเธขเธเนเธฒ โ’ เธเธฃเธฐเธเธฒเธขเนเธเธเนเธฒเนเธฅเธ
+4. **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธเธเธดเนเธ** เน€เธเธฃเธฒเธฐเธ—เธณเนเธซเนเธซเธเนเธฒเนเธฅเธฐเธฅเธฒเธขเน€เธชเนเธเน€เธชเธตเธขเธ—เธฃเธ
+
+## 4. Pipeline เธญเธฑเธ•เนเธเธกเธฑเธ•เธด (`tools_anim/`)
+- `tools_anim/animation_specs.json` โ€” เธชเน€เธเธ 4 เน€เธเธฃเธก + Prompt เธชเธณเน€เธฃเนเธเธฃเธนเธเธชเธณเธซเธฃเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธ•เนเธฅเธฐเธ•เธฑเธง (Stage 2โ€“4)
+- `tools_anim/process_sheet.py` โ€” เธ•เธฑเธ”เธเธทเนเธเธซเธฅเธฑเธเน€เธเธตเธขเธง/เธกเนเธงเธ + เธเธฑเธ”เนเธเธงเนเธซเนเธฅเธณเธ•เธฑเธงเธเธดเนเธ + เนเธเนเธเน€เธเนเธเนเธ–เธเนเธเธงเธเธญเธ 4 เน€เธเธฃเธกเธฅเธ `public/assets/sheets/<Key>.png` + เธฅเธเธ—เธฐเน€เธเธตเธขเธเนเธ `shared/spriteSheets.json`
+- `tools_anim/watch_inbox.py` โ€” เน€เธเนเธฒเนเธเธฅเน€เธ”เธญเธฃเน `tools_anim/inbox/` เน€เธกเธทเนเธญเธกเธตเนเธเธฅเน `<Name>_Stage<N>.png` เธซเธฃเธทเธญ `.jpg` เน€เธเนเธฒเธกเธฒ เธเธฐเธฃเธฑเธ `process_sheet.py` เนเธซเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธฅเนเธงเธขเนเธฒเธขเธ•เนเธเธเธเธฑเธเนเธ `tools_anim/done/`
+- `tools_anim/gen_sheet_api.py` โ€” เธขเธดเธเน€เธเธ Sprite Sheet เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธเนเธฒเธ `GEMINI_API_KEY` เธซเธฃเธทเธญ `OPENAI_API_KEY` (เธญเนเธฒเธเธเธฒเธ `.env`) เนเธฅเนเธงเธชเนเธเน€เธเนเธฒ `process_sheet.py` เธเธเนเธเธเธณเธชเธฑเนเธเน€เธ”เธตเธขเธง
+- `tools_anim/pack_dragon_atlas.py` โ€” เนเธขเธเธ เธฒเธเธกเธฑเธเธเธฃเธเธฒเธเนเธญเธ•เธฅเธฒเธช ImageGen เนเธเธฃเนเธเนเธช 4ร—4 (เนเธ–เธงเธฅเธฐเธซเธเธถเนเธเธฃเนเธฒเธ) เนเธฅเนเธงเนเธเนเธเนเธญเธเธดเน€เธกเธเธฑเธ 4 เน€เธเธฃเธก (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) เธเธฃเธญเธกเธเนเธเธฑเธเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธญเธขเธนเนเนเธ `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` โ€” เน€เธเนเธเธชเธ–เธฒเธเธฐ Sprite Sheet เธเธญเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ—เธธเธเธฃเนเธฒเธเธ—เธตเนเธกเธตเนเธญเธเธดเน€เธกเธเธฑเธ (`python tools_anim/status.py`)
+
+## 5. เธเธ•เธดเธเธฒเธเธฃเธฐเธซเธขเธฑเธ” token (เนเธเนเธ—เธธเธเธเธฃเธฑเนเธเธ—เธตเนเธกเธตเธเธฒเธเนเธซเธกเน เธ–เนเธฒเธเธนเนเนเธเนเธชเธฑเนเธ)
+- เธเนเธญเธเน€เธฃเธดเนเธกเธเธฒเธเนเธซเธกเน: archive session เธ—เธตเธก BA / dev / test เธเธญเธเธเธฒเธเน€เธเนเธฒ (เธซเธฃเธทเธญเธชเธฑเนเธ /compact) เนเธฅเนเธงเน€เธเธดเธ”เธเธธเธ”เนเธซเธกเน เนเธกเนเนเธเนเนเธเธ—เน€เธเนเธฒเธ•เนเธญ
+- เธ—เธตเธก = sub session เนเธขเธ: `ba` (เธงเธดเน€เธเธฃเธฒเธฐเธซเน) -> `dev` (เน€เธเธตเธขเธเนเธเนเธ”) -> `test` (เน€เธ—เธชเนเธเน€เธเธฃเธฒเธงเนเน€เธเธญเธฃเน) เนเธเน haiku, effort medium, `use_worktree: false`
+- เธ—เธณเธ•เนเธญเน€เธเธทเนเธญเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด เนเธกเนเธ•เนเธญเธเธ–เธฒเธกเธฃเธฐเธซเธงเนเธฒเธเธเธฑเนเธ: เน€เธเธดเธ” ba/dev/test เนเธซเนเธเธฃเธเธ•เธฑเนเธเนเธ•เนเธฃเธญเธเธ—เธตเนเธเธนเนเนเธเนเธชเธฑเนเธ (เธ•เธฑเธงเธ—เธตเนเธขเธฑเธเนเธกเนเธ–เธถเธเธเธดเธงเนเธซเนเธฃเธญเธเนเธญเธเธงเธฒเธก) เนเธฅเนเธงเธชเนเธเธเธฒเธเธ•เนเธญเธ”เนเธงเธข SendMessage เน€เธเธฃเธฒเธฐเนเธญเธเนเธกเนเนเธซเนเน€เธเธดเธ” session เนเธซเธกเนเธเธฒเธเธฃเธญเธเธ—เธตเนเธฃเธฐเธเธเธเธฅเธธเธ
+- test เน€เธเธญเธ—เธตเนเธเธดเธ” -> เธชเนเธเธเธฅเธฑเธ dev เนเธเนเนเธฅเนเธงเน€เธ—เธชเธเนเธณ; test เน€เธเธญเธ—เธตเนเนเธกเนเธเธฑเธ”เน€เธเธ -> เธชเนเธเธเธฅเธฑเธ BA เธงเธดเน€เธเธฃเธฒเธฐเธซเนเนเธซเธกเน
+- brief เนเธซเนเธชเธฑเนเธ เธฃเธฐเธเธธเนเธเธฅเน + เน€เธเธ“เธ‘เนเธงเนเธฒเน€เธชเธฃเนเธ เนเธกเนเน€เธฅเนเธฒเธเธฃเธฐเธงเธฑเธ•เธดเธขเธฒเธง; เธซเนเธฒเธก commit/deploy เธ–เนเธฒเธเธนเนเนเธเนเนเธกเนเธชเธฑเนเธ
+- เนเธเธฅเนเธ—เธตเน session เธญเธทเนเธเนเธเนเธเนเธฒเธเธญเธขเธนเน เธซเนเธฒเธก revert/commit เธฃเธงเธก
+# เธเธฒเธเธ—เนเธฒเธขเธทเธเธเธขเธฑเธ (idle) เน€เธเธกเธจเธถเธเนเธเธ—เธขเนเธฃเธฑเธ•เธ•เธดเธเธฒเธฅ
+
+เธเธฑเธเธซเธฒ: เธ•เธฑเธงเธฅเธฐเธเธฃเธ•เธญเธเธขเธทเธเน€เธเนเธเธ เธฒเธเธเธดเนเธเธ เธฒเธเน€เธ”เธตเธขเธง
+
+## เธชเธฑเธเธเธฒเธ เธฒเธ
+- `public/assets/fighters/idle/<id>.webp` 3200x800 เนเธเธฃเนเธเนเธช, 4 เน€เธเธฃเธกเธงเธเธฅเธนเธ, เธซเธฑเธเธเธงเธฒ, เธเธฃเธ 30 id (`fightConfig.ts`)
+- เนเธ•เนเธฅเธฐเธเนเธญเธ 800x800 = เธเนเธญเธ idle 640 เธเธญเธ `poses/<id>.webp` + เธเธญเธเธเนเธฒเธ 80 เธเธญเธเธเธ 160 (เธชเน€เธเธฅเน€เธ”เธตเธขเธง เน€เธ—เนเธฒเธ•เธณเนเธซเธเนเธเน€เธ”เธดเธก)
+  เน€เธเธกเธเธถเธเนเธเน `bodyX`/`headY`/`footY` เธเธญเธ idle เน€เธ”เธดเธกเนเธ”เน เนเธ•เนเธงเธฒเธ” **เธ—เธฑเนเธเธเนเธญเธ** (เธเธตเธ/เธเนเธฒเธเธฅเธธเธกเธ—เธตเนเธเธขเธฑเธเน€เธเธดเธเธเธฃเธญเธ crop เน€เธ”เธดเธกเธเธฐเนเธกเนเนเธ”เธเธ•เธฑเธ”)
+- เนเธเธฅเนเนเธซเธเธขเธฑเธเนเธกเนเธกเธตเธซเธฃเธทเธญเนเธซเธฅเธ”เนเธกเนเนเธ”เน เนเธเนเธ—เนเธฒ idle เน€เธ”เธดเธก (เธ เธฒเธเธเธดเนเธ) เธซเนเธฒเธกเธเธฑเธ
+
+## เธเธ•เธดเธเธฒเธ—เธธเธเธเธ
+- เนเธเนเน€เธเธเธฒเธฐเนเธเธฅเนเนเธเธเธญเธเน€เธเธ•เธเธญเธเธ•เธฑเธงเน€เธญเธ เธซเนเธฒเธก commit / push / เธ•เธดเธ”เธ•เธฑเนเธ package
+- `src/games/mathmonsters/LocalDuel.tsx` เนเธฅเธฐ docs เน€เธเนเธฒเน€เธเนเธเธเธฒเธเธเนเธฒเธเธเธญเธเธเธเธญเธทเนเธ เธซเนเธฒเธกเนเธ•เธฐ
+- เธซเนเธฒเธก Mesh Warp เธเธดเธ”เธ เธฒเธ
+- เธเธเนเธฅเนเธงเธ•เธญเธเธชเธฑเนเธเน: เนเธเธฅเนเธ—เธตเนเนเธเน, เธเธฅเธ•เธฃเธงเธ, เธ—เธตเนเธขเธฑเธเนเธกเนเนเธ”เนเธ•เธฃเธงเธ
+
+## dev1 โ€” เธ•เธฑเธ”เธเธตเธ• (codex) : `tools_anim/cut_fight_sheet.py`
+เน€เธเธดเนเธก `python tools_anim/cut_fight_sheet.py idle <id> <raw>` (raw = เธเธตเธ• 2x2 เธเธทเนเธเน€เธเธตเธขเธง/เธกเนเธงเธ เนเธเน `quadrants`/`key_out`/`bbox` เน€เธ”เธดเธก)
+- เธชเน€เธเธฅเน€เธ”เธตเธขเธงเธ—เธฑเนเธ 4 เน€เธเธฃเธก: เธเธงเธฒเธกเธชเธนเธ bbox เน€เธเธฃเธกเนเธฃเธ = เธเธงเธฒเธกเธชเธนเธ bbox เธเธญเธเธเนเธญเธ idle เนเธ `poses/<id>.webp`
+- เธงเธฒเธเธเธญเธเธฅเนเธฒเธเธ•เธฃเธเธเธฑเธเธเธญเธเธเนเธญเธ idle เน€เธ”เธดเธก เนเธฅเธฐเธเธฑเธ”เนเธเธงเธเธญเธเธ”เนเธงเธขเธเธธเธ”เธเธฅเธฒเธเธเธญเธเนเธ–เธเน€เธ—เนเธฒ (เธฅเนเธฒเธเธชเธธเธ” 12% เธเธญเธ bbox) เธเธญเธเนเธ•เนเธฅเธฐเน€เธเธฃเธกเนเธซเนเธ•เธฃเธเธเธฑเธเธเนเธญเธ idle เน€เธ”เธดเธก
+- เน€เธเธฃเธกเธ—เธตเนเธเธงเนเธฒเธ/เธชเธนเธเน€เธเธดเธเธเนเธญเธ เนเธซเนเธขเนเธญเธ—เธฑเนเธ 4 เน€เธเธฃเธกเธ”เนเธงเธขเธ•เธฑเธงเธเธนเธ“เน€เธ”เธตเธขเธงเธเธฑเธเน€เธ—เนเธฒเธ—เธตเนเธเธณเน€เธเนเธ
+- เธกเธตเธ•เธฑเธงเธ•เธฃเธงเธเน€เธฅเนเธเน (assert) เธ”เนเธงเธขเธ เธฒเธเธชเธฑเธเน€เธเธฃเธฒเธฐเธซเน
+
+## dev2 โ€” เนเธเน€เธเธก (codex) : `src/games/fight/` (เธขเธเน€เธงเนเธ fightConfig)
+- เนเธซเธฅเธ” `idle/<id>.webp` เนเธฅเธฐเธงเธเน€เธเธฃเธกเน€เธกเธทเนเธญ pose เน€เธเนเธ `idle` (เธฃเธฒเธง 180-220ms เธ•เนเธญเน€เธเธฃเธก, เธชเธญเธเธเธฑเนเธเนเธกเนเธเธฃเนเธญเธกเธเธฑเธ เนเธเนเน€เธงเธฅเธฒ `now` เธ—เธตเนเธชเนเธเน€เธเนเธฒ `drawFighter`)
+- เน€เธเนเธเธงเนเธฒเธ—เธธเธเธเธญเธ—เธตเนเธงเธฒเธ” idle เธชเนเธเน€เธงเธฅเธฒเธ—เธตเนเน€เธ”เธดเธเธเธฃเธดเธ: เธฅเธฒเธเธเธฃเธฐเธฅเธญเธ (`FightArena.tsx`), เธเธญเน€เธฅเธทเธญเธเธ•เธฑเธง (`FightDisplay.tsx`), เธเธญเน€เธ—เธตเธขเธเธเธเธฒเธ” (`FighterLineup.tsx`) เนเธซเนเธเธขเธฑเธเธ—เธธเธเธเธญ (เน€เธเธดเนเธก rAF เน€เธ—เนเธฒเธ—เธตเนเธ•เนเธญเธเนเธเน)
+- เธเธฒเธฃเธฃเธญเนเธซเธฅเธ”เธ เธฒเธเธเนเธญเธเน€เธฃเธดเนเธกเธจเธถเธเธ•เนเธญเธเนเธกเนเธเนเธฒเธเธ–เนเธฒเนเธเธฅเน idle เธขเธฑเธเนเธกเนเธกเธต
+- `npm run typecheck` เนเธฅเธฐ `npm run build` เธเนเธฒเธ
+
+## dev3 โ€” เธ เธฒเธเธญเนเธฒเธเธญเธดเธเนเธฅเธฐ prompt (antigravity) : `tools_anim/idle_refs/`, `tools_anim/idle_prompts.json`
+- เธ•เธฑเธ”เธเนเธญเธ idle (เธเนเธญเธเนเธฃเธ) เธเธญเธ `public/assets/fighters/poses/<id>.webp` เธงเธฒเธเธเธเธเธทเนเธเธเธฒเธง เธเธฑเธเธ—เธถเธ `tools_anim/idle_refs/<id>.png` (เน€เธเธตเธขเธเธชเธเธฃเธดเธเธ•เน Python เธชเธฑเนเธเน เนเธ `tools_anim/`)
+- `tools_anim/idle_prompts.json` = `{ "<id>": "<prompt เธญเธฑเธเธเธคเธฉ>" }` เธเธฃเธ 30 เธ•เธฑเธง เธ”เธนเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธเธฃเธดเธเธเนเธญเธเน€เธเธตเธขเธ
+- prompt เธ—เธธเธเธ•เธฑเธง: เธเธเธ”เธตเนเธเธเน/เธชเธต/เธชเนเธ•เธฅเน 100%; 2x2 sheet เธชเธตเนเธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ เนเธกเนเธกเธตเน€เธชเนเธ เธ•เธฑเธงเธญเธฑเธเธฉเธฃ เน€เธเธฒ; เธเธทเนเธ #00FF00 (เธ•เธฑเธงเธ—เธตเนเธกเธตเธชเธตเน€เธเธตเธขเธงเนเธเน #FF00FF); เน€เธ•เนเธกเธ•เธฑเธง เธซเธฑเธเธเธงเธฒ เธชเน€เธเธฅเนเธฅเธฐเธ•เธณเนเธซเธเนเธเน€เธ—เนเธฒเน€เธ—เนเธฒเธเธฑเธเธ—เธธเธเธเนเธญเธ; เน€เธเนเธเธฅเธนเธ idle เธ—เธตเน **เน€เธซเนเธเธเธฒเธฃเธเธขเธฑเธเธเธฑเธ”เนเธกเนเธขเนเธญเน€เธฅเนเธ** เนเธ•เนเนเธกเนเน€เธเธฅเธตเนเธขเธเธ—เนเธฒเธขเธทเธ เนเธฅเนเธงเธเธฃเธฃเธขเธฒเธขเธเธฒเธฃเธเธขเธฑเธเน€เธเธเธฒเธฐเธเธญเธเธ•เธฑเธงเธเธฑเนเธเธฃเธฒเธขเน€เธเธฃเธก (เธซเธฒเธขเนเธ เธ•เธฑเธงเธขเธธเธ-เธขเธทเธ”, เธเนเธฒเธเธฅเธธเธก/เธเธกเธเธฅเธดเนเธง, เธเธตเธเธเธฃเธฐเธเธทเธญ, เธซเธฒเธเนเธเธงเนเธ, เธญเธฒเธงเธธเธ/เน€เธเธฅเธงเนเธ/เธญเธญเธฃเนเธฒเนเธซเธง)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'idle|drawFighter|prepareFightArt|function load' src/games/fight/{fighterArt.ts,FightDisplay.tsx,FighterLineup.tsx,FightArena.tsx,fighterFraming.ts}" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm run typecheck' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content -Encoding utf8 docs/idle-anim-contract.md | Select-Object -First 36' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'idle|self.test|bbox|foot' tools_anim/cut_fight_sheet.py; Get-Content tools_anim/make_idle_refs.py; rg -n 'id:' src/games/fight/fightConfig.ts" in C:\Project\MathMonstersWeb
+ exited 1 in 0ms:
+At line:2 char:86
++ ... repareFightArt|function load' src/games/fight/{fighterArt.ts,FightDis ...
++                                                                 ~
+Missing argument in parameter list.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingArgument
+ 
+
+ exited 1 in 0ms:
+npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scripts is disabled on this system. For 
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:2 char:1
++ npm run typecheck
++ ~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+ succeeded in 0ms:
+# งานท่ายืนขยับ (idle) เกมศึกโจทย์รัตติกาล
+
+ปัญหา: ตัวละครตอนยืนเป็นภาพนิ่งภาพเดียว
+
+## สัญญาภาพ
+- `public/assets/fighters/idle/<id>.webp` 3200x800 โปร่งใส, 4 เฟรมวนลูป, หันขวา, ครบ 30 id (`fightConfig.ts`)
+- แต่ละช่อง 800x800 = ช่อง idle 640 ของ `poses/<id>.webp` + ขอบข้าง 80 ขอบบน 160 (สเกลเดียว เท้าตำแหน่งเดิม)
+  เกมจึงใช้ `bodyX`/`headY`/`footY` ของ idle เดิมได้ แต่วาด **ทั้งช่อง** (ปีก/ผ้าคลุมที่ขยับเกินกรอบ crop เดิมจะไม่โดนตัด)
+- ไฟล์ไหนยังไม่มีหรือโหลดไม่ได้ ใช้ท่า idle เดิม (ภาพนิ่ง) ห้ามพัง
+
+## กติกาทุกคน
+- แก้เฉพาะไฟล์ในขอบเขตของตัวเอง ห้าม commit / push / ติดตั้ง package
+- `src/games/mathmonsters/LocalDuel.tsx` และ docs เก่าเป็นงานค้างของคนอื่น ห้ามแตะ
+- ห้าม Mesh Warp บิดภาพ
+- จบแล้วตอบสั้นๆ: ไฟล์ที่แก้, ผลตรวจ, ที่ยังไม่ได้ตรวจ
+
+## dev1 — ตัดชีต (codex) : `tools_anim/cut_fight_sheet.py`
+เพิ่ม `python tools_anim/cut_fight_sheet.py idle <id> <raw>` (raw = ชีต 2x2 พื้นเขียว/ม่วง ใช้ `quadrants`/`key_out`/`bbox` เดิม)
+- สเกลเดียวทั้ง 4 เฟรม: ความสูง bbox เฟรมแรก = ความสูง bbox ของช่อง idle ใน `poses/<id>.webp`
+- วางขอบล่างตรงกับของช่อง idle เดิม และจัดแนวนอนด้วยจุดกลางของแถบเท้า (ล่างสุด 12% ของ bbox) ของแต่ละเฟรมให้ตรงกับช่อง idle เดิม
+- เฟรมที่กว้าง/สูงเกินช่อง ให้ย่อทั้ง 4 เฟรมด้วยตัวคูณเดียวกันเท่าที่จำเป็น
+- มีตัวตรวจเล็กๆ (assert) ด้วยภาพสังเคราะห์
+
+## dev2 — ในเกม (codex) : `src/games/fight/` (ยกเว้น fightConfig)
+- โหลด `idle/<id>.webp` และวนเฟรมเมื่อ pose เป็น `idle` (ราว 180-220ms ต่อเฟรม, สองฝั่งไม่พร้อมกัน ใช้เวลา `now` ที่ส่งเข้า `drawFighter`)
+- เช็กว่าทุกจอที่วาด idle ส่งเวลาที่เดินจริง: ลานประลอง (`FightArena.tsx`), จอเลือกตัว (`FightDisplay.tsx`), จอเทียบขนาด (`FighterLineup.tsx`) ให้ขยับทุกจอ (เพิ่ม rAF เท่าที่ต้องใช้)
+- การรอโหลดภาพก่อนเริ่มศึกต้องไม่ค้างถ้าไฟล์ idle ยังไม่มี
+- `npm run typecheck` และ `npm run build` ผ่าน
+
+## dev3 — ภาพอ้างอิงและ prompt (antigravity) : `tools_anim/idle_refs/`, `tools_anim/idle_prompts.json`
+- ตัดช่อง idle (ช่องแรก) ของ `public/assets/fighters/poses/<id>.webp` วางบนพื้นขาว บันทึก `tools_anim/idle_refs/<id>.png` (เขียนสคริปต์ Python สั้นๆ ใน `tools_anim/`)
+- `tools_anim/idle_prompts.json` = `{ "<id>": "<prompt อังกฤษ>" }` ครบ 30 ตัว ดูภาพอ้างอิงจริงก่อนเขียน
+- prompt ทุกตัว: คงดีไซน์/สี/สไตล์ 100%; 2x2 sheet สี่ช่องเท่ากัน ไม่มีเส้น ตัวอักษร เงา; พื้น #00FF00 (ตัวที่มีสีเขียวใช้ #FF00FF); เต็มตัว หันขวา สเกลและตำแหน่งเท้าเท่ากันทุกช่อง; เป็นลูป idle ที่ **เห็นการขยับชัดแม้ย่อเล็ก** แต่ไม่เปลี่ยนท่ายืน แล้วบรรยายการขยับเฉพาะของตัวนั้นรายเฟรม (หายใจ ตัวยุบ-ยืด, ผ้าคลุม/ผมพลิ้ว, ปีกกระพือ, หางแกว่ง, อาวุธ/เปลวไฟ/ออร่าไหว)
+
+ exited 1 in 0ms:
+3:python tools_anim/cut_fight_sheet.py poses <id> <raw>          # พื้นเขียว/ม่วง -> poses/<id>.webp (idle, attack, skill, hurt)
+4:python tools_anim/cut_fight_sheet.py idle <id> <raw>           # พื้นเขียว/ม่วง -> idle/<id>.webp (4 loop frames)
+6:python tools_anim/cut_fight_sheet.py --self-test               # ตรวจการจัดแนว idle ด้วยภาพสังเคราะห์
+17:CELL = {'poses': 640, 'idle': 640, 'fx': 512}
+43:def bbox(im):
+44:    return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+47:def foot_center(im, bounds):
+50:    feet = bbox(im.crop((left, bottom - band_height, right, bottom)))
+54:def idle_strip(cells, reference):
+55:    ref_bounds = bbox(reference)
+57:        raise ValueError('The reference idle pose is empty')
+59:    foot_x = foot_center(reference, ref_bounds)
+64:        bounds = bbox(frame)
+72:        center = foot_center(frame, (0, 0, frame.width, frame.height))
+73:        scale = min(scale, foot_x / center, (size - foot_x) / (frame.width - center), bottom / frame.height)
+75:    # Recheck the rasterized foot bands: rounding and resampling can shift the anchor.
+81:            bounds = bbox(resized)
+83:                raise ValueError('An idle frame disappeared while scaling to fit the reference feet')
+84:            x = round(foot_x - foot_center(resized, bounds)) + bounds[0]
+96:    raise ValueError('The idle frames cannot fit at the reference foot position')
+99:def check_idle():
+123:        strip = idle_strip(quadrants(sheet), reference)
+128:            box = bbox(frame)
+130:            assert abs(foot_center(frame, box) - 60) <= 0.5
+142:    print('Idle sheet self-test passed')
+149:    if kind == 'idle':
+152:        # ช่อง idle 800x800 = ช่องท่า 640 + ขอบข้าง 80 และขอบบน 160 ให้ปีก/เปลวไฟล้นได้โดยตัวไม่หด
+155:        strip = idle_strip(cells, reference)
+159:        cut = [c.crop(bbox(c)) for c in cut]
+184:    if sys.argv[1:] == ['--self-test']:
+185:        check_idle()
+"""Cut idle cell (first 640x640) of each fighter pose sheet onto white -> tools_anim/idle_refs/<id>.png"""
+from pathlib import Path
+from PIL import Image
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "public/assets/fighters/poses"
+OUT = Path(__file__).resolve().parent / "idle_refs"
+OUT.mkdir(exist_ok=True)
+for f in sorted(SRC.glob("*.webp")):
+    im = Image.open(f).convert("RGBA")
+    cell = im.crop((0, 0, im.height, im.height))
+    bg = Image.new("RGBA", cell.size, (255, 255, 255, 255))
+    bg.alpha_composite(cell)
+    bg.convert("RGB").save(OUT / f"{f.stem}.png")
+    print(f.stem)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; python tools_anim/cut_fight_sheet.py --self-test" in C:\Project\MathMonstersWeb
+ succeeded in 972ms:
+Idle sheet self-test passed
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'idle|drawFighter|prepareFightArt|function load' src/games/fight -g 'fighterArt.ts' -g 'FightDisplay.tsx' -g 'FighterLineup.tsx' -g 'FightArena.tsx' -g 'fighterFraming.ts'; rg -n --files -g '*fightConfig*'" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools_anim/cut_fight_sheet.py | Select-Object -First 165; rg --files tools_anim/idle_raw | Select-Object -First 40; Get-Content tools_anim/idle_motion.py | Select-Object -First 100' in C:\Project\MathMonstersWeb
+ succeeded in 250ms:
+src/games/fight\FighterLineup.tsx:3:import { animateFighterIdle, drawFighter, loadFighterIdle, prepareFighterIdle } from './fighterArt';
+src/games/fight\FighterLineup.tsx:15:  // Leave room for the fallback art and the edge glow above the tallest idle pose in the row.
+src/games/fight\FighterLineup.tsx:45:      drawFighter(ctx, id, (width - bounds.width) / 2 - bounds.x, floorY, STANDARD_BODY_HEIGHT, now, false, 'idle');
+src/games/fight\FighterLineup.tsx:48:    async function loadRowArt() {
+src/games/fight\fighterFraming.ts:6:export const POSE_FRAME = { idle: 0, attack: 1, skill: 2, hurt: 3 } as const;
+src/games/fight\fighterFraming.ts:9:// Source pixel coordinates in each 640?640 pose cell, ordered idle, attack, skill, hurt.
+src/games/fight\fighterFraming.ts:150:  const [, , , , bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME.idle];
+src/games/fight\fighterFraming.ts:156:// Reserve room for the full idle cell, cropped action poses, and the procedural fallback.
+src/games/fight\fighterFraming.ts:159:    const visibleTop = index === POSE_FRAME.idle ? 0 : top;
+src/games/fight\fighterArt.ts:30:// ช่อง idle กว้างกว่าช่องท่าปกติ: ขอบข้าง 80 ขอบบน 160 (ตรงกับ cut_fight_sheet.py)
+src/games/fight\fighterArt.ts:39:const idleUrl = (id: FighterId) => `/assets/fighters/idle/${id}.webp`;
+src/games/fight\fighterArt.ts:83:export function prepareFightArt(fighters: readonly FighterId[], background: number, { waitForRetry = false } = {}) {
+src/games/fight\fighterArt.ts:99:export function loadFighterIdle(id: FighterId) {
+src/games/fight\fighterArt.ts:100:  const asset = { src: idleUrl(id), cell: IDLE_CELL };
+src/games/fight\fighterArt.ts:105:// The picker and lineup share one clock and only repaint when the idle frame changes.
+src/games/fight\fighterArt.ts:106:const idleDraws = new Set<(now: number) => void>();
+src/games/fight\fighterArt.ts:107:let idleRaf = 0;
+src/games/fight\fighterArt.ts:114:    for (const draw of idleDraws) draw(now);
+src/games/fight\fighterArt.ts:116:  idleRaf = requestAnimationFrame(drawIdlePreviews);
+src/games/fight\fighterArt.ts:120:  idleDraws.add(draw);
+src/games/fight\fighterArt.ts:122:  if (idleDraws.size === 1) idleRaf = requestAnimationFrame(drawIdlePreviews);
+src/games/fight\fighterArt.ts:124:    idleDraws.delete(draw);
+src/games/fight\fighterArt.ts:125:    if (idleDraws.size === 0) cancelAnimationFrame(idleRaf);
+src/games/fight\fighterArt.ts:129:export function loadedFightBackground(background: number) {
+src/games/fight\fighterArt.ts:184:export function drawFighter(
+src/games/fight\fighterArt.ts:198:  const idle = pose === 'idle' ? decodedImage(idleUrl(id)) : null;
+src/games/fight\fighterArt.ts:199:  const sheet = idle || pose === undefined ? null : decodedImage(poseUrl(id));
+src/games/fight\fighterArt.ts:200:  const png = idle || sheet ? null : decodedImage(portraitUrl(id));
+src/games/fight\fighterArt.ts:208:    if (idle) {
+src/games/fight\fighterArt.ts:213:      ctx.drawImage(idle, frame * IDLE_CELL, 0, IDLE_CELL, IDLE_CELL,
+src/games/fight\FightDisplay.tsx:5:import { animateFighterIdle, drawFighter, FIGHTER_PNG, loadFighterIdle } from './fighterArt';
+src/games/fight\FightDisplay.tsx:43:        drawFighter(ctx, id, x, footY, height, now, false, 'idle');
+src/games/fight\FightDisplay.tsx:47:    drawFighter(ctx, id, 80, 186, 160, performance.now(), false);
+src/games/fight\FightArena.tsx:3:import { drawFightFxArt, drawFighter, FIGHTER_ANCHOR, loadedFightBackground } from './fighterArt';
+src/games/fight\FightArena.tsx:87:  drawFighter(ctx, shot.fighter, portraitX, lh * 0.03 - top,
+src/games/fight\FightArena.tsx:212:        return { x: SIDE_X[side], dir, height, midY: gy - height * 0.55, flash: 0, dash: 0, pose: 'idle' as FighterPose };
+src/games/fight\FightArena.tsx:231:            ? (age < shot.release ? 'idle' : 'attack')
+src/games/fight\FightArena.tsx:277:        drawFighter(ctx, who[i], x, gy, fh, time, i === 1, pose, flash);
+src\games\fight\fightConfig.ts
+
+ succeeded in 420ms:
+"""เธ•เธฑเธ”เธเธตเธ• 2x2 เธเธฒเธ Gemini เน€เธเนเธเนเธ–เธ 4 เธเนเธญเธเธเธญเธเน€เธเธกเธ•เนเธญเธชเธนเน
+
+python tools_anim/cut_fight_sheet.py poses <id> <raw>          # เธเธทเนเธเน€เธเธตเธขเธง/เธกเนเธงเธ -> poses/<id>.webp (idle, attack, skill, hurt)
+python tools_anim/cut_fight_sheet.py idle <id> <raw>           # เธเธทเนเธเน€เธเธตเธขเธง/เธกเนเธงเธ -> idle/<id>.webp (4 loop frames)
+python tools_anim/cut_fight_sheet.py fx <id> <raw>             # เธเธทเนเธเธ”เธณ -> fx/<id>.jpg (basic, skill, ultimate, impact)
+python tools_anim/cut_fight_sheet.py --self-test               # เธ•เธฃเธงเธเธเธฒเธฃเธเธฑเธ”เนเธเธง idle เธ”เนเธงเธขเธ เธฒเธเธชเธฑเธเน€เธเธฃเธฒเธฐเธซเน
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).parent))
+from process_sheet import remove_chroma_bg  # noqa: E402
+
+OUT = Path(__file__).parent.parent / 'public' / 'assets' / 'fighters'
+CELL = {'poses': 640, 'idle': 640, 'fx': 512}
+
+
+def quadrants(im):
+    w, h = im.width // 2, im.height // 2
+    inset = max(4, w // 100)  # เธเธฑเธเน€เธชเนเธเนเธเนเธเธเนเธญเธเธ—เธตเน Gemini เธเธญเธเธงเธฒเธ”
+    return [im.crop((x * w + inset, y * h + inset, (x + 1) * w - inset, (y + 1) * h - inset)) for y in (0, 1) for x in (0, 1)]
+
+
+def key_out(cell):
+    r, g, b = cell.convert('RGB').getpixel((3, 3))
+    key = 'magenta' if r > 150 and b > 150 and g < 120 else 'green'
+    im = remove_chroma_bg(cell, key).convert('RGBA')
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            if key == 'green' and g > max(r, b) + 10:
+                px[x, y] = (r, max(r, b), b, a)
+            if key == 'magenta' and min(r, b) > g + 40:
+                px[x, y] = (g + 10, g, g + 10, a)
+    return im
+
+
+def bbox(im):
+    return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+
+
+def foot_center(im, bounds):
+    left, top, right, bottom = bounds
+    band_height = max(1, round((bottom - top) * 0.12))
+    feet = bbox(im.crop((left, bottom - band_height, right, bottom)))
+    return left + (feet[0] + feet[2]) / 2
+
+
+def idle_strip(cells, reference):
+    ref_bounds = bbox(reference)
+    if ref_bounds is None:
+        raise ValueError('The reference idle pose is empty')
+    size = reference.width
+    foot_x = foot_center(reference, ref_bounds)
+    bottom = ref_bounds[3]
+    frames = []
+    for i, cell in enumerate(cells):
+        frame = key_out(cell)
+        bounds = bbox(frame)
+        if bounds is None:
+            raise ValueError(f'Idle frame {i + 1} is empty after chroma keying')
+        frames.append(frame.crop(bounds))
+
+    scale = (bottom - ref_bounds[1]) / frames[0].height
+    # With the feet fixed, left, right and top each have a different amount of room.
+    for frame in frames:
+        center = foot_center(frame, (0, 0, frame.width, frame.height))
+        scale = min(scale, foot_x / center, (size - foot_x) / (frame.width - center), bottom / frame.height)
+
+    # Recheck the rasterized foot bands: rounding and resampling can shift the anchor.
+    scale_step = 1 / max(max(frame.size) for frame in frames)
+    while scale > 0:
+        placed = []
+        for frame in frames:
+            resized = frame.resize(tuple(max(1, round(length * scale)) for length in frame.size), Image.LANCZOS)
+            bounds = bbox(resized)
+            if bounds is None:
+                raise ValueError('An idle frame disappeared while scaling to fit the reference feet')
+            x = round(foot_x - foot_center(resized, bounds)) + bounds[0]
+            cropped = resized.crop(bounds)
+            y = bottom - cropped.height
+            if x < 0 or x + cropped.width > size or y < 0:
+                break
+            placed.append((cropped, x, y))
+        if len(placed) == len(frames):
+            strip = Image.new('RGBA', (size * 4, size))
+            for i, (frame, x, y) in enumerate(placed):
+                strip.paste(frame, (i * size + x, y))
+            return strip
+        scale -= scale_step
+    raise ValueError('The idle frames cannot fit at the reference foot position')
+
+
+def check_idle():
+    size = 160
+    reference = Image.new('RGBA', (size, size))
+    draw = ImageDraw.Draw(reference)
+    draw.rectangle((40, 40, 79, 109), fill='white')
+    draw.rectangle((52, 110, 67, 119), fill='white')
+
+    raw = Image.new('RGB', (240, 240), '#00ff00')
+    draw = ImageDraw.Draw(raw)
+    for i, top in enumerate((20, 24, 20, 20)):
+        x, y = i % 2 * 120, i // 2 * 120
+        if i % 2:
+            draw.rectangle((x, y, x + 119, y + 119), fill='#ff00ff')
+        draw.rectangle((x + 18, y + top, x + 37, y + 51), fill='white')
+        draw.rectangle((x + 24, y + 52, x + 31, y + 59), fill='white')
+
+    for case in ('fits', 'wide', 'tall'):
+        sheet = raw.crop((0, 0, raw.width, raw.height))
+        draw = ImageDraw.Draw(sheet)
+        if case == 'wide':
+            draw.rectangle((158, 145, 232, 155), fill='white')
+        elif case == 'tall':
+            draw.rectangle((138, 172, 157, 205), fill='white')
+            draw.rectangle((144, 206, 151, 219), fill='white')
+        strip = idle_strip(quadrants(sheet), reference)
+        assert strip.mode == 'RGBA' and strip.size == (size * 4, size)
+        bounds = []
+        for i in range(4):
+            frame = strip.crop((size * i, 0, size * (i + 1), size))
+            box = bbox(frame)
+            assert box is not None and box[3] == 120
+            assert abs(foot_center(frame, box) - 60) <= 0.5
+            bounds.append(box)
+        heights = [box[3] - box[1] for box in bounds]
+        if case == 'wide':
+            assert 0 < heights[1] < heights[0] < 80
+            assert heights[0] == heights[2] == heights[3]
+            assert abs(heights[1] - heights[0] * 36 / 40) <= 1
+            assert size - 2 <= bounds[3][2] <= size
+        elif case == 'tall':
+            assert heights == [60, 54, 60, 120]
+        else:
+            assert heights == [80, 72, 80, 80]
+    print('Idle sheet self-test passed')
+
+
+def main(kind, fighter, raw):
+    size = CELL[kind]
+    with Image.open(raw) as source:
+        cells = quadrants(source)
+    if kind == 'idle':
+        with Image.open(OUT / 'poses' / f'{fighter}.webp') as poses:
+            pose = poses.crop((0, 0, size, size)).convert('RGBA')
+        # เธเนเธญเธ idle 800x800 = เธเนเธญเธเธ—เนเธฒ 640 + เธเธญเธเธเนเธฒเธ 80 เนเธฅเธฐเธเธญเธเธเธ 160 เนเธซเนเธเธตเธ/เน€เธเธฅเธงเนเธเธฅเนเธเนเธ”เนเนเธ”เธขเธ•เธฑเธงเนเธกเนเธซเธ”
+        reference = Image.new('RGBA', (800, 800))
+        reference.paste(pose, (80, 160))
+        strip = idle_strip(cells, reference)
+    elif kind == 'poses':
+        strip = Image.new('RGBA', (size * 4, size))
+        cut = [key_out(c) for c in cells]
+        cut = [c.crop(bbox(c)) for c in cut]
+        # เธชเน€เธเธฅเน€เธ”เธตเธขเธงเธเธฑเธเธ—เธฑเนเธ 4 เธ—เนเธฒ เธ•เธฑเธงเธเธฐเนเธกเนเธขเธทเธ”เธซเธ”เธ•เธญเธเธชเธฅเธฑเธเน€เธเธฃเธก
+        k = min(min(size / c.width, size / c.height) for c in cut)
+        for i, c in enumerate(cut):
+            c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+            strip.paste(c, (i * size + (size - c.width) // 2, size - c.height))
+    else:
+tools_anim/idle_raw\wraith-samurai.png
+tools_anim/idle_raw\wolf-of-night.png
+tools_anim/idle_raw\vampire-prince.png
+tools_anim/idle_raw\twin-fang-assassin.png
+tools_anim/idle_raw\thunder-lord.png
+tools_anim/idle_raw\storm-ranger.png
+tools_anim/idle_raw\star-seer.png
+tools_anim/idle_raw\spider-queen.png
+tools_anim/idle_raw\shadowless-ninja.png
+tools_anim/idle_raw\shadow-summoner.png
+tools_anim/idle_raw\poison-brewer.png
+tools_anim/idle_raw\night-reaper.png
+tools_anim/idle_raw\night-healer.png
+tools_anim/idle_raw\moon-blade.jpeg
+tools_anim/idle_raw\lava-fiend.png
+tools_anim/idle_raw\knight-of-night.png
+tools_anim/idle_raw\ice-queen.png
+tools_anim/idle_raw\hollow-knight.png
+tools_anim/idle_raw\hell-mage.png
+tools_anim/idle_raw\ghost-ship-captain.png
+tools_anim/idle_raw\dragon-king-black.png
+tools_anim/idle_raw\demon-hunter.png
+tools_anim/idle_raw\death-poet.png
+tools_anim/idle_raw\dark-phoenix.jpeg
+tools_anim/idle_raw\crimson-warrior.png
+tools_anim/idle_raw\crimson-warrior.jpeg
+tools_anim/idle_raw\contact_s.png
+tools_anim/idle_raw\contact.png
+tools_anim/idle_raw\clip.png
+tools_anim/idle_raw\check.png
+tools_anim/idle_raw\bone-king.png
+tools_anim/idle_raw\bone-king.jpeg
+tools_anim/idle_raw\blood-moon-werewolf.png
+tools_anim/idle_raw\blood-moon-werewolf.jpeg
+tools_anim/idle_raw\black-crow-gunner.jpeg
+tools_anim/idle_raw\beast-tamer.png
+tools_anim/idle_raw\abyss-lord.png
+"""python tools_anim/idle_motion.py: share of the silhouette that changes between idle frames; contact sheet for eyes."""
+from pathlib import Path
+from PIL import Image, ImageChops, ImageDraw
+
+root = Path(__file__).parent.parent
+rows = []
+for p in sorted((root / 'public/assets/fighters/idle').glob('*.webp')):
+    im = Image.open(p).convert('RGBA')
+    f = [im.crop((i * 800, 0, (i + 1) * 800, 800)) for i in range(4)]
+    def moved(a, b):
+        base = Image.new('RGBA', a.size, (0, 0, 0, 255))
+        d = ImageChops.difference(Image.alpha_composite(base, a), Image.alpha_composite(base, b)).convert('L')
+        area = ImageChops.lighter(a.getchannel('A'), b.getchannel('A'))
+        return sum(d.point(lambda v: 255 if v > 50 else 0).histogram()[255:]) / max(1, sum(area.histogram()[128:]))
+    score = max(moved(f[0], x) for x in f[1:])
+    rows.append((p.stem, score))
+    print(f'{p.stem:24s} {score:.2f}')
+sheet = Image.new('RGB', (1600, 400 * len(rows)), (40, 30, 60))
+for y, (name, _) in enumerate(rows):
+    strip = Image.open(root / f'public/assets/fighters/idle/{name}.webp').convert('RGBA').resize((1600, 400))
+    sheet.paste(strip, (0, y * 400), strip)
+sheet.save(root / 'tools_anim/idle_raw/contact.png')
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'npm.cmd run typecheck' in C:\Project\MathMonstersWeb
+ succeeded in 9211ms:
+
+> math-monsters-web@1.0.0 typecheck
+> tsc --noEmit
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'FIGHTERS|FighterId|abyss-lord|wraith-samurai' src/games/fight/fightConfig.ts; Get-Content package.json | Select-Object -First 32; node --version; rg -n 'def remove_chroma_bg' tools_anim/process_sheet.py" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content src/games/fight/fighterArt.ts | ForEach-Object { $i++; if($i -le 256){ '"'{0,3} {1}' -f "'$i,$_ } }' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content src/games/fight/FightDisplay.tsx | ForEach-Object { $i++; if($i -le 115){ '"'{0,3} {1}' -f "'$i,$_ } }; $i=0; Get-Content src/games/fight/FighterLineup.tsx | ForEach-Object { $i++; '"'{0,3} {1}' -f "'$i,$_ }' in C:\Project\MathMonstersWeb
+ succeeded in 343ms:
+  1 import { FIGHTERS, FIGHTER_IDS, type FighterId } from './fightConfig';
+  2 import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds, fighterPoseBounds, type FighterPose } from './fighterFraming';
+  3 
+  4 const portraitUrl = (id: FighterId) => `/assets/fighters/${id}.webp`;
+  5 
+  6 // เธเธทเนเธญเนเธเธฅเนเธ•เธฃเธเธเธฑเธ id เนเธเน€เธเธก เธฃเธงเธกเธ–เธถเธ hell-mage เธ—เธตเนเนเธเน id เน€เธ”เธดเธก
+  7 export const FIGHTER_PNG = Object.fromEntries(
+  8   FIGHTER_IDS.map((id) => [id, portraitUrl(id)]),
+  9 ) as Partial<Record<FighterId, string>>;
+ 10 
+ 11 /**
+ 12  * เธเธธเธ”เธเธฅเธฒเธขเธญเธฒเธงเธธเธ/เธกเธทเธญเธ—เธตเนเธเธฅเนเธญเธขเธ—เนเธฒ เธซเธเนเธงเธขเน€เธ”เธตเธขเธงเธเธฑเธเธเธฒเธฃเธงเธฒเธ” (เธเธฅเธฒเธเน€เธ—เนเธฒ = 0,0; เธขเธฑเธเนเธกเนเธเธฅเธฑเธเธ”เนเธฒเธ; เธเธงเธฒเธกเธชเธนเธเธ•เธฑเธง = -100)
+ 13  * เธเธณเธเธงเธ“เธเธฒเธเธ•เธณเนเธซเธเนเธเนเธเธ เธฒเธ: x = (px - w/2) * 100/640, y = py * 100/640 - 100
+ 14  */
+ 15 export const FIGHTER_ANCHOR: Partial<Record<FighterId, [number, number]>> = {
+ 16   'moon-blade': [11, -48], // เธกเธทเธญเธ–เธทเธญเธ”เธฒเธ
+ 17   'crimson-warrior': [1, -50], // เนเธเธฃเนเธเธ”เธฒเธเธฅเธฒเธงเธฒ
+ 18   'hell-mage': [25, -69], // เธกเธทเธญเธ—เธตเนเธเธฅเนเธญเธขเน€เธเธฅเธงเนเธ
+ 19   'storm-ranger': [31, -66], // เธเธธเธ”เธเธฅเนเธญเธขเธฅเธนเธเธเธเธนเธ—เธตเนเธเธฑเธเธเธเธน
+ 20   'night-healer': [26, -84], // เธซเธฑเธงเธเธ—เธฒ
+ 21 };
+ 22 
+ 23 const BODY = '#120c1f';
+ 24 type ImageRequest = { ready: HTMLImageElement | null; pending: Promise<boolean> };
+ 25 type ArtAsset = { src: string; cell?: number };
+ 26 const images = new Map<string, ImageRequest>();
+ 27 const LOAD_LIMIT_MS = 8000;
+ 28 const IDLE_FRAME_MS = 200;
+ 29 const IDLE_FRAME_COUNT = 4;
+ 30 // เธเนเธญเธ idle เธเธงเนเธฒเธเธเธงเนเธฒเธเนเธญเธเธ—เนเธฒเธเธเธ•เธด: เธเธญเธเธเนเธฒเธ 80 เธเธญเธเธเธ 160 (เธ•เธฃเธเธเธฑเธ cut_fight_sheet.py)
+ 31 const IDLE_CELL = 800;
+ 32 const FX_CELL = 512;
+ 33 const FX_FRAME = { basic: 0, skill: 1, ultimate: 2, impact: 3 } as const;
+ 34 type FightFxFrame = keyof typeof FX_FRAME;
+ 35 const fxTiles = new Map<string, HTMLCanvasElement>();
+ 36 const MAX_CACHED_FX_TILES = 24;
+ 37 
+ 38 const poseUrl = (id: FighterId) => `/assets/fighters/poses/${id}.webp`;
+ 39 const idleUrl = (id: FighterId) => `/assets/fighters/idle/${id}.webp`;
+ 40 const fxUrl = (id: FighterId) => `/assets/fighters/fx/${id}.jpg`;
+ 41 const backgroundUrl = (index: number) => `/assets/fight-bg/bg${index}.jpg`;
+ 42 const decodedImage = (src: string) => images.get(src)?.ready ?? null;
+ 43 
+ 44 function requestImage({ src, cell }: ArtAsset, retry = false): ImageRequest {
+ 45   const existing = images.get(src);
+ 46   if (existing && !retry) return existing;
+ 47 
+ 48   const image = new Image();
+ 49   const request: ImageRequest = { ready: null, pending: Promise.resolve(false) };
+ 50   request.pending = new Promise<boolean>((resolve) => {
+ 51     let settled = false;
+ 52     const timeout = window.setTimeout(() => finish(false), LOAD_LIMIT_MS);
+ 53     function finish(ok: boolean) {
+ 54       if (settled) return;
+ 55       settled = true;
+ 56       window.clearTimeout(timeout);
+ 57       if (ok) request.ready = image;
+ 58       else image.removeAttribute('src');
+ 59       resolve(ok);
+ 60     }
+ 61 
+ 62     // A separate cache key lets the retry skip an invalid response cached under the original URL.
+ 63     image.src = retry ? `${src}?fight-art-retry=1` : src;
+ 64     void image.decode().then(
+ 65       () => finish(image.naturalWidth > 0 && (cell === undefined || (image.naturalWidth === cell * 4 && image.naturalHeight === cell))),
+ 66       () => finish(false),
+ 67     );
+ 68   });
+ 69   images.set(src, request);
+ 70   return request;
+ 71 }
+ 72 
+ 73 async function prepareAssets(assets: readonly ArtAsset[], onRetrySettled?: () => void, waitForRetry = false) {
+ 74   await Promise.all(assets.map(async (asset) => {
+ 75     const request = requestImage(asset);
+ 76     if (await request.pending) return;
+ 77     const retry = images.get(asset.src) === request ? requestImage(asset, true) : images.get(asset.src);
+ 78     if (onRetrySettled && retry) void retry.pending.then(onRetrySettled);
+ 79     if (waitForRetry) await retry?.pending;
+ 80   }));
+ 81 }
+ 82 
+ 83 export function prepareFightArt(fighters: readonly FighterId[], background: number, { waitForRetry = false } = {}) {
+ 84   const uniqueFighters = [...new Set(fighters)];
+ 85   // Idle art is optional and can appear as soon as it decodes, even after the fight starts.
+ 86   for (const id of uniqueFighters) void loadFighterIdle(id);
+ 87   return prepareAssets([
+ 88     { src: backgroundUrl(background) },
+ 89     ...uniqueFighters.flatMap((id) => [
+ 90       { src: portraitUrl(id) }, { src: poseUrl(id), cell: POSE_CELL }, { src: fxUrl(id), cell: FX_CELL },
+ 91     ]),
+ 92   ], undefined, waitForRetry);
+ 93 }
+ 94 
+ 95 export function prepareFighterIdle(id: FighterId, onRetrySettled: () => void) {
+ 96   return prepareAssets([{ src: poseUrl(id), cell: POSE_CELL }, { src: portraitUrl(id) }], onRetrySettled);
+ 97 }
+ 98 
+ 99 export function loadFighterIdle(id: FighterId) {
+100   const asset = { src: idleUrl(id), cell: IDLE_CELL };
+101   // เธเธฃเธฑเนเธเธเนเธญเธเธญเธฒเธเนเธซเธฅเธ”เธเธฅเธฒเธ”เธเธฑเนเธงเธเธฃเธฒเธง: เธฅเธญเธเนเธซเธกเนเธซเธเธถเนเธเธเธฃเธฑเนเธเนเธ—เธเธเธฒเธฃเธเนเธฒเธเน€เธเนเธเธ เธฒเธเธเธดเนเธ
+102   return requestImage(asset).pending.then((ok) => ok || requestImage(asset, true).pending);
+103 }
+104 
+105 // The picker and lineup share one clock and only repaint when the idle frame changes.
+106 const idleDraws = new Set<(now: number) => void>();
+107 let idleRaf = 0;
+108 let lastIdleStep = -1;
+109 
+110 function drawIdlePreviews(now: number) {
+111   const step = Math.floor(now / IDLE_FRAME_MS);
+112   if (step !== lastIdleStep) {
+113     lastIdleStep = step;
+114     for (const draw of idleDraws) draw(now);
+115   }
+116   idleRaf = requestAnimationFrame(drawIdlePreviews);
+117 }
+118 
+119 export function animateFighterIdle(draw: (now: number) => void) {
+120   idleDraws.add(draw);
+121   draw(performance.now());
+122   if (idleDraws.size === 1) idleRaf = requestAnimationFrame(drawIdlePreviews);
+123   return () => {
+124     idleDraws.delete(draw);
+125     if (idleDraws.size === 0) cancelAnimationFrame(idleRaf);
+126   };
+127 }
+128 
+129 export function loadedFightBackground(background: number) {
+130   return decodedImage(backgroundUrl(background));
+131 }
+132 
+133 function transparentFxTile(id: FighterId, effect: FightFxFrame) {
+134   const key = `${id}:${effect}`;
+135   const cached = fxTiles.get(key);
+136   if (cached) return cached;
+137   const img = decodedImage(fxUrl(id));
+138   if (!img) return null;
+139 
+140   const tile = document.createElement('canvas');
+141   tile.width = tile.height = FX_CELL;
+142   const ctx = tile.getContext('2d', { willReadFrequently: true });
+143   if (!ctx) return null;
+144   ctx.drawImage(img, FX_FRAME[effect] * FX_CELL, 0, FX_CELL, FX_CELL, 0, 0, FX_CELL, FX_CELL);
+145   const pixels = ctx.getImageData(0, 0, FX_CELL, FX_CELL);
+146   const rgba = pixels.data;
+147   // Derive coverage from the strongest channel and recover the color from the black matte.
+148   for (let i = 0; i < rgba.length; i += 4) {
+149     const peak = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
+150     rgba[i + 3] = Math.min(255, Math.max(0, (peak - 14) * 1.7));
+151     if (rgba[i + 3] === 0) continue;
+152     const unmatte = 255 / peak;
+153     rgba[i] *= unmatte;
+154     rgba[i + 1] *= unmatte;
+155     rgba[i + 2] *= unmatte;
+156   }
+157   ctx.putImageData(pixels, 0, 0);
+158   if (fxTiles.size >= MAX_CACHED_FX_TILES) {
+159     const oldest = fxTiles.keys().next();
+160     if (!oldest.done) fxTiles.delete(oldest.value);
+161   }
+162   fxTiles.set(key, tile);
+163   return tile;
+164 }
+165 
+166 export function drawFightFxArt(
+167   ctx: CanvasRenderingContext2D, id: FighterId, effect: FightFxFrame,
+168   x: number, y: number, width: number, height: number, direction: number, alpha: number,
+169 ): boolean {
+170   if (alpha <= 0) return Boolean(decodedImage(fxUrl(id)));
+171   const tile = transparentFxTile(id, effect);
+172   if (!tile) return false;
+173   ctx.save();
+174   ctx.globalCompositeOperation = 'source-over';
+175   ctx.globalAlpha *= alpha;
+176   ctx.translate(x, y);
+177   ctx.scale(direction, 1);
+178   ctx.drawImage(tile, -width / 2, -height / 2, width, height);
+179   ctx.restore();
+180   return true;
+181 }
+182 
+183 /** เธงเธฒเธ”เธ•เธฑเธงเธฅเธฐเธเธฃเธซเธฑเธเธเธงเธฒเธ•เธฒเธกเธเนเธฒเน€เธฃเธดเนเธกเธ•เนเธ; x เธเธฅเธฒเธเธ•เธฑเธง, footY เน€เธ—เนเธฒ, height เธเธงเธฒเธกเธชเธนเธเน€เธเนเธ px เธเธญเธ canvas */
+184 export function drawFighter(
+185   ctx: CanvasRenderingContext2D,
+186   id: FighterId,
+187   x: number,
+188   footY: number,
+189   height: number,
+190   now: number,
+191   flip: boolean,
+192   pose?: FighterPose,
+193   flash = 0,
+194 ) {
+195   const { color } = FIGHTERS[id];
+196   const framing = FIGHTER_FRAMING[id];
+197   const bodyHeight = pose === undefined ? height : height * framing.stature;
+198   const idle = pose === 'idle' ? decodedImage(idleUrl(id)) : null;
+199   const sheet = idle || pose === undefined ? null : decodedImage(poseUrl(id));
+200   const png = idle || sheet ? null : decodedImage(portraitUrl(id));
+201   ctx.save();
+202   ctx.translate(x, footY);
+203   if (flip) ctx.scale(-1, 1);
+204   ctx.shadowColor = color;
+205   ctx.shadowBlur = 16;
+206 
+207   const paint = () => {
+208     if (idle) {
+209       const phase = flip ? IDLE_FRAME_COUNT / 2 : 0;
+210       const frame = (Math.floor(now / IDLE_FRAME_MS) + phase) % IDLE_FRAME_COUNT;
+211       const bounds = fighterIdleBounds(id, bodyHeight);
+212       const unit = bounds.width / POSE_CELL;
+213       ctx.drawImage(idle, frame * IDLE_CELL, 0, IDLE_CELL, IDLE_CELL,
+214         bounds.x - 80 * unit, bounds.y - 160 * unit, IDLE_CELL * unit, IDLE_CELL * unit);
+215       return;
+216     }
+217     if (sheet && pose !== undefined) {
+218       const { source, x, y, width, height } = fighterPoseBounds(id, pose, bodyHeight);
+219       ctx.drawImage(sheet, source.x, source.y, source.width, source.height, x, y, width, height);
+220       return;
+221     }
+222     if (png) {
+223       const width = bodyHeight * png.naturalWidth / png.naturalHeight;
+224       ctx.drawImage(png, -width / 2, -bodyHeight, width, bodyHeight);
+225       return;
+226     }
+227     ctx.save();
+228     ctx.scale(bodyHeight / 100, bodyHeight / 100);
+229     silhouette(ctx, id, color, now);
+230     ctx.restore();
+231   };
+232   paint();
+233   if (flash > 0) {
+234     ctx.globalAlpha *= flash;
+235     ctx.shadowBlur = 0;
+236     ctx.filter = 'brightness(0) invert(1)';
+237     paint();
+238   }
+239   ctx.restore();
+240 }
+241 
+242 function poly(ctx: CanvasRenderingContext2D, pts: [number, number][]) {
+243   ctx.beginPath();
+244   ctx.moveTo(pts[0][0], pts[0][1]);
+245   for (const [px, py] of pts.slice(1)) ctx.lineTo(px, py);
+246   ctx.closePath();
+247   ctx.fill();
+248   ctx.stroke();
+249 }
+250 
+251 function head(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+252   ctx.beginPath();
+253   ctx.arc(x, y, r, 0, Math.PI * 2);
+254   ctx.fill();
+255   ctx.stroke();
+256 }
+
+ succeeded in 365ms:
+  1 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
+  2 import { FIGHTERS, GAUGE_MAX, MAX_HP, type FighterId } from './fightConfig';
+  3 import type { FightVitals } from './fightOnlineProtocol';
+  4 import type { Side } from './fightRules';
+  5 import { animateFighterIdle, drawFighter, FIGHTER_PNG, loadFighterIdle } from './fighterArt';
+  6 import { FIGHTER_FRAMING, fighterIdleBounds } from './fighterFraming';
+  7 
+  8 export const SIDE_NAME = ['เธเธนเนเน€เธฅเนเธ 1', 'เธเธนเนเน€เธฅเนเธ 2'] as const;
+  9 export const vars = (color: string) => ({ '--fight-color': color }) as CSSProperties;
+ 10 export const clock = (ms: number) => {
+ 11   const s = Math.ceil(ms / 1000);
+ 12   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+ 13 };
+ 14 
+ 15 // เธเธฒเธฃเนเธ”เนเธเนเธ เธฒเธเน€เธ”เธตเธขเธงเธเธฑเธเนเธเธจเธถเธ; เธ–เนเธฒเธ เธฒเธเนเธซเธฅเธ”เนเธกเนเธชเธณเน€เธฃเนเธเธเธฐเธงเธฒเธ” silhouette เธเธ canvas เนเธ—เธ
+ 16 export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
+ 17   const [failed, setFailed] = useState(false);
+ 18   const [animatedId, setAnimatedId] = useState<FighterId>();
+ 19   const ref = useRef<HTMLCanvasElement>(null);
+ 20   const png = FIGHTER_PNG[id];
+ 21   const animated = animatedId === id;
+ 22   const useImage = !animated && Boolean(png) && !failed;
+ 23   useEffect(() => {
+ 24     let active = true;
+ 25     void loadFighterIdle(id).then((ready) => {
+ 26       if (active && ready) setAnimatedId(id);
+ 27     });
+ 28     return () => { active = false; };
+ 29   }, [id]);
+ 30 
+ 31   useEffect(() => {
+ 32     if (useImage) return;
+ 33     const canvas = ref.current;
+ 34     const ctx = canvas?.getContext('2d');
+ 35     if (!canvas || !ctx) return;
+ 36     if (animated) {
+ 37       const unitBounds = fighterIdleBounds(id, FIGHTER_FRAMING[id].stature);
+ 38       const height = (Math.min(canvas.width, canvas.height) - 16) / unitBounds.width;
+ 39       const x = (canvas.width - unitBounds.width * height) / 2 - unitBounds.x * height;
+ 40       const footY = canvas.height - 8 - (unitBounds.y + unitBounds.height) * height;
+ 41       return animateFighterIdle((now) => {
+ 42         ctx.clearRect(0, 0, canvas.width, canvas.height);
+ 43         drawFighter(ctx, id, x, footY, height, now, false, 'idle');
+ 44       });
+ 45     }
+ 46     ctx.clearRect(0, 0, canvas.width, canvas.height);
+ 47     drawFighter(ctx, id, 80, 186, 160, performance.now(), false);
+ 48   }, [animated, id, useImage]);
+ 49   if (useImage) return <img src={png} alt="" className="fight-portrait" loading="lazy" onError={() => setFailed(true)} />;
+ 50   return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
+ 51 };
+ 52 
+ 53 export function FightHudSide({ side, fighter: c, healing }: { side: Side; fighter: FightVitals; healing: boolean }) {
+ 54   const f = FIGHTERS[c.id];
+ 55   return (
+ 56     <div className={`fight-hud-side${side === 1 ? ' fight-hud-right' : ''}`} style={vars(f.color)}>
+ 57       <div className="fight-name">{SIDE_NAME[side]} ยท {f.name}</div>
+ 58       <div className={`fight-bar${healing ? ' fight-hp-blink' : ''}`} aria-label={`HP ${c.hp} เธเธฒเธ ${MAX_HP}`}>
+ 59         <div className="fight-bar-fill" style={{ width: `${c.hp}%` }} />
+ 60       </div>
+ 61       <div className={`fight-bar fight-gauge${c.gauge >= GAUGE_MAX ? ' fight-gauge-ready' : ''}`} aria-label={`เน€เธเธเธ—เนเธฒเธเธดเน€เธจเธฉ ${c.gauge}`}>
+ 62         <div className="fight-bar-fill" style={{ width: `${c.gauge}%` }} />
+ 63       </div>
+ 64       <small>HP {c.hp}/{MAX_HP} ยท เน€เธเธ {c.gauge}{c.gauge >= GAUGE_MAX ? ' เธเธฃเนเธญเธกเธ—เนเธฒเธเธดเน€เธจเธฉ' : ''}{c.shield > 0 && <span className="fight-shield-value"> ยท เนเธฅเน {c.shield}</span>}</small>
+ 65     </div>
+ 66   );
+ 67 }
+  1 import { useEffect, useRef, useState } from 'react';
+  2 import { ArrowLeft } from 'lucide-react';
+  3 import { animateFighterIdle, drawFighter, loadFighterIdle, prepareFighterIdle } from './fighterArt';
+  4 import { FIGHTER_IDS, FIGHTERS } from './fightConfig';
+  5 import { FIGHTER_FRAMING, STANDARD_BODY_HEIGHT, fighterIdleBounds } from './fighterFraming';
+  6 
+  7 const PER_ROW = 10;
+  8 const FIGHTERS_TO_DRAW = FIGHTER_IDS.map((id) => {
+  9   const bodyHeight = STANDARD_BODY_HEIGHT * FIGHTER_FRAMING[id].stature;
+ 10   const bounds = fighterIdleBounds(id, bodyHeight);
+ 11   return { id, bounds, width: Math.max(110, Math.ceil(bounds.width + 12)) };
+ 12 });
+ 13 const ROWS = Array.from({ length: Math.ceil(FIGHTERS_TO_DRAW.length / PER_ROW) }, (_, row) => {
+ 14   const fighters = FIGHTERS_TO_DRAW.slice(row * PER_ROW, (row + 1) * PER_ROW);
+ 15   // Leave room for the fallback art and the edge glow above the tallest idle pose in the row.
+ 16   const floorY = Math.ceil(Math.max(...fighters.map(({ id, bounds }) =>
+ 17     Math.max(-bounds.y, STANDARD_BODY_HEIGHT * FIGHTER_FRAMING[id].stature * 1.08),
+ 18   ))) + 12;
+ 19   return { fighters, floorY, canvasHeight: floorY + 5 };
+ 20 });
+ 21 
+ 22 export function FighterLineup({ onBack }: { onBack: () => void }) {
+ 23   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
+ 24   const [loaded, setLoaded] = useState(0);
+ 25 
+ 26   useEffect(() => {
+ 27     let active = true;
+ 28     let next = 0;
+ 29     const stopAnimations: (() => void)[] = [];
+ 30     function draw(index: number, now = performance.now()) {
+ 31       const canvas = canvases.current[index];
+ 32       const ctx = canvas?.getContext('2d');
+ 33       if (!active || !canvas || !ctx) return;
+ 34       const { id, bounds, width } = FIGHTERS_TO_DRAW[index];
+ 35       const { floorY, canvasHeight } = ROWS[Math.floor(index / PER_ROW)];
+ 36       const dpr = window.devicePixelRatio || 1;
+ 37       const pixelWidth = Math.round(width * dpr);
+ 38       const pixelHeight = Math.round(canvasHeight * dpr);
+ 39       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+ 40         canvas.width = pixelWidth;
+ 41         canvas.height = pixelHeight;
+ 42       }
+ 43       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ 44       ctx.clearRect(0, 0, width, canvasHeight);
+ 45       drawFighter(ctx, id, (width - bounds.width) / 2 - bounds.x, floorY, STANDARD_BODY_HEIGHT, now, false, 'idle');
+ 46     }
+ 47 
+ 48     async function loadRowArt() {
+ 49       while (active && next < FIGHTERS_TO_DRAW.length) {
+ 50         const index = next++;
+ 51         const { id } = FIGHTERS_TO_DRAW[index];
+ 52         void loadFighterIdle(id).then((ready) => {
+ 53           if (active && ready) stopAnimations.push(animateFighterIdle((now) => draw(index, now)));
+ 54         });
+ 55         await prepareFighterIdle(id, () => draw(index));
+ 56         if (!active) return;
+ 57         draw(index);
+ 58         setLoaded((current) => current + 1);
+ 59       }
+ 60     }
+ 61 
+ 62     FIGHTERS_TO_DRAW.forEach((_, index) => draw(index));
+ 63     void Promise.all(Array.from({ length: 6 }, loadRowArt));
+ 64     return () => {
+ 65       active = false;
+ 66       for (const stop of stopAnimations) stop();
+ 67     };
+ 68   }, []);
+ 69 
+ 70   return (
+ 71     <section className="fight-lineup" aria-labelledby="fight-lineup-title">
+ 72       <div className="fight-top">
+ 73         <button type="button" className="icon-pill" onClick={onBack}>
+ 74           <ArrowLeft size={16} aria-hidden="true" />
+ 75           เธเธฅเธฑเธ
+ 76         </button>
+ 77         <p role="status">{loaded < FIGHTERS_TO_DRAW.length && 'เธเธณเธฅเธฑเธเนเธซเธฅเธ”เธ เธฒเธเธ•เธฑเธงเธฅเธฐเธเธฃโ€ฆ'}</p>
+ 78       </div>
+ 79       <h1 className="fight-title" id="fight-lineup-title">เน€เธ—เธตเธขเธเธเธเธฒเธ”</h1>
+ 80       <p className="fight-lineup-legend">เน€เธชเนเธเธเธฃเธฐ ยท เธเธงเธฒเธกเธชเธนเธเธเธเธกเธฒเธ•เธฃเธเธฒเธ 1.75 เธก.</p>
+ 81       <div className="fight-lineup-board">
+ 82         {ROWS.map(({ fighters, floorY, canvasHeight }, row) => (
+ 83           <div className="fight-lineup-row" key={row}>
+ 84             <div className="fight-lineup-guide" style={{ top: floorY - STANDARD_BODY_HEIGHT }} aria-hidden="true" />
+ 85             <div className="fight-lineup-floor" style={{ top: floorY }} aria-hidden="true" />
+ 86             <ol start={row * PER_ROW + 1}>
+ 87               {fighters.map(({ id, width }, column) => {
+ 88                 const index = row * PER_ROW + column;
+ 89                 return (
+ 90                   <li key={id} style={{ width }}>
+ 91                     <canvas ref={(node) => { canvases.current[index] = node; }} style={{ width, height: canvasHeight }} aria-hidden="true" />
+ 92                     <span><b>{index + 1}.</b> {FIGHTERS[id].name}</span>
+ 93                   </li>
+ 94                 );
+ 95               })}
+ 96             </ol>
+ 97           </div>
+ 98         ))}
+ 99       </div>
+100     </section>
+101   );
+102 }
+
+ succeeded in 478ms:
+80:  'wraith-samurai': {
+92:  'abyss-lord': {
+226:export type FighterId = keyof typeof roster;
+227:export const FIGHTERS: Record<FighterId, FighterDef> = roster;
+228:export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];
+233:export const MELEE_MOVES: Partial<Record<FighterId, readonly MoveKind[]>> = {
+{
+  "name": "math-monsters-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.469.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.1",
+v26.13.1
+56:def remove_chroma_bg(img: Image.Image, key_mode: str = "green", flood_fill: bool = False) -> Image.Image:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; @'
+
+from pathlib import Path
+import re, sys
+from PIL import Image, ImageChops
+sys.path.insert(0,'tools_anim')
+from cut_fight_sheet import bbox, foot_center
+base=Path('public/assets/fighters')
+roster=Path('src/games/fight/fightConfig.ts').read_text(encoding='utf8').split('const roster')[1].split('export type FighterId')[0]
+ids=set(re.findall(r\""'^  '"'(["'^'"']+)': \\{\",roster,re.M))
+files={p.name for p in (base/'idle').iterdir()}
+expected={f'{id}.webp' for id in ids}
+print('inventory',len(ids),len(files),'missing',sorted(expected-files),'extra',sorted(files-expected))
+for id in sorted(ids):
+    im=Image.open(base/'idle'/f'{id}.webp')
+    ref=Image.open(Path('tools_anim/idle_refs')/f'{id}.png').convert('RGB')
+    pose=Image.open(base/'poses'/f'{id}.webp').convert('RGBA').crop((0,0,640,640))
+    composite=Image.new('RGBA',pose.size,'white')
+    composite.alpha_composite(pose)
+    assert ImageChops.difference(ref,composite.convert('RGB')).getbbox() is None,id
+    p=bbox(pose); h=p[3]-p[1]; x=foot_center(pose,p)+80; y=p[3]+160
+    assert (im.format,im.mode,im.size,im.n_frames)==('WEBP','RGBA',(3200,800),1),id
+    outputs=[]
+    for i in range(4):
+        f=im.crop((i*800,0,(i+1)*800,800))
+        b=bbox(f)
+        outputs.append((b[3]-b[1]-h,foot_center(f,b)-x,b[3]-y,b))
+    print(id, 'ref', h,x,y,'dH,dX,dY', [v[:3] for v in outputs], 'bbox', [v[3] for v in outputs])
+
+'@ | python -" in C:\Project\MathMonstersWeb
+ succeeded in 6669ms:
+inventory 30 30 missing [] extra []
+abyss-lord ref 614 395.0 800 dH,dX,dY [(0, 0.0, 0), (60, 0.0, 0), (78, 0.0, 0), (61, 0.0, 0)] bbox [(87, 186, 754, 800), (50, 126, 751, 800), (48, 108, 747, 800), (50, 125, 751, 800)]
+beast-tamer ref 639 423.5 800 dH,dX,dY [(0, 0.0, 0), (0, -0.5, 0), (0, 0.0, 0), (0, 0.5, 0)] bbox [(84, 161, 717, 800), (80, 161, 716, 800), (89, 161, 716, 800), (82, 161, 717, 800)]
+black-crow-gunner ref 640 391.5 800 dH,dX,dY [(0, 0.0, 0), (0, 0.0, 0), (-23, 0.0, 0), (0, 0.0, 0)] bbox [(81, 160, 721, 800), (81, 160, 721, 800), (81, 183, 721, 800), (81, 160, 721, 800)]
+blood-moon-werewolf ref 636 397.0 800 dH,dX,dY [(0, 0.0, 0), (-12, 0.0, 0), (-12, 0.5, 0), (1, 0.5, 0)] bbox [(95, 164, 652, 800), (100, 176, 683, 800), (106, 176, 687, 800), (96, 163, 667, 800)]
+bone-king ref 582 414.5 800 dH,dX,dY [(0, 0.0, 0), (60, -0.5, 0), (96, -0.5, 0), (36, 0.5, 0)] bbox [(177, 218, 744, 800), (82, 158, 719, 800), (78, 122, 716, 800), (86, 182, 717, 800)]
+crimson-warrior ref 629 363.5 800 dH,dX,dY [(0, -0.5, 0), (48, 0.0, 0), (69, 0.0, 0), (41, 0.0, 0)] bbox [(10, 171, 670, 800), (53, 123, 755, 800), (50, 102, 756, 800), (55, 130, 756, 800)]
+dark-phoenix ref 578 425.5 800 dH,dX,dY [(0, -0.5, 0), (0, 0.0, 0), (47, 0.0, 0), (0, 0.0, 0)] bbox [(134, 222, 668, 800), (122, 222, 672, 800), (86, 175, 715, 800), (133, 222, 668, 800)]
+death-poet ref 639 379.0 800 dH,dX,dY [(0, 0.5, 0), (73, -0.5, 0), (113, 0.5, 0), (42, 0.5, 0)] bbox [(100, 161, 788, 800), (42, 88, 759, 800), (42, 48, 762, 800), (52, 119, 760, 800)]
+demon-hunter ref 621 401.0 800 dH,dX,dY [(0, 0.5, 0), (39, -0.5, 0), (58, 0.0, 0), (33, -0.5, 0)] bbox [(76, 179, 705, 800), (52, 140, 697, 800), (52, 121, 742, 800), (82, 146, 725, 800)]
+dragon-king-black ref 528 315.0 800 dH,dX,dY [(0, 0.0, 0), (0, 0.0, 0), (99, -0.5, 0), (-1, 0.0, 0)] bbox [(87, 272, 714, 800), (83, 272, 714, 800), (82, 173, 713, 800), (87, 273, 714, 800)]
+ghost-ship-captain ref 595 409.5 800 dH,dX,dY [(0, 0.0, 0), (-5, -0.5, 0), (4, 0.0, 0), (0, 0.0, 0)] bbox [(156, 205, 642, 800), (108, 210, 629, 800), (49, 201, 578, 800), (151, 205, 645, 800)]
+hell-mage ref 640 394.0 800 dH,dX,dY [(0, 0.0, 0), (37, -0.5, 0), (57, 0.5, 0), (-4, -0.5, 0)] bbox [(95, 160, 682, 800), (78, 123, 709, 800), (72, 103, 712, 800), (86, 164, 678, 800)]
+hollow-knight ref 587 418.0 800 dH,dX,dY [(0, 0.0, 0), (-3, 0.0, 0), (-4, -0.5, 0), (0, 0.0, 0)] bbox [(164, 213, 698, 800), (121, 216, 664, 800), (120, 217, 663, 800), (162, 213, 700, 800)]
+ice-queen ref 590 390.5 800 dH,dX,dY [(0, 0.0, 0), (0, -0.5, 0), (0, 0.0, 0), (0, 0.0, 0)] bbox [(124, 210, 679, 800), (114, 210, 675, 800), (113, 210, 674, 800), (124, 210, 678, 800)]
+knight-of-night ref 637 407.0 800 dH,dX,dY [(0, 0.0, 0), (0, 0.5, 0), (56, 0.5, 0), (3, 0.0, 0)] bbox [(110, 163, 688, 800), (106, 163, 689, 800), (94, 107, 707, 800), (110, 160, 688, 800)]
+lava-fiend ref 550 392.5 800 dH,dX,dY [(0, -0.5, 0), (35, 0.0, 0), (39, 0.0, 0), (-1, 0.0, 0)] bbox [(84, 250, 716, 800), (85, 215, 713, 800), (84, 211, 714, 800), (85, 251, 715, 800)]
+moon-blade ref 640 361.5 800 dH,dX,dY [(0, 0.0, 0), (74, 0.5, 0), (74, -0.5, 0), (2, 0.0, 0)] bbox [(105, 160, 722, 800), (86, 86, 725, 800), (84, 86, 725, 800), (104, 158, 726, 800)]
+night-healer ref 597 387.5 800 dH,dX,dY [(0, -0.5, 0), (72, -0.5, 0), (118, -0.5, 0), (90, 0.0, 0)] bbox [(129, 203, 712, 800), (60, 131, 714, 800), (92, 85, 713, 800), (77, 113, 714, 800)]
+night-reaper ref 627 341.0 800 dH,dX,dY [(0, 0.0, 0), (2, 0.5, 0), (-2, 0.0, 0), (0, 0.0, 0)] bbox [(69, 173, 696, 800), (70, 171, 697, 800), (56, 175, 691, 800), (68, 173, 697, 800)]
+poison-brewer ref 640 414.0 800 dH,dX,dY [(0, -0.5, 0), (0, 0.0, 0), (-3, 0.0, 0), (-3, 0.0, 0)] bbox [(214, 160, 586, 800), (207, 160, 588, 800), (209, 163, 598, 800), (213, 163, 585, 800)]
+shadow-summoner ref 541 418.0 800 dH,dX,dY [(0, 0.0, 0), (0, 0.5, 0), (90, 0.0, 0), (0, 0.0, 0)] bbox [(124, 259, 676, 800), (120, 259, 680, 800), (111, 169, 653, 800), (124, 259, 676, 800)]
+shadowless-ninja ref 614 347.0 800 dH,dX,dY [(0, 0.5, 0), (-56, 0.0, 0), (-69, 0.0, 0), (-54, 0.5, 0)] bbox [(140, 186, 655, 800), (140, 242, 659, 800), (138, 255, 666, 800), (140, 240, 659, 800)]
+spider-queen ref 639 399.0 800 dH,dX,dY [(0, 0.0, 0), (0, -0.5, 0), (0, -0.5, 0), (0, 0.0, 0)] bbox [(89, 161, 708, 800), (92, 161, 707, 800), (86, 161, 725, 800), (89, 161, 708, 800)]
+star-seer ref 633 450.0 800 dH,dX,dY [(0, 0.5, 0), (1, -0.5, 0), (3, 0.0, 0), (-3, 0.0, 0)] bbox [(186, 167, 630, 800), (168, 166, 631, 800), (163, 164, 679, 800), (191, 170, 652, 800)]
+storm-ranger ref 568 387.0 800 dH,dX,dY [(0, 0.0, 0), (0, 0.0, 0), (57, 0.0, 0), (0, 0.0, 0)] bbox [(138, 232, 662, 800), (114, 232, 681, 800), (110, 175, 688, 800), (138, 232, 662, 800)]
+thunder-lord ref 627 419.5 800 dH,dX,dY [(0, 0.5, 0), (0, 0.5, 0), (0, 0.0, 0), (0, -0.5, 0)] bbox [(196, 173, 605, 800), (170, 173, 617, 800), (168, 173, 620, 800), (194, 173, 604, 800)]
+twin-fang-assassin ref 640 397.5 800 dH,dX,dY [(0, 0.5, 0), (0, 0.0, 0), (0, 0.5, 0), (0, 0.0, 0)] bbox [(110, 160, 691, 800), (106, 160, 687, 800), (108, 160, 635, 800), (108, 160, 691, 800)]
+vampire-prince ref 556 463.5 800 dH,dX,dY [(0, -0.5, 0), (0, -0.5, 0), (0, 0.0, 0), (0, -0.5, 0)] bbox [(154, 244, 642, 800), (114, 244, 652, 800), (87, 244, 686, 800), (154, 244, 642, 800)]
+wolf-of-night ref 623 402.5 800 dH,dX,dY [(0, 0.0, 0), (0, -0.5, 0), (-1, 0.0, 0), (-1, -0.5, 0)] bbox [(83, 177, 719, 800), (82, 177, 718, 800), (83, 178, 719, 800), (82, 178, 718, 800)]
+wraith-samurai ref 593 403.5 800 dH,dX,dY [(0, 0.0, 0), (0, -0.5, 0), (27, 0.0, 0), (0, 0.5, 0)] bbox [(105, 207, 710, 800), (104, 207, 734, 800), (101, 180, 691, 800), (108, 207, 711, 800)]
+
+codex
+All 30 sheets are present, and typecheck and the cutter self-test passed. Every frame matches the reference baseline. I’ll now check whether the silhouette changes come from the source artwork and whether the picker or lineup clips any frames.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content src/games/fight/fighterFraming.ts | ForEach-Object { $i++; if ($i -ge 120) { '"'{0,3} {1}' -f "'$i,$_ } }; rg -n '"'FighterPortrait|fight-portrait' src; Get-Content tools_anim/cut_fight_sheet.py | Select-Object -Skip 166 -First 20; Get-Content src/games/fight/fightConfig.ts | Select-Object -First 25" in C:\Project\MathMonstersWeb
+ succeeded in 451ms:
+120     [34, 0, 605, 640, 314, 51, 640], [10, 93, 630, 640, 307, 128, 640],
+121     [57, 22, 582, 640, 294, 64, 640], [19, 28, 621, 640, 294, 45, 640],
+122   ] },
+123   'vampire-prince': { stature: 1, frames: [
+124     [78, 84, 561, 640, 314, 96, 640], [0, 111, 640, 640, 307, 134, 640],
+125     [48, 46, 590, 640, 301, 102, 640], [51, 67, 589, 640, 294, 77, 640],
+126   ] },
+127   'wolf-of-night': { stature: 1, frames: [
+128     [0, 17, 640, 640, 224, 58, 640], [2, 52, 637, 640, 205, 77, 640],
+129     [17, 0, 623, 640, 243, 122, 640], [6, 34, 633, 640, 224, 90, 640],
+130   ] },
+131   'wraith-samurai': { stature: 1, frames: [
+132     [32, 47, 607, 640, 314, 77, 640], [0, 94, 640, 640, 314, 141, 640],
+133     [23, 37, 616, 640, 307, 77, 621], [24, 47, 616, 640, 269, 77, 640],
+134   ] },
+135 };
+136 
+137 export function fighterPoseBounds(id: FighterId, pose: FighterPose, bodyHeight: number) {
+138   const [left, top, right, bottom, bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME[pose]];
+139   const scale = bodyHeight / (foot - head);
+140   return {
+141     source: { x: POSE_FRAME[pose] * POSE_CELL + left, y: top, width: right - left, height: bottom - top },
+142     x: (left - bodyX) * scale,
+143     y: (top - foot) * scale,
+144     width: (right - left) * scale,
+145     height: (bottom - top) * scale,
+146   };
+147 }
+148 
+149 export function fighterIdleBounds(id: FighterId, bodyHeight: number) {
+150   const [, , , , bodyX, head, foot] = FIGHTER_FRAMING[id].frames[POSE_FRAME.idle];
+151   const scale = bodyHeight / (foot - head);
+152   const size = POSE_CELL * scale;
+153   return { x: -bodyX * scale, y: -foot * scale, width: size, height: size };
+154 }
+155 
+156 // Reserve room for the full idle cell, cropped action poses, and the procedural fallback.
+157 export const MAX_POSE_REACH = Math.max(...Object.values(FIGHTER_FRAMING).flatMap(({ stature, frames }) =>
+158   frames.map(([, top, , , , head, foot], index) => {
+159     const visibleTop = index === POSE_FRAME.idle ? 0 : top;
+160     return stature * Math.max(1.08, (foot - visibleTop) / (foot - head));
+161   }),
+162 ));
+src\games\fight\fight.css:50:.fight-portrait { display: block; width: 100%; height: clamp(104px, 23dvh, 184px); border-radius: 10px; object-fit: contain; background: radial-gradient(circle at 50% 30%, #1c1038, #05030d); }
+src\games\fight\FightDisplay.tsx:16:export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
+src\games\fight\FightDisplay.tsx:49:  if (useImage) return <img src={png} alt="" className="fight-portrait" loading="lazy" onError={() => setFailed(true)} />;
+src\games\fight\FightDisplay.tsx:50:  return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
+src\games\fight\FightGame.tsx:17:import { clock, FightHudSide, FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
+src\games\fight\FightGame.tsx:315:                  <FighterPortrait id={id} />
+src\games\fight\OnlineFight.tsx:9:import { FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
+src\games\fight\OnlineFight.tsx:210:              <FighterPortrait id={id} />
+        for i, c in enumerate(cells):
+            # เธเธทเนเธเน€เธเธทเธญเธเธ”เธณ -> เธ”เธณเธชเธเธดเธ— เน€เธเธฃเธฒเธฐเน€เธเธกเธงเธฒเธ”เนเธเธเธเธงเธเนเธชเธ (lighter)
+            c = c.convert('RGB').point(lambda v: 0 if v < 20 else v)
+            c.thumbnail((size, size), Image.LANCZOS)
+            # เนเธฅเนเธเธญเธเนเธซเนเธเธฒเธเน€เธเนเธเธ”เธณ เธเธฑเธเน€เธซเนเธเธเธฃเธญเธเธชเธตเนเน€เธซเธฅเธตเนเธขเธกเน€เธงเธฅเธฒเธ เธฒเธเธฅเนเธเธเนเธญเธ
+            m = Image.new('L', c.size, 0)
+            e = c.width // 12
+            ImageDraw.Draw(m).rectangle((e, e, c.width - e, c.height - e), fill=255)
+            c = ImageChops.multiply(c, m.filter(ImageFilter.GaussianBlur(e / 2)).convert('RGB'))
+            strip.paste(c, (i * size + (size - c.width) // 2, (size - c.height) // 2))
+    out = OUT / kind / f'{fighter}.{"jpg" if kind == "fx" else "webp"}'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    strip.save(out, quality=88 if kind == 'fx' else 86)
+    print(out)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']:
+        check_idle()
+    else:
+import type { SkillSfxKind } from '../../../shared/skills';
+
+// เธ•เธฑเธงเน€เธฅเธเธ—เธฑเนเธเธซเธกเธ”เธเธญเธเธชเน€เธเธ docs/fight-spec.md เธญเธขเธนเนเธ—เธตเนเธเธตเนเธ—เธตเนเน€เธ”เธตเธขเธง
+export const FIGHT_TITLE = 'เธจเธถเธเนเธเธ—เธขเนเธฃเธฑเธ•เธ•เธดเธเธฒเธฅ';
+export const BACKGROUND_COUNT = 7;
+export const MAX_HP = 100;
+export const BASIC_DAMAGE = 10;
+export const GAUGE_MAX = 100;
+export const GAUGE_PER_HIT = 20;
+/** streak เธเธฑเนเธเธ•เนเธณ โ’ เนเธเธเธฑเธชเธ”เธฒเน€เธกเธ (เนเธเนเธเธฑเนเธเนเธฃเธเธ—เธตเนเธเนเธฒเธ, เน€เธฃเธตเธขเธเธเธฒเธเธกเธฒเธเนเธเธเนเธญเธข) */
+export const COMBO_BONUS: readonly { from: number; bonus: number }[] = [
+  { from: 7, bonus: 6 },
+  { from: 5, bonus: 4 },
+  { from: 3, bonus: 2 },
+];
+export const LOCK_MS = 1500;
+export const FEEDBACK_MS = 900;
+export const MATCH_MS = 120_000;
+export const IMPACT_MS = 500;
+export const HIT_SPACING_MS = 120;
+/** เธ•เธฑเธงเธเธนเธ“เธซเธเนเธงเธเธ เธฒเธเนเธ•เนเธฅเธฐเธเธเธดเธ”เธ—เนเธฒ เนเธซเนเน€เธ”เนเธเธกเธญเธเธ—เธฑเธเธงเนเธฒเนเธเนเธญเธฐเนเธฃเธ•เธต */
+export const SLOW = { basic: 1.6, skill: 3.2, ultimate: 3.4 } as const;
+export const MAX_SHIELD = 20;
+export const KEYS: readonly (readonly string[])[] = [
+  ['a', 's', 'd', 'f'],
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; @'
+
+from pathlib import Path
+import sys
+from PIL import Image, ImageChops
+sys.path.insert(0,'tools_anim')
+from cut_fight_sheet import quadrants, idle_strip
+base=Path('public/assets/fighters')
+for p in sorted((base/'idle').glob('*.webp')):
+    final=Image.open(p).getchannel('A')
+    ref=Image.new('RGBA',(800,800))
+    ref.paste(Image.open(base/'poses'/p.name).convert('RGBA').crop((0,0,640,640)),(80,160))
+    matches=[]
+    for raw in Path('tools_anim/idle_raw').glob(p.stem+'.*'):
+        candidate=idle_strip(quadrants(Image.open(raw)),ref).getchannel('A')
+        d=ImageChops.difference(candidate,final)
+        matches.append((raw.suffix, sum(d.histogram()[1:])))
+    print(p.stem,matches,flush=True)
+
+'@ | python -" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+const assert = require('node:assert/strict');
+const {FIGHTER_IDS}=require('./src/games/fight/fightConfig.ts');
+const {loadFighterIdle,drawFighter,prepareFighterIdle,animateFighterIdle,prepareFightArt}=require('./src/games/fight/fighterArt.ts');
+let requests=[], timers=new Map(), raf=new Map(), serial=0, modes=new Map();
+global.window={setTimeout:(cb)=>{timers.set(++serial,cb);return serial},clearTimeout:(id)=>timers.delete(id)};
+global.requestAnimationFrame=(cb)=>{raf.set(++serial,cb);return serial};
+global.cancelAnimationFrame=(id)=>raf.delete(id);
+global.Image=class {
+  decode(){
+    const path=this.src.split('?')[0];
+    this.naturalHeight=path.includes('/idle/')?800:path.includes('/poses/')?640:512;
+    this.naturalWidth=this.naturalHeight*4;
+    const mode=modes.get(path)?.shift();
+    requests.push(this.src);
+    if(mode==='error') return Promise.reject(new Error('missing'));
+    if(mode==='hang') return new Promise(()=>{});
+    if(mode==='wrong') this.naturalWidth=10;
+    return Promise.resolve();
+  }
+  removeAttribute(){this.src='';}
+};
+const ctx=new Proxy({drawImage:(...a)=>image=a},{get:(o,k)=>o[k]??(()=>{})});
+let image;
+const url=(id,kind='idle')=>'/assets/fighters/'+kind+'/'+id+'.webp';
+function draw(id,now,flip=false,pose='idle'){image=undefined;drawFighter(ctx,id,0,0,100,now,flip,pose);return image;}
+(async()=>{
+  const bad = FIGHTER_IDS.slice(0,4), good=FIGHTER_IDS.slice(4);
+  for(const id of good){
+    assert(await loadFighterIdle(id));
+    for(const flip of [false,true]) for(let i=0;i<5;i++){
+      const a=draw(id,200*i,flip);
+      assert.equal(a[0].src,url(id));
+      assert.deepEqual(a.slice(1,5),[((i+(flip?2:0))%4)*800,0,800,800]);
+    }
+  }
+  for(const [i,id] of bad.entries()){
+    await prepareFighterIdle(id,()=>{});
+    if(i===3) break;
+    const mode=['error','wrong','hang'][i];
+    modes.set(url(id),[mode,mode]);
+    const pending=loadFighterIdle(id);
+    if(mode==='hang'){
+      assert.equal(draw(id,0)[0].src,url(id,'poses'));
+      [...timers.values()].forEach(cb=>cb());
+      await Promise.resolve();
+      [...timers.values()].forEach(cb=>cb());
+    }
+    assert.equal(await pending,false);
+    assert.deepEqual(draw(id,0).slice(1,5),draw(id,200).slice(1,5));
+    assert.equal(draw(id,0)[0].src,url(id,'poses'));
+  }
+  let calls=0;
+  const stop=animateFighterIdle(()=>calls++);
+  for(const t of [0,199,200,399,400]){
+    const [[id,cb]]=raf; raf.delete(id); cb(t);
+  }
+  stop();
+  assert.equal(calls,4); assert.equal(raf.size,0);
+  console.log('PASS frame cycling both phases, invalid/missing/timeout fallback, shared clock');
+  const id=bad[3];
+  modes.set(url(id),['error','ok','error']);
+  const start=requests.length;
+  const results=await Promise.all([loadFighterIdle(id),loadFighterIdle(id)]);
+  const actual=draw(id,0)[0].src;
+  console.log('concurrent retry',id,requests.slice(start),results,'drawn',actual);
+  assert.deepEqual(results,[true,false]);
+  assert.equal(actual,url(id,'poses'));
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+'@ | node --require tsx/cjs" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; @'
+
+from pathlib import Path
+import sys,re,math
+from PIL import Image
+sys.path.insert(0,'tools_anim')
+from cut_fight_sheet import bbox
+source=Path('src/games/fight/fighterFraming.ts').read_text(encoding='utf8')
+meta={k:(float(s),list(map(int,fr.split(',')))) for k,s,fr in re.findall(r\"'(["'^'"']+)': \\{ stature: ([.\\d]+), frames: \\[\\s*\\[(["'^'"\\]]+)\\]\",source)}
+height=float(re.search(r'STANDARD_BODY_HEIGHT = (\\d+)',source)[1])
+results={}
+for p in sorted(Path('public/assets/fighters/idle').glob('*.webp')):
+    s,(*_,head,foot)=meta[p.stem]
+    scale=height*s/(foot-head)
+    width=max(110,math.ceil(640*scale+12))
+    im=Image.open(p)
+    for i in range(4):
+        l,t,r,b=bbox(im.crop((i*800,0,(i+1)*800,800)))
+        for label, lo, hi in [('picker',400-80/.225,400+80/.225),('lineup',400-width/(2*scale),400+width/(2*scale))]:
+            if l<lo or r>hi:
+                results.setdefault(label,{}).setdefault(p.stem,[]).append((i+1,round(max(lo-l,r-hi),1)))
+print(results)
+
+'@ | python -" in C:\Project\MathMonstersWeb
+ exited 1 in 511ms:
+node:os:306
+    throw new ERR_SYSTEM_ERROR(ctx);
+    ^
+
+SystemError [ERR_SYSTEM_ERROR]: A system error occurred: uv_os_get_passwd returned ENOMEM (not enough memory)
+    at Object.userInfo (node:os:306:11)
+    at Object.<anonymous> (C:\Project\MathMonstersWeb\node_modules\tsx\dist\client-XItNFmsq.cjs:1:198)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at Object..js (node:internal/modules/cjs/loader:2108:10)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:318:16)
+    at Object.<anonymous> (C:\Project\MathMonstersWeb\node_modules\tsx\dist\register-B1c7OH6V.cjs:1:317) {
+  code: 'ERR_SYSTEM_ERROR',
+  info: {
+    errno: -4057,
+    code: 'ENOMEM',
+    message: 'not enough memory',
+    syscall: 'uv_os_get_passwd'
+  },
+  errno: [Getter/Setter],
+  syscall: [Getter/Setter]
+}
+
+Node.js v26.13.1
+
+ succeeded in 3841ms:
+{'lineup': {'abyss-lord': [(1, 17.6), (2, 14.6), (3, 15.6), (4, 14.6)], 'bone-king': [(1, 4.1)], 'crimson-warrior': [(1, 49.4), (2, 14.4), (3, 15.4), (4, 15.4)], 'death-poet': [(1, 40.2), (2, 11.2), (3, 14.2), (4, 12.2)], 'demon-hunter': [(2, 0.8), (3, 0.8)], 'ghost-ship-captain': [(3, 7.2)]}, 'picker': {'crimson-warrior': [(1, 34.4), (3, 0.4), (4, 0.4)], 'death-poet': [(1, 32.4), (2, 3.4), (3, 6.4), (4, 4.4)]}}
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {FIGHTER_IDS}=require('./src/games/fight/fightConfig.ts');
+const {loadFighterIdle,drawFighter,prepareFighterIdle,animateFighterIdle}=require('./src/games/fight/fighterArt.ts');
+const timers=new Map(),raf=new Map(),responses=new Map();
+let seq=0,drawn;
+global.window={setTimeout:cb=>{timers.set(++seq,cb);return seq},clearTimeout:id=>timers.delete(id)};
+global.requestAnimationFrame=cb=>{raf.set(++seq,cb);return seq};
+global.cancelAnimationFrame=id=>raf.delete(id);
+global.Image=class{
+  decode(){
+    const path=this.src.split('?')[0], mode=responses.get(path)?.shift();
+    this.naturalHeight=path.includes('/idle/')?800:640;
+    this.naturalWidth=mode==='wrong'?1:this.naturalHeight*4;
+    if(mode==='error')return Promise.reject(new Error('missing'));
+    if(mode==='hang')return new Promise(()=>{});
+    return Promise.resolve();
+  }
+  removeAttribute(){this.src='';}
+};
+const ctx=new Proxy({drawImage:(...args)=>{drawn=args}},{get:(o,k)=>o[k]??(()=>{})});
+const draw=(id,t,flip=false)=>{drawn=undefined;drawFighter(ctx,id,0,0,100,t,flip,'idle');return drawn};
+const url=(id,kind='idle')=>'/assets/fighters/'+kind+'/'+id+'.webp';
+(async()=>{
+ for(const id of FIGHTER_IDS){
+  assert(await loadFighterIdle(id));
+  for(const flip of [false,true])for(let i=0;i<5;i++){
+    const d=draw(id,i*200,flip);
+    assert.equal(d[0].src,url(id));
+    assert.deepEqual(d.slice(1,5),[((i+(flip?2:0))%4)*800,0,800,800]);
+  }
+ }
+ let calls=0;const stop=animateFighterIdle(()=>calls++);
+ for(const t of [0,199,200,399,400]){const [[id,cb]]=raf;raf.delete(id);cb(t);}
+ stop();assert.equal(calls,4);assert.equal(raf.size,0);
+ console.log('PASS four-frame wrap and phase for 30 fighters; preview ticker throttles and cancels');
+ const mod=require.resolve('./src/games/fight/fighterArt.ts');delete require.cache[mod];
+ const art=require(mod);
+ for(const [i,mode] of ['error','wrong','hang'].entries()){
+  const id=FIGHTER_IDS[i];
+  await art.prepareFighterIdle(id,()=>{});
+  responses.set(url(id),[mode,mode]);
+  const pending=art.loadFighterIdle(id);
+  if(mode==='hang'){[...timers.values()].forEach(cb=>cb());await Promise.resolve();[...timers.values()].forEach(cb=>cb());}
+  assert.equal(await pending,false);
+  for(const t of [0,200]){art.drawFighter(ctx,id,0,0,100,t,false,'idle');assert.equal(drawn[0].src,url(id,'poses'));assert.equal(drawn[1]<640,true);}
+ }
+ console.log('PASS missing, malformed dimensions, and stalled requests use static pose');
+ const id=FIGHTER_IDS[3];
+ await art.prepareFighterIdle(id,()=>{});
+ responses.set(url(id),['error','ok','error']);
+ const results=await Promise.all([art.loadFighterIdle(id),art.loadFighterIdle(id)]);
+ art.drawFighter(ctx,id,0,0,100,0,false,'idle');
+ console.log('Concurrent retry',id,results,drawn[0].src);
+ assert.deepEqual(results,[true,false]);
+ assert.equal(drawn[0].src,url(id,'poses'));
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+'@ | node" in C:\Project\MathMonstersWeb
+ succeeded in 963ms:
+PASS four-frame wrap and phase for 30 fighters; preview ticker throttles and cancels
+PASS missing, malformed dimensions, and stalled requests use static pose
+Concurrent retry crimson-warrior [ true, false ] /assets/fighters/poses/crimson-warrior.webp
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; rg -n 'const roster|FIGHTER_IDS' src/games/fight/fightConfig.ts; rg -n 'const time|requestAnimationFrame' src/games/fight/FightArena.tsx" in C:\Project\MathMonstersWeb
+ succeeded in 327ms:
+ M src/games/fight/FightDisplay.tsx
+ M src/games/fight/FighterLineup.tsx
+ M src/games/fight/fighterArt.ts
+ M src/games/fight/fighterFraming.ts
+ M src/games/mathmonsters/LocalDuel.tsx
+ M tools_anim/cut_fight_sheet.py
+?? .claude/launch.json
+?? docs/agy-music-task.md
+?? docs/agy-polish-task.md
+?? docs/agy-report.md
+?? docs/agy-task.md
+?? docs/codex-ba-review.md
+?? docs/codex-ba-task.md
+?? docs/codex-bg-report.md
+?? docs/codex-bg-task.md
+?? docs/codex-online-report.md
+?? docs/codex-online-task.md
+?? docs/codex-polish-report.md
+?? docs/codex-polish-task.md
+?? docs/codex-render-report.md
+?? docs/codex-render-task.md
+?? docs/codex-stage-report.md
+?? docs/codex-stage-task.md
+?? docs/codex-test-report.md
+?? docs/codex-test-task.md
+?? docs/idle-anim-contract.md
+?? docs/idle/
+?? docs/shots/
+?? docs/skill-design-task.md
+?? public/assets/fighters/idle/
+?? tools_anim/clip_idle.ps1
+?? tools_anim/fight_raw/
+?? tools_anim/idle_motion.py
+?? tools_anim/idle_prompts.json
+?? tools_anim/idle_raw/
+?? tools_anim/idle_refs/
+?? tools_anim/make_idle_refs.py
+?? tools_anim/take_idle.sh
+43:const roster = {
+228:export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];
+382:      raf = requestAnimationFrame(frame);
+384:    raf = requestAnimationFrame(frame);
+
+ succeeded in 90855ms:
+abyss-lord [('.png', 0)]
+beast-tamer [('.png', 0)]
+black-crow-gunner [('.jpeg', 0)]
+blood-moon-werewolf [('.jpeg', 243043), ('.png', 0)]
+bone-king [('.jpeg', 281974), ('.png', 0)]
+crimson-warrior [('.jpeg', 373609), ('.png', 0)]
+dark-phoenix [('.jpeg', 0)]
+death-poet [('.png', 0)]
+demon-hunter [('.png', 0)]
+dragon-king-black [('.png', 0)]
+ghost-ship-captain [('.png', 0)]
+hell-mage [('.png', 0)]
+hollow-knight [('.png', 0)]
+ice-queen [('.png', 0)]
+knight-of-night [('.png', 0)]
+lava-fiend [('.png', 0)]
+moon-blade [('.jpeg', 0)]
+night-healer [('.png', 0)]
+night-reaper [('.png', 0)]
+poison-brewer [('.png', 0)]
+shadow-summoner [('.png', 0)]
+shadowless-ninja [('.png', 0)]
+spider-queen [('.png', 0)]
+star-seer [('.png', 0)]
+storm-ranger [('.png', 0)]
+thunder-lord [('.png', 0)]
+twin-fang-assassin [('.png', 0)]
+vampire-prince [('.png', 0)]
+wolf-of-night [('.png', 0)]
+wraith-samurai [('.png', 0)]
+
+codex
+- **FAIL — Loading and playback.** All 30 fighters cycle four frames at 200 ms, and missing, malformed, or stalled sheets fall back safely in the loader. Concurrent retries can discard a successful load ([fighterArt.ts](/C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts:102)). The picker falls back to the portrait instead of the original idle pose and clips `crimson-warrior` and `death-poet` ([FightDisplay.tsx](/C:/Project/MathMonstersWeb/src/games/fight/FightDisplay.tsx:37)). The lineup clips those two plus `abyss-lord`, `bone-king`, `demon-hunter`, and `ghost-ship-captain` ([FighterLineup.tsx](/C:/Project/MathMonstersWeb/src/games/fight/FighterLineup.tsx:11)).
+- **PASS — Sheet coverage.** Exactly 30 transparent 3200×800 WebPs match the roster. No missing or extra files. [fightConfig.ts](/C:/Project/MathMonstersWeb/src/games/fight/fightConfig.ts:228)
+- **PASS — Automated checks.** `npm run typecheck` and `python tools_anim/cut_fight_sheet.py --self-test` passed.
+- **PASS — Frame scale and foot alignment.** All 30 first frames match their reference silhouette height. Each sheet uses one scale across its four frames. Across all 120 frames, the foot baseline matches exactly and the foot-band center stays within 0.5 px. [idle-anim-contract.md](/C:/Project/MathMonstersWeb/docs/idle-anim-contract.md:19)
+tokens used
+58,802
+- **FAIL — Loading and playback.** All 30 fighters cycle four frames at 200 ms, and missing, malformed, or stalled sheets fall back safely in the loader. Concurrent retries can discard a successful load ([fighterArt.ts](/C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts:102)). The picker falls back to the portrait instead of the original idle pose and clips `crimson-warrior` and `death-poet` ([FightDisplay.tsx](/C:/Project/MathMonstersWeb/src/games/fight/FightDisplay.tsx:37)). The lineup clips those two plus `abyss-lord`, `bone-king`, `demon-hunter`, and `ghost-ship-captain` ([FighterLineup.tsx](/C:/Project/MathMonstersWeb/src/games/fight/FighterLineup.tsx:11)).
+- **PASS — Sheet coverage.** Exactly 30 transparent 3200×800 WebPs match the roster. No missing or extra files. [fightConfig.ts](/C:/Project/MathMonstersWeb/src/games/fight/fightConfig.ts:228)
+- **PASS — Automated checks.** `npm run typecheck` and `python tools_anim/cut_fight_sheet.py --self-test` passed.
+- **PASS — Frame scale and foot alignment.** All 30 first frames match their reference silhouette height. Each sheet uses one scale across its four frames. Across all 120 frames, the foot baseline matches exactly and the foot-band center stays within 0.5 px. [idle-anim-contract.md](/C:/Project/MathMonstersWeb/docs/idle-anim-contract.md:19)

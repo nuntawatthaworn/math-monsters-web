@@ -1,0 +1,16 @@
+I judged these by eye from the sheets at reduced size, which is a bit larger than 150px. I did not edit any file. Only 7 of the 30 required idle sheets exist; the contract says there should be 30.
+
+| Fighter | Verdict | Why |
+|---|---|---|
+| abyss-lord | **PASS** | The wings visibly change size and spread, and frame 1 is much more folded. The sword flames and hem flames flicker. Feet are stable. There is a faint olive/yellow-green fringe on the flame edges in frames 2–4, which is minor. |
+| black-crow-gunner | **PASS** (clipping) | The three spirit crows change wing pose and position every frame, and the teal wisp and feathers drift. The motion is clear. Both gun barrels end exactly at the right cell edge in all 4 frames, so they look clipped. The cloak tip in frame 1 also touches the left edge. |
+| blood-moon-werewolf | **FAIL** (borderline) | Frame 1 differs from the rest in lean and scale, which looks like a drift or squash effect. The tail and claws barely change in frames 2–4. It reads mostly as a body bob, and squash/stretch doesn't count. There are tiny yellow-green specks near the left claw and hand in some frames. |
+| bone-king | **FAIL** | The four frames are nearly identical. The cloak hem, staff and blue flame show almost no visible change, and what little shifts is squash/stretch. No fringe or clipping. |
+| crimson-warrior | **FAIL** | The cape and sword glow barely differ, so it is essentially a static pose with a slight bob. The sword tip sits right at the cell's right edge (about 497 of 500), which is a possible clip. |
+| dark-phoenix | **PASS** (edge risk) | Frame 3 has the wings fully spread, against folded wings in the other frames, so the motion is large and clear. Feet are stable. In frame 3 the wing tips come very close to the top and left cell edges, so a slight clip is possible. |
+| moon-blade | **PASS** (clipping) | The purple/red flames and scarf change shape strongly between frames, and embers appear. Feet are stable. In frames 2 and 3 the top of the flame touches the top edge, so it is clipped. |
+
+- **No design drift:** I saw none in the passing fighters.
+- **Green/magenta fringe:** The only fringe is the minor olive/yellow-green tint on abyss-lord's flames and the specks on the werewolf.
+- **Fails:** bone-king and crimson-warrior need regenerating with stronger cape, flame and aura motion. The werewolf needs more tail and claw motion and a consistent frame 1.
+- **Clipping:** Fix the cell-edge clipping on black-crow-gunner, moon-blade, and possibly dark-phoenix and crimson-warrior. Shrink all 4 frames by the same factor, as the contract describes.

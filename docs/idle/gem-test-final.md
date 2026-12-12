@@ -1,0 +1,3 @@
+Completed the Gemini idle test scope. **15 fighters passed and 13 failed.** All 13 failures require new art. [Per-fighter test report](/C:/Project/MathMonstersWeb/docs/idle/gem-test.md)
+
+Typecheck and production build passed. Vite emitted a chunk-size warning. The screenshot command stalled, so I used its rendering logic through Playwright to regenerate and inspect all ten contact sheets. No source code or sprite assets were edited.

@@ -1,5 +1,6 @@
 import { FIGHTERS, FIGHTER_IDS, type FighterId } from './fightConfig';
-import { FIGHTER_FRAMING, POSE_CELL, fighterPoseBounds, type FighterPose } from './fighterFraming';
+import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds, fighterPoseBounds, type FighterPose } from './fighterFraming';
+import { FIGHTER_IDLE_FRAME_MS, fighterIdleFrame, IDLE_CELL } from './fighterIdleTiming';
 
 const portraitUrl = (id: FighterId) => `/assets/fighters/${id}.webp`;
 
@@ -25,6 +26,7 @@ type ImageRequest = { ready: HTMLImageElement | null; pending: Promise<boolean> 
 type ArtAsset = { src: string; cell?: number };
 const images = new Map<string, ImageRequest>();
 const LOAD_LIMIT_MS = 8000;
+// ช่อง idle กว้างกว่าช่องท่าปกติ: ขอบข้าง 80 ขอบบน 160 (ตรงกับ cut_fight_sheet.py)
 const FX_CELL = 512;
 const FX_FRAME = { basic: 0, skill: 1, ultimate: 2, impact: 3 } as const;
 type FightFxFrame = keyof typeof FX_FRAME;
@@ -32,6 +34,7 @@ const fxTiles = new Map<string, HTMLCanvasElement>();
 const MAX_CACHED_FX_TILES = 24;
 
 const poseUrl = (id: FighterId) => `/assets/fighters/poses/${id}.webp`;
+const idleUrl = (id: FighterId) => `/assets/fighters/idle/${id}.webp`;
 const fxUrl = (id: FighterId) => `/assets/fighters/fx/${id}.jpg`;
 const backgroundUrl = (index: number) => `/assets/fight-bg/bg${index}.jpg`;
 const decodedImage = (src: string) => images.get(src)?.ready ?? null;
@@ -76,9 +79,12 @@ async function prepareAssets(assets: readonly ArtAsset[], onRetrySettled?: () =>
 }
 
 export function prepareFightArt(fighters: readonly FighterId[], background: number, { waitForRetry = false } = {}) {
+  const uniqueFighters = [...new Set(fighters)];
+  // Idle art is optional and can appear as soon as it decodes, even after the fight starts.
+  for (const id of uniqueFighters) void loadFighterIdle(id);
   return prepareAssets([
     { src: backgroundUrl(background) },
-    ...[...new Set(fighters)].flatMap((id) => [
+    ...uniqueFighters.flatMap((id) => [
       { src: portraitUrl(id) }, { src: poseUrl(id), cell: POSE_CELL }, { src: fxUrl(id), cell: FX_CELL },
     ]),
   ], undefined, waitForRetry);
@@ -86,6 +92,33 @@ export function prepareFightArt(fighters: readonly FighterId[], background: numb
 
 export function prepareFighterIdle(id: FighterId, onRetrySettled: () => void) {
   return prepareAssets([{ src: poseUrl(id), cell: POSE_CELL }, { src: portraitUrl(id) }], onRetrySettled);
+}
+
+export function loadFighterIdle(id: FighterId) {
+  const asset = { src: idleUrl(id), cell: IDLE_CELL };
+  // ครั้งก่อนอาจโหลดพลาดชั่วคราว: ลองใหม่หนึ่งครั้งแทนการค้างเป็นภาพนิ่ง
+  const first = requestImage(asset);
+  // คนเรียกพร้อมกันต้องใช้การลองใหม่ตัวเดียวกัน ไม่งั้นตัวหลังทับตัวที่โหลดสำเร็จ
+  return first.pending.then((ok) => ok || (images.get(asset.src) === first ? requestImage(asset, true) : images.get(asset.src)!).pending);
+}
+
+export function animateFighterIdle(id: FighterId, draw: (now: number) => void) {
+  const frameMs = FIGHTER_IDLE_FRAME_MS[id];
+  let timeout: number;
+  let lastFrame = -1;
+
+  function tick() {
+    const now = performance.now();
+    const frame = fighterIdleFrame(id, now, false);
+    if (frame !== lastFrame) {
+      lastFrame = frame;
+      draw(now);
+    }
+    timeout = window.setTimeout(tick, Math.ceil(frameMs - now % frameMs));
+  }
+
+  tick();
+  return () => window.clearTimeout(timeout);
 }
 
 export function loadedFightBackground(background: number) {
@@ -157,13 +190,24 @@ export function drawFighter(
   const { color } = FIGHTERS[id];
   const framing = FIGHTER_FRAMING[id];
   const bodyHeight = pose === undefined ? height : height * framing.stature;
-  const sheet = pose === undefined ? null : decodedImage(poseUrl(id));
-  const png = sheet ? null : decodedImage(portraitUrl(id));
+  const idle = pose === 'idle' ? decodedImage(idleUrl(id)) : null;
+  const sheet = idle || pose === undefined ? null : decodedImage(poseUrl(id));
+  const png = idle || sheet ? null : decodedImage(portraitUrl(id));
   ctx.save();
   ctx.translate(x, footY);
   if (flip) ctx.scale(-1, 1);
+  if (idle) {
+    const bounds = fighterIdleBounds(id, bodyHeight);
+    const unit = bounds.width / POSE_CELL;
+    const sourceX = fighterIdleFrame(id, now, flip) * IDLE_CELL;
+    ctx.shadowBlur = 0;
+    ctx.drawImage(idle, sourceX, 0, IDLE_CELL, IDLE_CELL,
+      bounds.x - 80 * unit, bounds.y - 160 * unit, IDLE_CELL * unit, IDLE_CELL * unit);
+    ctx.restore();
+    return;
+  }
   ctx.shadowColor = color;
-  ctx.shadowBlur = 16;
+  ctx.shadowBlur = pose === 'idle' ? 0 : 16;
 
   const paint = () => {
     if (sheet && pose !== undefined) {
@@ -182,7 +226,7 @@ export function drawFighter(
     ctx.restore();
   };
   paint();
-  if (flash > 0) {
+  if (pose !== 'idle' && flash > 0) {
     ctx.globalAlpha *= flash;
     ctx.shadowBlur = 0;
     ctx.filter = 'brightness(0) invert(1)';

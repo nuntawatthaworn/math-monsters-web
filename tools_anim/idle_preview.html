@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fighter idle sheet preview</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100e19; color: #f9f4ff; }
+      body { margin: 20px auto; padding: 0 16px; max-width: 1200px; }
+      h1 { margin: 0 0 2px; font-size: 24px; }
+      p { margin: 0 0 16px; color: #c9bed7; }
+      main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 12px; }
+      figure { margin: 0; min-width: 0; overflow: hidden; border: 1px solid #3d304f; border-radius: 12px; background: radial-gradient(ellipse at 50% 52%, #282036, #13101f 75%); }
+      canvas { display: block; width: 100%; max-width: 480px; margin: auto; }
+      figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 10px 12px; background: #1b1626; }
+      code { color: #d1c0e5; }
+    </style>
+  </head>
+  <body>
+    <h1>Fighter idle sheet preview</h1>
+    <p id="selection"></p>
+    <main aria-label="Fighters"></main>
+    <script type="module">
+      import { drawFighter, loadFighterIdle, prepareFighterIdle } from '../src/games/fight/fighterArt.ts';
+      import { FIGHTERS, FIGHTER_IDS } from '../src/games/fight/fightConfig.ts';
+      import { FIGHTER_FRAMING, POSE_CELL, fighterIdleBounds } from '../src/games/fight/fighterFraming.ts';
+      import { fighterIdleFrame, IDLE_CELL } from '../src/games/fight/fighterIdleTiming.ts';
+
+      const params = new URLSearchParams(location.search);
+      function numberParam(key, fallback) {
+        const value = params.get(key);
+        return value?.trim() && Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : fallback;
+      }
+
+      const time = numberParam('t', 0);
+      const from = Math.min(FIGHTER_IDS.length, Math.floor(numberParam('from', 0)));
+      const count = Math.floor(numberParam('count', FIGHTER_IDS.length));
+      const ids = FIGHTER_IDS.slice(from, from + count);
+      const main = document.querySelector('main');
+      document.querySelector('#selection').textContent = `${time} ms · ${ids.length} of ${FIGHTER_IDS.length} fighters · start index ${from}`;
+
+      await Promise.all(ids.map(async (id) => {
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        const caption = document.createElement('figcaption');
+        const name = document.createElement('span');
+        const label = document.createElement('code');
+        canvas.width = 480;
+        canvas.height = 460;
+        canvas.setAttribute('aria-hidden', 'true');
+        name.lang = 'th';
+        name.textContent = FIGHTERS[id].name;
+        caption.append(name, label);
+        figure.append(canvas, caption);
+        main.append(figure);
+
+        const unit = 0.49;
+        const natural = fighterIdleBounds(id, FIGHTER_FRAMING[id].stature);
+        const height = unit * POSE_CELL / natural.width;
+        const left = (canvas.width - IDLE_CELL * unit) / 2;
+        const footY = canvas.height - 26;
+        const x = left - natural.x * height + 80 * unit;
+        const ctx = canvas.getContext('2d');
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFighter(ctx, id, x, footY, height, time, false, 'idle');
+        }
+        const ready = await loadFighterIdle(id);
+        if (!ready) await prepareFighterIdle(id, draw);
+        figure.dataset.art = ready ? 'idle' : 'fallback';
+        label.textContent = ready ? `${id} · frame ${fighterIdleFrame(id, time, false)}` : `${id} · fallback`;
+        draw();
+      }));
+      main.dataset.ready = 'true';
+    </script>
+  </body>
+</html>

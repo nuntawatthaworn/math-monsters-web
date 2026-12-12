@@ -1,0 +1,15 @@
+I checked all 30 fighters and wrote the results to [test2-final.md](file:///C:/Project/MathMonstersWeb/docs/idle/test2-final.md). 24 passed and 6 failed.
+
+I reviewed each fighter on the 10 contact sheets, [test2_00.png to test2_09.png](file:///C:/Project/MathMonstersWeb/tools_anim/idle_raw/). Each row shows the reference and the 4 frames on a magenta background.
+
+None of the 30 had leftover background or fragments of another frame. Characters touching the bottom of the cell is also true of the references, so I didn't count it as clipping.
+
+The 6 failures:
+- **abyss-lord and crimson-warrior:** frame 1 has the sword pointing down, but the reference and frames 2–4 have it up.
+- **death-poet:** the green eye and bow glow from the reference is keyed out. It shows as a magenta hole over the eyes in every frame.
+- **dragon-king-black:** the reference has no wings or tail, but the frames add them, and the frame 3 wings are a different, lighter orange.
+- **hollow-knight and wolf-of-night:** the frames are nearly identical, so there is no clear movement.
+
+The abyss-lord and crimson-warrior calls are a judgement: the sword flip could be intended animation, but it doesn't match the reference stance.
+
+I only wrote the report and the contact sheets; I changed no tracked or source files. The `git status` output shows modified files in `src/`, which I didn't touch.

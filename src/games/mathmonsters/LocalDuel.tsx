@@ -240,9 +240,6 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
                   <legend>เวลาในการเล่น</legend>
                   <DurationPicker value={minutes} onChange={setMinutes} />
                 </fieldset>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <QuestionSettings value={settings} onChange={setSettings} />
-                </div>
                 <fieldset>
                   <legend>เงื่อนไขชนะ</legend>
                   <label>
@@ -256,6 +253,9 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
                     </label>
                   )}
                 </fieldset>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <QuestionSettings value={settings} onChange={setSettings} />
+                </div>
               </div>
               <p>
                 ตอบถูกแล้วมอนสเตอร์ของคุณจะปล่อยพลังใส่ฝั่งตรงข้าม ข้อละ 1 คะแนน

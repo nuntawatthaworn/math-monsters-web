@@ -1,0 +1,883 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: C:\Project\MathMonstersWeb
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a264b8-310d-7aa3-b1bd-9f7d158e58d7
+--------
+user
+อ่าน CLAUDE.md และ docs/idle-anim-contract.md แล้วทำเฉพาะงาน dev1
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\PiiNzx\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+2026-12-11T10:48:44.833618Z  WARN codex_mcp_startup: MCP server unavailable server_name="context7" reason="startup still pending; omitted from this turn"
+codex
+ผมจะอ่าน `CLAUDE.md` และ `docs/idle-anim-contract.md` เพื่อยืนยันขอบเขต แล้วลงมือเฉพาะงาน dev1 ครับ
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw docs/idle-anim-contract.md' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short; rg --files -g AGENTS.md -g package.json' in C:\Project\MathMonstersWeb
+ succeeded in 2926ms:
+# เธเธฒเธเธ—เนเธฒเธขเธทเธเธเธขเธฑเธ (idle) เน€เธเธกเธจเธถเธเนเธเธ—เธขเนเธฃเธฑเธ•เธ•เธดเธเธฒเธฅ
+
+เธเธฑเธเธซเธฒ: เธ•เธฑเธงเธฅเธฐเธเธฃเธ•เธญเธเธขเธทเธเน€เธเนเธเธ เธฒเธเธเธดเนเธเธ เธฒเธเน€เธ”เธตเธขเธง
+
+## เธชเธฑเธเธเธฒเธ เธฒเธ
+- `public/assets/fighters/idle/<id>.webp` 2560x640 เนเธเธฃเนเธเนเธช, 4 เน€เธเธฃเธกเธงเธเธฅเธนเธ, เธซเธฑเธเธเธงเธฒ, เธเธฃเธ 30 id (`fightConfig.ts`)
+- เนเธ•เนเธฅเธฐเธเนเธญเธ 640x640 เธญเธขเธนเนเนเธเธเธดเธเธฑเธ”เน€เธ”เธตเธขเธงเธเธฑเธเธเนเธญเธ idle เธเธญเธ `poses/<id>.webp` (เธชเน€เธเธฅเน€เธ”เธตเธขเธง เน€เธ—เนเธฒเธ•เธณเนเธซเธเนเธเน€เธ”เธดเธก)
+  เน€เธเธกเธเธถเธเนเธเน `bodyX`/`headY`/`footY` เธเธญเธ idle เน€เธ”เธดเธกเนเธ”เน เนเธ•เนเธงเธฒเธ” **เธ—เธฑเนเธเธเนเธญเธ** (เธเธตเธ/เธเนเธฒเธเธฅเธธเธกเธ—เธตเนเธเธขเธฑเธเน€เธเธดเธเธเธฃเธญเธ crop เน€เธ”เธดเธกเธเธฐเนเธกเนเนเธ”เธเธ•เธฑเธ”)
+- เนเธเธฅเนเนเธซเธเธขเธฑเธเนเธกเนเธกเธตเธซเธฃเธทเธญเนเธซเธฅเธ”เนเธกเนเนเธ”เน เนเธเนเธ—เนเธฒ idle เน€เธ”เธดเธก (เธ เธฒเธเธเธดเนเธ) เธซเนเธฒเธกเธเธฑเธ
+
+## เธเธ•เธดเธเธฒเธ—เธธเธเธเธ
+- เนเธเนเน€เธเธเธฒเธฐเนเธเธฅเนเนเธเธเธญเธเน€เธเธ•เธเธญเธเธ•เธฑเธงเน€เธญเธ เธซเนเธฒเธก commit / push / เธ•เธดเธ”เธ•เธฑเนเธ package
+- `src/games/mathmonsters/LocalDuel.tsx` เนเธฅเธฐ docs เน€เธเนเธฒเน€เธเนเธเธเธฒเธเธเนเธฒเธเธเธญเธเธเธเธญเธทเนเธ เธซเนเธฒเธกเนเธ•เธฐ
+- เธซเนเธฒเธก Mesh Warp เธเธดเธ”เธ เธฒเธ
+- เธเธเนเธฅเนเธงเธ•เธญเธเธชเธฑเนเธเน: เนเธเธฅเนเธ—เธตเนเนเธเน, เธเธฅเธ•เธฃเธงเธ, เธ—เธตเนเธขเธฑเธเนเธกเนเนเธ”เนเธ•เธฃเธงเธ
+
+## dev1 โ€” เธ•เธฑเธ”เธเธตเธ• (codex) : `tools_anim/cut_fight_sheet.py`
+เน€เธเธดเนเธก `python tools_anim/cut_fight_sheet.py idle <id> <raw>` (raw = เธเธตเธ• 2x2 เธเธทเนเธเน€เธเธตเธขเธง/เธกเนเธงเธ เนเธเน `quadrants`/`key_out`/`bbox` เน€เธ”เธดเธก)
+- เธชเน€เธเธฅเน€เธ”เธตเธขเธงเธ—เธฑเนเธ 4 เน€เธเธฃเธก: เธเธงเธฒเธกเธชเธนเธ bbox เน€เธเธฃเธกเนเธฃเธ = เธเธงเธฒเธกเธชเธนเธ bbox เธเธญเธเธเนเธญเธ idle เนเธ `poses/<id>.webp`
+- เธงเธฒเธเธเธญเธเธฅเนเธฒเธเธ•เธฃเธเธเธฑเธเธเธญเธเธเนเธญเธ idle เน€เธ”เธดเธก เนเธฅเธฐเธเธฑเธ”เนเธเธงเธเธญเธเธ”เนเธงเธขเธเธธเธ”เธเธฅเธฒเธเธเธญเธเนเธ–เธเน€เธ—เนเธฒ (เธฅเนเธฒเธเธชเธธเธ” 12% เธเธญเธ bbox) เธเธญเธเนเธ•เนเธฅเธฐเน€เธเธฃเธกเนเธซเนเธ•เธฃเธเธเธฑเธเธเนเธญเธ idle เน€เธ”เธดเธก
+- เน€เธเธฃเธกเธ—เธตเนเธเธงเนเธฒเธ/เธชเธนเธเน€เธเธดเธเธเนเธญเธ เนเธซเนเธขเนเธญเธ—เธฑเนเธ 4 เน€เธเธฃเธกเธ”เนเธงเธขเธ•เธฑเธงเธเธนเธ“เน€เธ”เธตเธขเธงเธเธฑเธเน€เธ—เนเธฒเธ—เธตเนเธเธณเน€เธเนเธ
+- เธกเธตเธ•เธฑเธงเธ•เธฃเธงเธเน€เธฅเนเธเน (assert) เธ”เนเธงเธขเธ เธฒเธเธชเธฑเธเน€เธเธฃเธฒเธฐเธซเน
+
+## dev2 โ€” เนเธเน€เธเธก (codex) : `src/games/fight/` (เธขเธเน€เธงเนเธ fightConfig)
+- เนเธซเธฅเธ” `idle/<id>.webp` เนเธฅเธฐเธงเธเน€เธเธฃเธกเน€เธกเธทเนเธญ pose เน€เธเนเธ `idle` (เธฃเธฒเธง 180-220ms เธ•เนเธญเน€เธเธฃเธก, เธชเธญเธเธเธฑเนเธเนเธกเนเธเธฃเนเธญเธกเธเธฑเธ เนเธเนเน€เธงเธฅเธฒ `now` เธ—เธตเนเธชเนเธเน€เธเนเธฒ `drawFighter`)
+- เน€เธเนเธเธงเนเธฒเธ—เธธเธเธเธญเธ—เธตเนเธงเธฒเธ” idle เธชเนเธเน€เธงเธฅเธฒเธ—เธตเนเน€เธ”เธดเธเธเธฃเธดเธ: เธฅเธฒเธเธเธฃเธฐเธฅเธญเธ (`FightArena.tsx`), เธเธญเน€เธฅเธทเธญเธเธ•เธฑเธง (`FightDisplay.tsx`), เธเธญเน€เธ—เธตเธขเธเธเธเธฒเธ” (`FighterLineup.tsx`) เนเธซเนเธเธขเธฑเธเธ—เธธเธเธเธญ (เน€เธเธดเนเธก rAF เน€เธ—เนเธฒเธ—เธตเนเธ•เนเธญเธเนเธเน)
+- เธเธฒเธฃเธฃเธญเนเธซเธฅเธ”เธ เธฒเธเธเนเธญเธเน€เธฃเธดเนเธกเธจเธถเธเธ•เนเธญเธเนเธกเนเธเนเธฒเธเธ–เนเธฒเนเธเธฅเน idle เธขเธฑเธเนเธกเนเธกเธต
+- `npm run typecheck` เนเธฅเธฐ `npm run build` เธเนเธฒเธ
+
+## dev3 โ€” เธ เธฒเธเธญเนเธฒเธเธญเธดเธเนเธฅเธฐ prompt (antigravity) : `tools_anim/idle_refs/`, `tools_anim/idle_prompts.json`
+- เธ•เธฑเธ”เธเนเธญเธ idle (เธเนเธญเธเนเธฃเธ) เธเธญเธ `public/assets/fighters/poses/<id>.webp` เธงเธฒเธเธเธเธเธทเนเธเธเธฒเธง เธเธฑเธเธ—เธถเธ `tools_anim/idle_refs/<id>.png` (เน€เธเธตเธขเธเธชเธเธฃเธดเธเธ•เน Python เธชเธฑเนเธเน เนเธ `tools_anim/`)
+- `tools_anim/idle_prompts.json` = `{ "<id>": "<prompt เธญเธฑเธเธเธคเธฉ>" }` เธเธฃเธ 30 เธ•เธฑเธง เธ”เธนเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธเธฃเธดเธเธเนเธญเธเน€เธเธตเธขเธ
+- prompt เธ—เธธเธเธ•เธฑเธง: เธเธเธ”เธตเนเธเธเน/เธชเธต/เธชเนเธ•เธฅเน 100%; 2x2 sheet เธชเธตเนเธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ เนเธกเนเธกเธตเน€เธชเนเธ เธ•เธฑเธงเธญเธฑเธเธฉเธฃ เน€เธเธฒ; เธเธทเนเธ #00FF00 (เธ•เธฑเธงเธ—เธตเนเธกเธตเธชเธตเน€เธเธตเธขเธงเนเธเน #FF00FF); เน€เธ•เนเธกเธ•เธฑเธง เธซเธฑเธเธเธงเธฒ เธชเน€เธเธฅเนเธฅเธฐเธ•เธณเนเธซเธเนเธเน€เธ—เนเธฒเน€เธ—เนเธฒเธเธฑเธเธ—เธธเธเธเนเธญเธ; เน€เธเนเธเธฅเธนเธ idle เธ—เธตเน **เน€เธซเนเธเธเธฒเธฃเธเธขเธฑเธเธเธฑเธ”เนเธกเนเธขเนเธญเน€เธฅเนเธ** เนเธ•เนเนเธกเนเน€เธเธฅเธตเนเธขเธเธ—เนเธฒเธขเธทเธ เนเธฅเนเธงเธเธฃเธฃเธขเธฒเธขเธเธฒเธฃเธเธขเธฑเธเน€เธเธเธฒเธฐเธเธญเธเธ•เธฑเธงเธเธฑเนเธเธฃเธฒเธขเน€เธเธฃเธก (เธซเธฒเธขเนเธ เธ•เธฑเธงเธขเธธเธ-เธขเธทเธ”, เธเนเธฒเธเธฅเธธเธก/เธเธกเธเธฅเธดเนเธง, เธเธตเธเธเธฃเธฐเธเธทเธญ, เธซเธฒเธเนเธเธงเนเธ, เธญเธฒเธงเธธเธ/เน€เธเธฅเธงเนเธ/เธญเธญเธฃเนเธฒเนเธซเธง)
+
+
+ succeeded in 964ms:
+ M src/games/mathmonsters/LocalDuel.tsx
+?? .claude/launch.json
+?? docs/agy-music-task.md
+?? docs/agy-polish-task.md
+?? docs/agy-report.md
+?? docs/agy-task.md
+?? docs/codex-ba-review.md
+?? docs/codex-ba-task.md
+?? docs/codex-bg-report.md
+?? docs/codex-bg-task.md
+?? docs/codex-online-report.md
+?? docs/codex-online-task.md
+?? docs/codex-polish-report.md
+?? docs/codex-polish-task.md
+?? docs/codex-render-report.md
+?? docs/codex-render-task.md
+?? docs/codex-stage-report.md
+?? docs/codex-stage-task.md
+?? docs/codex-test-report.md
+?? docs/codex-test-task.md
+?? docs/idle-anim-contract.md
+?? docs/idle/
+?? docs/shots/
+?? docs/skill-design-task.md
+?? tools_anim/fight_raw/
+?? tools_anim/idle_refs/
+AGENTS.md
+package.json
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw CLAUDE.md' in C:\Project\MathMonstersWeb
+ succeeded in 220ms:
+# Math Monsters Web โ€” Shared Multi-Agent Project Guide
+
+เนเธเธฅเนเธเธตเนเน€เธเนเธเธเธ•เธดเธเธฒเธเธฅเธฒเธเธชเธณเธซเธฃเธฑเธเธ—เธธเธ Agent (**Antigravity**, **Claude Code (`claude`)**, **OpenAI Codex (`codex`)**) เน€เธเธทเนเธญเนเธซเนเน€เธเนเธฒเนเธเนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฃเน€เธเธเธ•เนเนเธฅเธฐเธกเธฒเธ•เธฃเธเธฒเธเนเธญเธเธดเน€เธกเธเธฑเธเธ•เธฃเธเธเธฑเธ 100%
+
+---
+
+## 1. เธ เธฒเธเธฃเธงเธกเนเธเธฃเน€เธเธเธ•เน
+- **เธ•เธณเนเธซเธเนเธเนเธเธฃเน€เธเธเธ•เน:** `c:\Project\MathMonstersWeb` (เนเธขเธเธเธฒเธเนเธเธฃเน€เธเธเธ•เน Roblox เน€เธ”เธดเธกเธ—เธตเน `c:\Project\ROBLOX`)
+- **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
+- **เธเธณเธชเธฑเนเธเธซเธฅเธฑเธ:**
+  - `npm run dev` โ€” เธฃเธฑเธเน€เธเธดเธฃเนเธเน€เธงเธญเธฃเน (port 3001) + Vite dev (port 5173)
+  - `npm run typecheck` โ€” เธ•เธฃเธงเธ TypeScript (`tsc --noEmit`)
+  - `npm run build` โ€” Build frontend เธฅเธ `dist/`
+  - `npm start` โ€” เธฃเธฑเธ Production server เธ—เธตเน `http://localhost:3001`
+
+## 2. เนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฅเนเธชเธณเธเธฑเธ
+- `shared/config.ts` โ€” เธเนเธฒเธเธเธ—เธตเนเน€เธเธก (เน€เธงเธฅเธฒ, เธซเธกเธงเธ”เนเธเธ—เธขเน `+ - ร— รท`, เน€เธเธ“เธ‘เนเน€เธเธฅเธตเนเธขเธเธฃเนเธฒเธ 10/20/30, เธเธฒเธ•เธธ 9 เธเธฒเธ•เธธ)
+- `shared/monsters.ts` โ€” เธฃเธฒเธขเธเธทเนเธญเธกเธญเธเธชเน€เธ•เธญเธฃเน + เธเธฒเธ•เธธ + path เธ เธฒเธ 4 เธฃเนเธฒเธ + เนเธเธฃเนเธเธฅเน `anim_profiles.json` เนเธฅเธฐเธเนเธญเธกเธนเธฅเธกเธฑเธเธเธฃเธเธฒเธ `shared/dragons.json`
+- `shared/spriteSheets.json` โ€” เธ—เธฐเน€เธเธตเธขเธ Sprite Sheet เธซเธฅเธฒเธขเน€เธเธฃเธกเธเธฃเธดเธ (เธชเธฃเนเธฒเธ/เธญเธฑเธเน€เธ”เธ•เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธ”เธข `tools_anim/process_sheet.py`)
+- `server/questionGenerator.ts` โ€” เธชเธธเนเธกเนเธเธ—เธขเนเธเธ“เธดเธ• เธ.3 เธเธฑเนเธ Server (เธซเนเธฒเธกเธชเนเธเน€เธเธฅเธขเนเธ Client)
+- `server/roomManager.ts` โ€” เธเธฑเธ”เธเธฒเธฃเธซเนเธญเธเน€เธฃเธตเธขเธ, เนเธซเธกเธ”เธเธถเธเธเธเน€เธ”เธตเธขเธง (+ เธเธญเธ— 3 เธ•เธฑเธงเธ•เธญเธเธเธฃเธฐเธฅเธญเธ), เธฅเธฒเธเธเธฃเธฐเธฅเธญเธเนเธ•เนเธฃเธฐเธ”เธฑเธ
+- `src/engine/monsterEngine.ts` โ€” เน€เธญเธเธเธดเธเน€เธฃเธเน€เธ”เธญเธฃเนเธกเธญเธเธชเน€เธ•เธญเธฃเน (เน€เธฅเนเธ Sprite Sheet เธเธฃเธดเธเธ–เนเธฒเธกเธต, เธฃเนเธฒเธ 1 เน€เธขเธฅเธฅเธตเนเน€เธ”เนเธเธ”เธถเนเธ, เธฃเนเธฒเธ 2-4 เธ—เธตเนเธขเธฑเธเนเธกเนเธกเธตเน€เธเธฃเธกเธขเธทเธเธเธดเนเธเธซเธฒเธขเนเธเน€เธเธฒเน **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธ**)
+- `src/components/MonsterStage.tsx` & `BattleArenaCanvas.tsx` โ€” เธเธญเนเธชเธ”เธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธฅเธฐเธฅเธฒเธเธเธฃเธฐเธฅเธญเธ 2D
+
+## 3. เธเธ•เธดเธเธฒเนเธญเธเธดเน€เธกเธเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเน (เธชเธณเธเธฑเธเธกเธฒเธ!)
+1. **เธ เธฒเธเธ•เนเธเธเธเธฑเธเธเธงเธฒเธกเธฅเธฐเน€เธญเธตเธขเธ”เธชเธนเธ:** เธญเธขเธนเนเธ—เธตเน `C:\Project\Clipz\MathBattle\ImageTo3D` (เนเธฅเธฐเธ เธฒเธเธ—เธตเนเนเธเนเนเธเน€เธเธกเธญเธขเธนเนเธ—เธตเน `public/assets/monsters/<Name>_Stage<1-4>.png`)
+2. **เธฃเนเธฒเธ 1 (Stage 1 = เน€เธขเธฅเธฅเธตเน):** เนเธเนเนเธญเธเธดเน€เธกเธเธฑเธเน€เธ”เนเธเธ”เธถเนเธเนเธเนเธเนเธ”เนเธ”เน เนเธกเนเธ•เนเธญเธเธงเธฒเธ” Sprite Sheet เน€เธเธดเนเธก
+3. **เธฃเนเธฒเธ 2, 3, 4 (Stage 2โ€“4):** เธ•เนเธญเธเน€เธเนเธ **Sprite Sheet 4 เน€เธเธฃเธกเธเธฃเธดเธ** (เธงเธฒเธ”/เน€เธเธเธเธฒเธเธ เธฒเธเธ•เนเธเธเธเธฑเธเนเธ”เธขเธฃเธฑเธเธฉเธฒเธ”เธตเนเธเธเนเน€เธ”เธดเธก 100%)
+   - เธฃเธนเธเนเธเธเธ”เธดเธเธเนเธญเธเธ•เธฑเธ”: **เธ•เธฒเธฃเธฒเธ 2ร—2 (4 เธเนเธญเธเน€เธ—เนเธฒเธเธฑเธ, 16:9)** เธเธเธเธทเนเธเธชเธตเน€เธเธตเธขเธงเธฅเนเธงเธ `#00FF00` (เธซเธฃเธทเธญเธกเนเธงเธ `#FF00FF` เธ–เนเธฒเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ•เธฑเธงเธเธฑเนเธเธกเธตเธชเธตเน€เธเธตเธขเธงเน€เธขเธญเธฐ เน€เธเนเธ เธเธฒเธ•เธธ `nature`)
+   - เธซเนเธฒเธกเธกเธตเน€เธชเนเธเธ•เธฒเธฃเธฒเธ เธซเนเธฒเธกเธกเธตเธเธฃเธญเธ เธซเนเธฒเธกเธกเธตเธ•เธฑเธงเธญเธฑเธเธฉเธฃ เธซเนเธฒเธกเธกเธตเน€เธเธฒเธเธเธเธทเนเธเธซเธฅเธฑเธ
+   - เธ—เนเธฒเธ—เธฒเธเธ•เนเธญเธเธกเธตเธเธตเธงเธดเธ•เธเธตเธงเธฒเนเธฅเธฐเธ•เธฃเธเธเธฑเธเธชเธฃเธตเธฃเธฐ/เธเธฒเธ•เธธเธเธญเธเธ•เธฑเธงเธเธฑเนเธเน:
+     - เธกเธตเธเธตเธ โ’ เธเธฃเธฐเธเธทเธญเธเธตเธเธเธถเนเธ-เธฅเธเธเธฃเธดเธ
+     - เธกเธตเธซเธฒเธ/เนเธเธเธเธฒ/เธญเธฒเธงเธธเธ โ’ เนเธเธงเนเธเธซเธฒเธ, เธเนเธฒเธงเธเธฒ, เธเธฒเธ”เธญเธฒเธงเธธเธ
+     - เธกเธฑเธเธเธฃ/เธชเธฑเธ•เธงเนเธฃเนเธฒเธข โ’ เธญเนเธฒเธเธฒเธเธเธณเธฃเธฒเธก, เธเนเธเนเธ/เธเนเธเธเธงเธฑเธ/เธเนเธเธเนเธณเนเธเนเธ
+     - เธเธฒเธ•เธธเธ”เธดเธ โ’ เธเธฃเธฐเธ—เธทเธเน€เธ—เนเธฒเธเธทเนเธเนเธ•เธ/เธซเธดเธเธฅเธญเธข
+     - เธเธฒเธ•เธธเธเนเธณ โ’ เธเนเธณเนเธซเธฅเธงเธ/เธเธฅเธทเนเธเธเธฃเธฐเธเธฒเธข
+     - เธเธฒเธ•เธธเธชเธฒเธขเธเนเธฒ โ’ เธเธฃเธฐเธเธฒเธขเนเธเธเนเธฒเนเธฅเธ
+4. **เธซเนเธฒเธกเนเธเน Mesh Warp เธเธดเธ”เธ เธฒเธเธเธดเนเธ** เน€เธเธฃเธฒเธฐเธ—เธณเนเธซเนเธซเธเนเธฒเนเธฅเธฐเธฅเธฒเธขเน€เธชเนเธเน€เธชเธตเธขเธ—เธฃเธ
+
+## 4. Pipeline เธญเธฑเธ•เนเธเธกเธฑเธ•เธด (`tools_anim/`)
+- `tools_anim/animation_specs.json` โ€” เธชเน€เธเธ 4 เน€เธเธฃเธก + Prompt เธชเธณเน€เธฃเนเธเธฃเธนเธเธชเธณเธซเธฃเธฑเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเนเธ•เนเธฅเธฐเธ•เธฑเธง (Stage 2โ€“4)
+- `tools_anim/process_sheet.py` โ€” เธ•เธฑเธ”เธเธทเนเธเธซเธฅเธฑเธเน€เธเธตเธขเธง/เธกเนเธงเธ + เธเธฑเธ”เนเธเธงเนเธซเนเธฅเธณเธ•เธฑเธงเธเธดเนเธ + เนเธเนเธเน€เธเนเธเนเธ–เธเนเธเธงเธเธญเธ 4 เน€เธเธฃเธกเธฅเธ `public/assets/sheets/<Key>.png` + เธฅเธเธ—เธฐเน€เธเธตเธขเธเนเธ `shared/spriteSheets.json`
+- `tools_anim/watch_inbox.py` โ€” เน€เธเนเธฒเนเธเธฅเน€เธ”เธญเธฃเน `tools_anim/inbox/` เน€เธกเธทเนเธญเธกเธตเนเธเธฅเน `<Name>_Stage<N>.png` เธซเธฃเธทเธญ `.jpg` เน€เธเนเธฒเธกเธฒ เธเธฐเธฃเธฑเธ `process_sheet.py` เนเธซเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเนเธฅเนเธงเธขเนเธฒเธขเธ•เนเธเธเธเธฑเธเนเธ `tools_anim/done/`
+- `tools_anim/gen_sheet_api.py` โ€” เธขเธดเธเน€เธเธ Sprite Sheet เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธเนเธฒเธ `GEMINI_API_KEY` เธซเธฃเธทเธญ `OPENAI_API_KEY` (เธญเนเธฒเธเธเธฒเธ `.env`) เนเธฅเนเธงเธชเนเธเน€เธเนเธฒ `process_sheet.py` เธเธเนเธเธเธณเธชเธฑเนเธเน€เธ”เธตเธขเธง
+- `tools_anim/pack_dragon_atlas.py` โ€” เนเธขเธเธ เธฒเธเธกเธฑเธเธเธฃเธเธฒเธเนเธญเธ•เธฅเธฒเธช ImageGen เนเธเธฃเนเธเนเธช 4ร—4 (เนเธ–เธงเธฅเธฐเธซเธเธถเนเธเธฃเนเธฒเธ) เนเธฅเนเธงเนเธเนเธเนเธญเธเธดเน€เธกเธเธฑเธ 4 เน€เธเธฃเธก (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) เธเธฃเธญเธกเธเนเธเธฑเธเธ เธฒเธเธญเนเธฒเธเธญเธดเธเธญเธขเธนเนเนเธ `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` โ€” เน€เธเนเธเธชเธ–เธฒเธเธฐ Sprite Sheet เธเธญเธเธกเธญเธเธชเน€เธ•เธญเธฃเนเธ—เธธเธเธฃเนเธฒเธเธ—เธตเนเธกเธตเนเธญเธเธดเน€เธกเธเธฑเธ (`python tools_anim/status.py`)
+
+## 5. เธเธ•เธดเธเธฒเธเธฃเธฐเธซเธขเธฑเธ” token (เนเธเนเธ—เธธเธเธเธฃเธฑเนเธเธ—เธตเนเธกเธตเธเธฒเธเนเธซเธกเน เธ–เนเธฒเธเธนเนเนเธเนเธชเธฑเนเธ)
+- เธเนเธญเธเน€เธฃเธดเนเธกเธเธฒเธเนเธซเธกเน: archive session เธ—เธตเธก BA / dev / test เธเธญเธเธเธฒเธเน€เธเนเธฒ (เธซเธฃเธทเธญเธชเธฑเนเธ /compact) เนเธฅเนเธงเน€เธเธดเธ”เธเธธเธ”เนเธซเธกเน เนเธกเนเนเธเนเนเธเธ—เน€เธเนเธฒเธ•เนเธญ
+- เธ—เธตเธก = sub session เนเธขเธ: `ba` (เธงเธดเน€เธเธฃเธฒเธฐเธซเน) -> `dev` (เน€เธเธตเธขเธเนเธเนเธ”) -> `test` (เน€เธ—เธชเนเธเน€เธเธฃเธฒเธงเนเน€เธเธญเธฃเน) เนเธเน haiku, effort medium, `use_worktree: false`
+- เธ—เธณเธ•เนเธญเน€เธเธทเนเธญเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด เนเธกเนเธ•เนเธญเธเธ–เธฒเธกเธฃเธฐเธซเธงเนเธฒเธเธเธฑเนเธ: เน€เธเธดเธ” ba/dev/test เนเธซเนเธเธฃเธเธ•เธฑเนเธเนเธ•เนเธฃเธญเธเธ—เธตเนเธเธนเนเนเธเนเธชเธฑเนเธ (เธ•เธฑเธงเธ—เธตเนเธขเธฑเธเนเธกเนเธ–เธถเธเธเธดเธงเนเธซเนเธฃเธญเธเนเธญเธเธงเธฒเธก) เนเธฅเนเธงเธชเนเธเธเธฒเธเธ•เนเธญเธ”เนเธงเธข SendMessage เน€เธเธฃเธฒเธฐเนเธญเธเนเธกเนเนเธซเนเน€เธเธดเธ” session เนเธซเธกเนเธเธฒเธเธฃเธญเธเธ—เธตเนเธฃเธฐเธเธเธเธฅเธธเธ
+- test เน€เธเธญเธ—เธตเนเธเธดเธ” -> เธชเนเธเธเธฅเธฑเธ dev เนเธเนเนเธฅเนเธงเน€เธ—เธชเธเนเธณ; test เน€เธเธญเธ—เธตเนเนเธกเนเธเธฑเธ”เน€เธเธ -> เธชเนเธเธเธฅเธฑเธ BA เธงเธดเน€เธเธฃเธฒเธฐเธซเนเนเธซเธกเน
+- brief เนเธซเนเธชเธฑเนเธ เธฃเธฐเธเธธเนเธเธฅเน + เน€เธเธ“เธ‘เนเธงเนเธฒเน€เธชเธฃเนเธ เนเธกเนเน€เธฅเนเธฒเธเธฃเธฐเธงเธฑเธ•เธดเธขเธฒเธง; เธซเนเธฒเธก commit/deploy เธ–เนเธฒเธเธนเนเนเธเนเนเธกเนเธชเธฑเนเธ
+- เนเธเธฅเนเธ—เธตเน session เธญเธทเนเธเนเธเนเธเนเธฒเธเธญเธขเธนเน เธซเนเธฒเธก revert/commit เธฃเธงเธก
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Content -Raw -Encoding UTF8 CLAUDE.md; Get-Content -Raw -Encoding UTF8 docs/idle-anim-contract.md' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw tools_anim/cut_fight_sheet.py; rg -n 'poses/|640|poseBounds' src/games/fight/fightConfig.ts; python -c 'import PIL; print(PIL.__version__)'" in C:\Project\MathMonstersWeb
+ succeeded in 318ms:
+# Math Monsters Web — Shared Multi-Agent Project Guide
+
+ไฟล์นี้เป็นกติกากลางสำหรับทุก Agent (**Antigravity**, **Claude Code (`claude`)**, **OpenAI Codex (`codex`)**) เพื่อให้เข้าใจโครงสร้างโปรเจกต์และมาตรฐานแอนิเมชันตรงกัน 100%
+
+---
+
+## 1. ภาพรวมโปรเจกต์
+- **ตำแหน่งโปรเจกต์:** `c:\Project\MathMonstersWeb` (แยกจากโปรเจกต์ Roblox เดิมที่ `c:\Project\ROBLOX`)
+- **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
+- **คำสั่งหลัก:**
+  - `npm run dev` — รันเซิร์ฟเวอร์ (port 3001) + Vite dev (port 5173)
+  - `npm run typecheck` — ตรวจ TypeScript (`tsc --noEmit`)
+  - `npm run build` — Build frontend ลง `dist/`
+  - `npm start` — รัน Production server ที่ `http://localhost:3001`
+
+## 2. โครงสร้างไฟล์สำคัญ
+- `shared/config.ts` — ค่าคงที่เกม (เวลา, หมวดโจทย์ `+ - × ÷`, เกณฑ์เปลี่ยนร่าง 10/20/30, ธาตุ 9 ธาตุ)
+- `shared/monsters.ts` — รายชื่อมอนสเตอร์ + ธาตุ + path ภาพ 4 ร่าง + โปรไฟล์ `anim_profiles.json` และข้อมูลมังกรจาก `shared/dragons.json`
+- `shared/spriteSheets.json` — ทะเบียน Sprite Sheet หลายเฟรมจริง (สร้าง/อัปเดตอัตโนมัติโดย `tools_anim/process_sheet.py`)
+- `server/questionGenerator.ts` — สุ่มโจทย์คณิต ป.3 ฝั่ง Server (ห้ามส่งเฉลยไป Client)
+- `server/roomManager.ts` — จัดการห้องเรียน, โหมดฝึกคนเดียว (+ บอท 3 ตัวตอนประลอง), ลานประลองไต่ระดับ
+- `src/engine/monsterEngine.ts` — เอนจินเรนเดอร์มอนสเตอร์ (เล่น Sprite Sheet จริงถ้ามี, ร่าง 1 เยลลี่เด้งดึ๋ง, ร่าง 2-4 ที่ยังไม่มีเฟรมยืนนิ่งหายใจเบาๆ **ห้ามใช้ Mesh Warp บิดภาพ**)
+- `src/components/MonsterStage.tsx` & `BattleArenaCanvas.tsx` — จอแสดงมอนสเตอร์และลานประลอง 2D
+
+## 3. กติกาแอนิเมชันมอนสเตอร์ (สำคัญมาก!)
+1. **ภาพต้นฉบับความละเอียดสูง:** อยู่ที่ `C:\Project\Clipz\MathBattle\ImageTo3D` (และภาพที่ใช้ในเกมอยู่ที่ `public/assets/monsters/<Name>_Stage<1-4>.png`)
+2. **ร่าง 1 (Stage 1 = เยลลี่):** ใช้แอนิเมชันเด้งดึ๋งในโค้ดได้ ไม่ต้องวาด Sprite Sheet เพิ่ม
+3. **ร่าง 2, 3, 4 (Stage 2–4):** ต้องเป็น **Sprite Sheet 4 เฟรมจริง** (วาด/เจนจากภาพต้นฉบับโดยรักษาดีไซน์เดิม 100%)
+   - รูปแบบดิบก่อนตัด: **ตาราง 2×2 (4 ช่องเท่ากัน, 16:9)** บนพื้นสีเขียวล้วน `#00FF00` (หรือม่วง `#FF00FF` ถ้ามอนสเตอร์ตัวนั้นมีสีเขียวเยอะ เช่น ธาตุ `nature`)
+   - ห้ามมีเส้นตาราง ห้ามมีกรอบ ห้ามมีตัวอักษร ห้ามมีเงาบนพื้นหลัง
+   - ท่าทางต้องมีชีวิตชีวาและตรงกับสรีระ/ธาตุของตัวนั้นๆ:
+     - มีปีก → กระพือปีกขึ้น-ลงจริง
+     - มีหาง/แขนขา/อาวุธ → แกว่งหาง, ก้าวขา, ฟาดอาวุธ
+     - มังกร/สัตว์ร้าย → อ้าปากคำราม, พ่นไฟ/พ่นควัน/พ่นน้ำแข็ง
+     - ธาตุดิน → กระทืบเท้าพื้นแตก/หินลอย
+     - ธาตุน้ำ → น้ำไหลวน/คลื่นกระจาย
+     - ธาตุสายฟ้า → ประกายไฟฟ้าแลบ
+4. **ห้ามใช้ Mesh Warp บิดภาพนิ่ง** เพราะทำให้หน้าและลายเส้นเสียทรง
+
+## 4. Pipeline อัตโนมัติ (`tools_anim/`)
+- `tools_anim/animation_specs.json` — สเปก 4 เฟรม + Prompt สำเร็จรูปสำหรับมอนสเตอร์แต่ละตัว (Stage 2–4)
+- `tools_anim/process_sheet.py` — ตัดพื้นหลังเขียว/ม่วง + จัดแนวให้ลำตัวนิ่ง + แพ็กเป็นแถบแนวนอน 4 เฟรมลง `public/assets/sheets/<Key>.png` + ลงทะเบียนใน `shared/spriteSheets.json`
+- `tools_anim/watch_inbox.py` — เฝ้าโฟลเดอร์ `tools_anim/inbox/` เมื่อมีไฟล์ `<Name>_Stage<N>.png` หรือ `.jpg` เข้ามา จะรัน `process_sheet.py` ให้อัตโนมัติแล้วย้ายต้นฉบับไป `tools_anim/done/`
+- `tools_anim/gen_sheet_api.py` — ยิงเจน Sprite Sheet อัตโนมัติผ่าน `GEMINI_API_KEY` หรือ `OPENAI_API_KEY` (อ่านจาก `.env`) แล้วส่งเข้า `process_sheet.py` จบในคำสั่งเดียว
+- `tools_anim/pack_dragon_atlas.py` — แยกภาพมังกรจากแอตลาส ImageGen โปร่งใส 4×4 (แถวละหนึ่งร่าง) แล้วแพ็กแอนิเมชัน 4 เฟรม (`python tools_anim/pack_dragon_atlas.py <Name> <atlas.png>`) พรอมป์กับภาพอ้างอิงอยู่ใน `tools_anim/dragon_art_prompts.json`
+- `tools_anim/status.py` — เช็กสถานะ Sprite Sheet ของมอนสเตอร์ทุกร่างที่มีแอนิเมชัน (`python tools_anim/status.py`)
+
+## 5. กติกาประหยัด token (ใช้ทุกครั้งที่มีงานใหม่ ถ้าผู้ใช้สั่ง)
+- ก่อนเริ่มงานใหม่: archive session ทีม BA / dev / test ของงานเก่า (หรือสั่ง /compact) แล้วเปิดชุดใหม่ ไม่ใช้แชทเก่าต่อ
+- ทีม = sub session แยก: `ba` (วิเคราะห์) -> `dev` (เขียนโค้ด) -> `test` (เทสในเบราว์เซอร์) ใช้ haiku, effort medium, `use_worktree: false`
+- ทำต่อเนื่องอัตโนมัติ ไม่ต้องถามระหว่างขั้น: เปิด ba/dev/test ให้ครบตั้งแต่รอบที่ผู้ใช้สั่ง (ตัวที่ยังไม่ถึงคิวให้รอข้อความ) แล้วส่งงานต่อด้วย SendMessage เพราะแอปไม่ให้เปิด session ใหม่จากรอบที่ระบบปลุก
+- test เจอที่ผิด -> ส่งกลับ dev แก้แล้วเทสซ้ำ; test เจอที่ไม่ชัดเจน -> ส่งกลับ BA วิเคราะห์ใหม่
+- brief ให้สั้น ระบุไฟล์ + เกณฑ์ว่าเสร็จ ไม่เล่าประวัติยาว; ห้าม commit/deploy ถ้าผู้ใช้ไม่สั่ง
+- ไฟล์ที่ session อื่นแก้ค้างอยู่ ห้าม revert/commit รวม
+
+# งานท่ายืนขยับ (idle) เกมศึกโจทย์รัตติกาล
+
+ปัญหา: ตัวละครตอนยืนเป็นภาพนิ่งภาพเดียว
+
+## สัญญาภาพ
+- `public/assets/fighters/idle/<id>.webp` 2560x640 โปร่งใส, 4 เฟรมวนลูป, หันขวา, ครบ 30 id (`fightConfig.ts`)
+- แต่ละช่อง 640x640 อยู่ในพิกัดเดียวกับช่อง idle ของ `poses/<id>.webp` (สเกลเดียว เท้าตำแหน่งเดิม)
+  เกมจึงใช้ `bodyX`/`headY`/`footY` ของ idle เดิมได้ แต่วาด **ทั้งช่อง** (ปีก/ผ้าคลุมที่ขยับเกินกรอบ crop เดิมจะไม่โดนตัด)
+- ไฟล์ไหนยังไม่มีหรือโหลดไม่ได้ ใช้ท่า idle เดิม (ภาพนิ่ง) ห้ามพัง
+
+## กติกาทุกคน
+- แก้เฉพาะไฟล์ในขอบเขตของตัวเอง ห้าม commit / push / ติดตั้ง package
+- `src/games/mathmonsters/LocalDuel.tsx` และ docs เก่าเป็นงานค้างของคนอื่น ห้ามแตะ
+- ห้าม Mesh Warp บิดภาพ
+- จบแล้วตอบสั้นๆ: ไฟล์ที่แก้, ผลตรวจ, ที่ยังไม่ได้ตรวจ
+
+## dev1 — ตัดชีต (codex) : `tools_anim/cut_fight_sheet.py`
+เพิ่ม `python tools_anim/cut_fight_sheet.py idle <id> <raw>` (raw = ชีต 2x2 พื้นเขียว/ม่วง ใช้ `quadrants`/`key_out`/`bbox` เดิม)
+- สเกลเดียวทั้ง 4 เฟรม: ความสูง bbox เฟรมแรก = ความสูง bbox ของช่อง idle ใน `poses/<id>.webp`
+- วางขอบล่างตรงกับของช่อง idle เดิม และจัดแนวนอนด้วยจุดกลางของแถบเท้า (ล่างสุด 12% ของ bbox) ของแต่ละเฟรมให้ตรงกับช่อง idle เดิม
+- เฟรมที่กว้าง/สูงเกินช่อง ให้ย่อทั้ง 4 เฟรมด้วยตัวคูณเดียวกันเท่าที่จำเป็น
+- มีตัวตรวจเล็กๆ (assert) ด้วยภาพสังเคราะห์
+
+## dev2 — ในเกม (codex) : `src/games/fight/` (ยกเว้น fightConfig)
+- โหลด `idle/<id>.webp` และวนเฟรมเมื่อ pose เป็น `idle` (ราว 180-220ms ต่อเฟรม, สองฝั่งไม่พร้อมกัน ใช้เวลา `now` ที่ส่งเข้า `drawFighter`)
+- เช็กว่าทุกจอที่วาด idle ส่งเวลาที่เดินจริง: ลานประลอง (`FightArena.tsx`), จอเลือกตัว (`FightDisplay.tsx`), จอเทียบขนาด (`FighterLineup.tsx`) ให้ขยับทุกจอ (เพิ่ม rAF เท่าที่ต้องใช้)
+- การรอโหลดภาพก่อนเริ่มศึกต้องไม่ค้างถ้าไฟล์ idle ยังไม่มี
+- `npm run typecheck` และ `npm run build` ผ่าน
+
+## dev3 — ภาพอ้างอิงและ prompt (antigravity) : `tools_anim/idle_refs/`, `tools_anim/idle_prompts.json`
+- ตัดช่อง idle (ช่องแรก) ของ `public/assets/fighters/poses/<id>.webp` วางบนพื้นขาว บันทึก `tools_anim/idle_refs/<id>.png` (เขียนสคริปต์ Python สั้นๆ ใน `tools_anim/`)
+- `tools_anim/idle_prompts.json` = `{ "<id>": "<prompt อังกฤษ>" }` ครบ 30 ตัว ดูภาพอ้างอิงจริงก่อนเขียน
+- prompt ทุกตัว: คงดีไซน์/สี/สไตล์ 100%; 2x2 sheet สี่ช่องเท่ากัน ไม่มีเส้น ตัวอักษร เงา; พื้น #00FF00 (ตัวที่มีสีเขียวใช้ #FF00FF); เต็มตัว หันขวา สเกลและตำแหน่งเท้าเท่ากันทุกช่อง; เป็นลูป idle ที่ **เห็นการขยับชัดแม้ย่อเล็ก** แต่ไม่เปลี่ยนท่ายืน แล้วบรรยายการขยับเฉพาะของตัวนั้นรายเฟรม (หายใจ ตัวยุบ-ยืด, ผ้าคลุม/ผมพลิ้ว, ปีกกระพือ, หางแกว่ง, อาวุธ/เปลวไฟ/ออร่าไหว)
+
+
+ succeeded in 402ms:
+"""เธ•เธฑเธ”เธเธตเธ• 2x2 เธเธฒเธ Gemini เน€เธเนเธเนเธ–เธ 4 เธเนเธญเธเธเธญเธเน€เธเธกเธ•เนเธญเธชเธนเน
+
+python tools_anim/cut_fight_sheet.py poses <id> <raw>          # เธเธทเนเธเน€เธเธตเธขเธง/เธกเนเธงเธ -> poses/<id>.webp (idle, attack, skill, hurt)
+python tools_anim/cut_fight_sheet.py fx <id> <raw>             # เธเธทเนเธเธ”เธณ -> fx/<id>.jpg (basic, skill, ultimate, impact)
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).parent))
+from process_sheet import remove_chroma_bg  # noqa: E402
+
+OUT = Path(__file__).parent.parent / 'public' / 'assets' / 'fighters'
+CELL = {'poses': 640, 'fx': 512}
+
+
+def quadrants(im):
+    w, h = im.width // 2, im.height // 2
+    inset = max(4, w // 100)  # เธเธฑเธเน€เธชเนเธเนเธเนเธเธเนเธญเธเธ—เธตเน Gemini เธเธญเธเธงเธฒเธ”
+    return [im.crop((x * w + inset, y * h + inset, (x + 1) * w - inset, (y + 1) * h - inset)) for y in (0, 1) for x in (0, 1)]
+
+
+def key_out(cell):
+    r, g, b = cell.convert('RGB').getpixel((3, 3))
+    key = 'magenta' if r > 150 and b > 150 and g < 120 else 'green'
+    im = remove_chroma_bg(cell, key).convert('RGBA')
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            if key == 'green' and g > max(r, b) + 10:
+                px[x, y] = (r, max(r, b), b, a)
+            if key == 'magenta' and min(r, b) > g + 40:
+                px[x, y] = (g + 10, g, g + 10, a)
+    return im
+
+
+def bbox(im):
+    return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+
+
+def main(kind, fighter, raw):
+    size = CELL[kind]
+    cells = quadrants(Image.open(raw))
+    strip = Image.new('RGBA' if kind == 'poses' else 'RGB', (size * 4, size))
+    if kind == 'poses':
+        cut = [key_out(c) for c in cells]
+        cut = [c.crop(bbox(c)) for c in cut]
+        # เธชเน€เธเธฅเน€เธ”เธตเธขเธงเธเธฑเธเธ—เธฑเนเธ 4 เธ—เนเธฒ เธ•เธฑเธงเธเธฐเนเธกเนเธขเธทเธ”เธซเธ”เธ•เธญเธเธชเธฅเธฑเธเน€เธเธฃเธก
+        k = min(min(size / c.width, size / c.height) for c in cut)
+        for i, c in enumerate(cut):
+            c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+            strip.paste(c, (i * size + (size - c.width) // 2, size - c.height))
+    else:
+        for i, c in enumerate(cells):
+            # เธเธทเนเธเน€เธเธทเธญเธเธ”เธณ -> เธ”เธณเธชเธเธดเธ— เน€เธเธฃเธฒเธฐเน€เธเธกเธงเธฒเธ”เนเธเธเธเธงเธเนเธชเธ (lighter)
+            c = c.convert('RGB').point(lambda v: 0 if v < 20 else v)
+            c.thumbnail((size, size), Image.LANCZOS)
+            # เนเธฅเนเธเธญเธเนเธซเนเธเธฒเธเน€เธเนเธเธ”เธณ เธเธฑเธเน€เธซเนเธเธเธฃเธญเธเธชเธตเนเน€เธซเธฅเธตเนเธขเธกเน€เธงเธฅเธฒเธ เธฒเธเธฅเนเธเธเนเธญเธ
+            m = Image.new('L', c.size, 0)
+            e = c.width // 12
+            ImageDraw.Draw(m).rectangle((e, e, c.width - e, c.height - e), fill=255)
+            c = ImageChops.multiply(c, m.filter(ImageFilter.GaussianBlur(e / 2)).convert('RGB'))
+            strip.paste(c, (i * size + (size - c.width) // 2, (size - c.height) // 2))
+    out = OUT / kind / f'{fighter}.{"webp" if kind == "poses" else "jpg"}'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    strip.save(out, **({'quality': 86} if kind == 'poses' else {'quality': 88}))
+    print(out)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])
+
+13.0.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg --files tools_anim/fight_raw docs/idle public/assets/fighters/poses | Select-Object -First 75; rg -n 'def remove_chroma_bg|def main|import ' tools_anim/process_sheet.py" in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'self.test|--self-test|assert ' tools_anim -g '*.py' | Select-Object -First 35; git ls-files tools_anim/cut_fight_sheet.py" in C:\Project\MathMonstersWeb
+ succeeded in 350ms:
+public/assets/fighters/poses\wraith-samurai.webp
+public/assets/fighters/poses\wolf-of-night.webp
+public/assets/fighters/poses\vampire-prince.webp
+public/assets/fighters/poses\twin-fang-assassin.webp
+public/assets/fighters/poses\thunder-lord.webp
+public/assets/fighters/poses\storm-ranger.webp
+public/assets/fighters/poses\star-seer.webp
+public/assets/fighters/poses\spider-queen.webp
+public/assets/fighters/poses\shadowless-ninja.webp
+public/assets/fighters/poses\shadow-summoner.webp
+public/assets/fighters/poses\poison-brewer.webp
+public/assets/fighters/poses\night-reaper.webp
+public/assets/fighters/poses\night-healer.webp
+public/assets/fighters/poses\moon-blade.webp
+public/assets/fighters/poses\lava-fiend.webp
+public/assets/fighters/poses\knight-of-night.webp
+public/assets/fighters/poses\ice-queen.webp
+public/assets/fighters/poses\hollow-knight.webp
+public/assets/fighters/poses\hell-mage.webp
+public/assets/fighters/poses\ghost-ship-captain.webp
+public/assets/fighters/poses\dragon-king-black.webp
+public/assets/fighters/poses\demon-hunter.webp
+public/assets/fighters/poses\death-poet.webp
+public/assets/fighters/poses\dark-phoenix.webp
+public/assets/fighters/poses\crimson-warrior.webp
+public/assets/fighters/poses\bone-king.webp
+public/assets/fighters/poses\blood-moon-werewolf.webp
+public/assets/fighters/poses\black-crow-gunner.webp
+public/assets/fighters/poses\beast-tamer.webp
+public/assets/fighters/poses\abyss-lord.webp
+tools_anim/fight_raw\bg3.jpeg
+tools_anim/fight_raw\beast-tamer_poses.jpeg
+tools_anim/fight_raw\abyss-lord_poses.jpeg
+tools_anim/fight_raw\bg2.jpeg
+tools_anim/fight_raw\abyss-lord_fx.jpeg
+tools_anim/fight_raw\bg1.jpeg
+tools_anim/fight_raw\bg7.jpeg
+tools_anim/fight_raw\black-crow-gunner_poses.jpeg
+tools_anim/fight_raw\bg6.jpeg
+tools_anim/fight_raw\black-crow-gunner_fx.jpeg
+tools_anim/fight_raw\bg5.jpeg
+tools_anim/fight_raw\bg4.jpeg
+tools_anim/fight_raw\blood-moon-werewolf_poses.jpeg
+tools_anim/fight_raw\blood-moon-werewolf_fx.jpeg
+tools_anim/fight_raw\bone-king_fx.jpeg
+docs/idle\dev3.log
+docs/idle\dev2.md
+docs/idle\dev2.log
+docs/idle\dev1.md
+docs/idle\dev1.log
+tools_anim/fight_raw\fx_demon-hunter.jpeg
+tools_anim/fight_raw\fx_dark-phoenix.jpeg
+tools_anim/fight_raw\fx_beast-tamer.jpeg
+tools_anim/fight_raw\dragon-king-black_poses.jpeg
+tools_anim/fight_raw\dragon-king-black_fx.jpeg
+tools_anim/fight_raw\demon-hunter_poses.jpeg
+tools_anim/fight_raw\death-poet_poses.jpeg
+tools_anim/fight_raw\death-poet_fx.jpeg
+tools_anim/fight_raw\dark-phoenix_poses.jpeg
+tools_anim/fight_raw\crimson-warrior_poses.jpeg
+tools_anim/fight_raw\crimson-warrior_fx.jpeg
+tools_anim/fight_raw\bone-king_poses.jpeg
+tools_anim/fight_raw\hollow-knight_fx.jpeg
+tools_anim/fight_raw\hell-mage_poses.jpeg
+tools_anim/fight_raw\hell-mage_fx.jpeg
+tools_anim/fight_raw\ghost-ship-captain_poses.jpeg
+tools_anim/fight_raw\fx_star-seer.jpeg
+tools_anim/fight_raw\fx_spider-queen.jpeg
+tools_anim/fight_raw\fx_poison-brewer.jpeg
+tools_anim/fight_raw\fx_night-healer.jpeg
+tools_anim/fight_raw\fx_ghost-ship-captain.jpeg
+tools_anim/fight_raw\knight-of-night_poses.jpeg
+tools_anim/fight_raw\knight-of-night_fx.jpeg
+tools_anim/fight_raw\ice-queen_poses.jpeg
+tools_anim/fight_raw\ice-queen_fx.jpeg
+8:import argparse
+9:import json
+10:from collections import deque
+11:from pathlib import Path
+12:from PIL import Image
+56:def remove_chroma_bg(img: Image.Image, key_mode: str = "green", flood_fill: bool = False) -> Image.Image:
+
+ succeeded in 354ms:
+tools_anim/cut_fight_sheet.py
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Content -Raw -Encoding UTF8 docs/idle/dev1.md; rg --files tools_anim/fight_raw | rg idle; rg -n '640|poseBounds' src/games/fight | Select-Object -First 20" in C:\Project\MathMonstersWeb
+ exited 1 in 419ms:
+src/games/fight\fighterFraming.ts:5:export const POSE_CELL = 640;
+src/games/fight\fighterFraming.ts:9:// Source pixel coordinates in each 640?640 pose cell, ordered idle, attack, skill, hurt.
+src/games/fight\fighterFraming.ts:16:    [5, 26, 634, 640, 301, 192, 640], [0, 90, 640, 640, 301, 198, 640],
+src/games/fight\fighterFraming.ts:17:    [28, 23, 611, 640, 294, 179, 640], [17, 41, 623, 640, 288, 179, 640],
+src/games/fight\fighterFraming.ts:20:    [8, 1, 631, 640, 218, 38, 640], [8, 42, 631, 640, 237, 64, 640],
+src/games/fight\fighterFraming.ts:21:    [21, 1, 619, 640, 224, 45, 640], [14, 0, 626, 640, 198, 58, 640],
+src/games/fight\fighterFraming.ts:24:    [0, 0, 640, 640, 256, 83, 640], [0, 1, 640, 640, 256, 83, 640],
+src/games/fight\fighterFraming.ts:25:    [0, 8, 640, 640, 262, 90, 640], [77, 69, 563, 640, 294, 77, 640],
+src/games/fight\fighterFraming.ts:28:    [32, 4, 607, 640, 307, 38, 640], [0, 64, 640, 640, 326, 96, 640],
+src/games/fight\fighterFraming.ts:29:    [43, 11, 596, 640, 314, 51, 640], [32, 30, 608, 640, 301, 58, 640],
+src/games/fight\fighterFraming.ts:32:    [29, 58, 611, 640, 307, 109, 640], [8, 103, 632, 640, 326, 141, 640],
+src/games/fight\fighterFraming.ts:33:    [37, 0, 603, 640, 307, 102, 640], [54, 18, 586, 640, 294, 90, 640],
+src/games/fight\fighterFraming.ts:36:    [4, 11, 636, 640, 256, 90, 640], [0, 78, 640, 640, 294, 160, 640],
+src/games/fight\fighterFraming.ts:37:    [10, 27, 630, 640, 262, 109, 640], [25, 39, 615, 640, 256, 83, 640],
+src/games/fight\fighterFraming.ts:40:    [56, 62, 584, 640, 378, 122, 640], [4, 18, 635, 640, 320, 230, 640],
+src/games/fight\fighterFraming.ts:41:    [3, 0, 637, 640, 339, 115, 621], [16, 45, 623, 640, 301, 102, 640],
+src/games/fight\fighterFraming.ts:44:    [19, 1, 621, 640, 237, 6, 640], [16, 2, 623, 640, 243, 6, 640],
+src/games/fight\fighterFraming.ts:45:    [20, 0, 618, 640, 243, 6, 640], [82, 36, 558, 640, 275, 38, 640],
+src/games/fight\fighterFraming.ts:48:    [0, 19, 640, 640, 320, 19, 640], [5, 62, 635, 640, 307, 64, 640],
+src/games/fight\fighterFraming.ts:49:    [0, 20, 640, 640, 314, 20, 640], [64, 42, 575, 640, 282, 45, 640],
+
+codex
+สคริปต์เดิมมีตัวตัดชีตและลบพื้นเขียวกับพื้นม่วงอยู่แล้ว ผมจะใช้ส่วนนี้กับโหมด `idle` แล้วเพิ่มการจัดแนวเท้าตามภาพเดิมและการตรวจด้วยภาพสังเคราะห์ครับ
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\tools_anim\cut_fight_sheet.py
+diff --git a/tools_anim/cut_fight_sheet.py b/tools_anim/cut_fight_sheet.py
+index 7e595a2bcb3b83589c2ded6cf734d101de8a9632..8339563717a2cf83d550508060c4e2c20f577712
+--- a/tools_anim/cut_fight_sheet.py
++++ b/tools_anim/cut_fight_sheet.py
+@@ -1,7 +1,9 @@
+ """ตัดชีต 2x2 จาก Gemini เป็นแถบ 4 ช่องของเกมต่อสู้
+ 
+ python tools_anim/cut_fight_sheet.py poses <id> <raw>          # พื้นเขียว/ม่วง -> poses/<id>.webp (idle, attack, skill, hurt)
++python tools_anim/cut_fight_sheet.py idle <id> <raw>           # พื้นเขียว/ม่วง -> idle/<id>.webp (4 loop frames)
+ python tools_anim/cut_fight_sheet.py fx <id> <raw>             # พื้นดำ -> fx/<id>.jpg (basic, skill, ultimate, impact)
++python tools_anim/cut_fight_sheet.py --self-test               # ตรวจการจัดแนว idle ด้วยภาพสังเคราะห์
+ """
+ import sys
+ from pathlib import Path
+@@ -12,7 +14,7 @@
+ from process_sheet import remove_chroma_bg  # noqa: E402
+ 
+ OUT = Path(__file__).parent.parent / 'public' / 'assets' / 'fighters'
+-CELL = {'poses': 640, 'fx': 512}
++CELL = {'poses': 640, 'idle': 640, 'fx': 512}
+ 
+ 
+ def quadrants(im):
+@@ -42,11 +44,107 @@
+     return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+ 
+ 
++def foot_center(im, bounds):
++    left, top, right, bottom = bounds
++    band_height = max(1, round((bottom - top) * 0.12))
++    feet = bbox(im.crop((left, bottom - band_height, right, bottom)))
++    return left + (feet[0] + feet[2]) / 2
++
++
++def idle_strip(cells, reference):
++    ref_bounds = bbox(reference)
++    if ref_bounds is None:
++        raise ValueError('The reference idle pose is empty')
++    size = reference.width
++    foot_x = foot_center(reference, ref_bounds)
++    bottom = ref_bounds[3]
++    frames = []
++    for i, cell in enumerate(cells):
++        frame = key_out(cell)
++        bounds = bbox(frame)
++        if bounds is None:
++            raise ValueError(f'Idle frame {i + 1} is empty after chroma keying')
++        frames.append(frame.crop(bounds))
++
++    scale = (bottom - ref_bounds[1]) / frames[0].height
++    # With the feet fixed, left, right and top each have a different amount of room.
++    for frame in frames:
++        center = foot_center(frame, (0, 0, frame.width, frame.height))
++        scale = min(scale, foot_x / center, (size - foot_x) / (frame.width - center), bottom / frame.height)
++
++    # Recheck the rasterized foot bands: rounding and resampling can shift the anchor.
++    scale_step = 1 / max(max(frame.size) for frame in frames)
++    while scale > 0:
++        placed = []
++        for frame in frames:
++            resized = frame.resize(tuple(max(1, round(length * scale)) for length in frame.size), Image.LANCZOS)
++            bounds = bbox(resized)
++            if bounds is None:
++                raise ValueError('An idle frame disappeared while scaling to fit the reference feet')
++            x = round(foot_x - foot_center(resized, bounds)) + bounds[0]
++            cropped = resized.crop(bounds)
++            y = bottom - cropped.height
++            if x < 0 or x + cropped.width > size or y < 0:
++                break
++            placed.append((cropped, x, y))
++        if len(placed) == len(frames):
++            strip = Image.new('RGBA', (size * 4, size))
++            for i, (frame, x, y) in enumerate(placed):
++                strip.paste(frame, (i * size + x, y))
++            return strip
++        scale -= scale_step
++    raise ValueError('The idle frames cannot fit at the reference foot position')
++
++
++def check_idle():
++    size = 160
++    reference = Image.new('RGBA', (size, size))
++    draw = ImageDraw.Draw(reference)
++    draw.rectangle((40, 40, 79, 109), fill='white')
++    draw.rectangle((52, 110, 67, 119), fill='white')
++
++    raw = Image.new('RGB', (240, 240), '#00ff00')
++    for i, top in enumerate((20, 24, 20, 20)):
++        x, y = i % 2 * 120, i // 2 * 120
++        draw = ImageDraw.Draw(raw)
++        if i % 2:
++            draw.rectangle((x, y, x + 119, y + 119), fill='#ff00ff')
++        draw.rectangle((x + 18, y + top, x + 37, y + 51), fill='white')
++        draw.rectangle((x + 24, y + 52, x + 31, y + 59), fill='white')
++
++    for wide in (False, True):
++        if wide:
++            ImageDraw.Draw(raw).rectangle((158, 145, 232, 155), fill='white')
++        strip = idle_strip(quadrants(raw), reference)
++        assert strip.mode == 'RGBA' and strip.size == (size * 4, size)
++        bounds = []
++        for i in range(4):
++            frame = strip.crop((size * i, 0, size * (i + 1), size))
++            box = bbox(frame)
++            assert box is not None and box[3] == 120
++            assert abs(foot_center(frame, box) - 60) <= 0.5
++            bounds.append(box)
++        heights = [box[3] - box[1] for box in bounds]
++        if wide:
++            assert 0 < heights[1] < heights[0] < 80
++            assert heights[0] == heights[2] == heights[3]
++            assert abs(heights[1] - heights[0] * 36 / 40) <= 1
++            assert size - 2 <= bounds[3][2] <= size
++        else:
++            assert heights == [80, 72, 80, 80]
++    print('Idle sheet self-test passed')
++
++
+ def main(kind, fighter, raw):
+     size = CELL[kind]
+-    cells = quadrants(Image.open(raw))
+-    strip = Image.new('RGBA' if kind == 'poses' else 'RGB', (size * 4, size))
+-    if kind == 'poses':
++    with Image.open(raw) as source:
++        cells = quadrants(source)
++    if kind == 'idle':
++        with Image.open(OUT / 'poses' / f'{fighter}.webp') as poses:
++            reference = poses.crop((0, 0, size, size)).convert('RGBA')
++        strip = idle_strip(cells, reference)
++    elif kind == 'poses':
++        strip = Image.new('RGBA', (size * 4, size))
+         cut = [key_out(c) for c in cells]
+         cut = [c.crop(bbox(c)) for c in cut]
+         # สเกลเดียวกันทั้ง 4 ท่า ตัวจะไม่ยืดหดตอนสลับเฟรม
+@@ -55,6 +153,7 @@
+             c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+             strip.paste(c, (i * size + (size - c.width) // 2, size - c.height))
+     else:
++        strip = Image.new('RGB', (size * 4, size))
+         for i, c in enumerate(cells):
+             # พื้นเกือบดำ -> ดำสนิท เพราะเกมวาดแบบบวกแสง (lighter)
+             c = c.convert('RGB').point(lambda v: 0 if v < 20 else v)
+@@ -65,11 +164,14 @@
+             ImageDraw.Draw(m).rectangle((e, e, c.width - e, c.height - e), fill=255)
+             c = ImageChops.multiply(c, m.filter(ImageFilter.GaussianBlur(e / 2)).convert('RGB'))
+             strip.paste(c, (i * size + (size - c.width) // 2, (size - c.height) // 2))
+-    out = OUT / kind / f'{fighter}.{"webp" if kind == "poses" else "jpg"}'
++    out = OUT / kind / f'{fighter}.{"jpg" if kind == "fx" else "webp"}'
+     out.parent.mkdir(parents=True, exist_ok=True)
+-    strip.save(out, **({'quality': 86} if kind == 'poses' else {'quality': 88}))
++    strip.save(out, quality=88 if kind == 'fx' else 86)
+     print(out)
+ 
+ 
+ if __name__ == '__main__':
+-    main(*sys.argv[1:4])
++    if sys.argv[1:] == ['--self-test']:
++        check_idle()
++    else:
++        main(*sys.argv[1:4])
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -B tools_anim/cut_fight_sheet.py --self-test' in C:\Project\MathMonstersWeb
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --check; git status --short -- tools_anim/cut_fight_sheet.py; rg -n 'def (foot_center|idle_strip|check_idle|main)' tools_anim/cut_fight_sheet.py" in C:\Project\MathMonstersWeb
+ succeeded in 316ms:
+warning: in the working copy of 'src/games/fight/FightDisplay.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/games/fight/FighterLineup.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/games/fight/fighterArt.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/games/fight/fighterFraming.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/games/mathmonsters/LocalDuel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools_anim/cut_fight_sheet.py', LF will be replaced by CRLF the next time Git touches it
+ M tools_anim/cut_fight_sheet.py
+47:def foot_center(im, bounds):
+54:def idle_strip(cells, reference):
+99:def check_idle():
+138:def main(kind, fighter, raw):
+
+ succeeded in 530ms:
+Idle sheet self-test passed
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from PIL import Image
+
+root = Path.cwd()
+with tempfile.TemporaryDirectory() as temp:
+    temp = Path(temp)
+    current = temp / 'current'
+    baseline = temp / 'baseline'
+    for tree in (current, baseline):
+        (tree / 'tools_anim').mkdir(parents=True)
+        shutil.copy(root / 'tools_anim/process_sheet.py', tree / 'tools_anim')
+    script = current / 'tools_anim/cut_fight_sheet.py'
+    old_script = baseline / 'tools_anim/cut_fight_sheet.py'
+    shutil.copy(root / 'tools_anim/cut_fight_sheet.py', script)
+    old_script.write_bytes(subprocess.check_output(['git', 'show', 'HEAD:tools_anim/cut_fight_sheet.py']))
+    assets = current / 'public/assets/fighters'
+    (assets / 'poses').mkdir(parents=True)
+    for fighter in ('abyss-lord', 'dragon-king-black'):
+        shutil.copy(root / 'public/assets/fighters/poses' / f'{fighter}.webp', assets / 'poses')
+        raw = root / 'tools_anim/fight_raw' / f'{fighter}_poses.jpeg'
+        subprocess.run([sys.executable, '-B', str(script), 'idle', fighter, str(raw)], check=True)
+        sys.path.insert(0, str(script.parent))
+        from cut_fight_sheet import bbox, foot_center
+        with Image.open(assets / 'poses' / f'{fighter}.webp') as poses:
+            ref = poses.crop((0, 0, 640, 640))
+        ref_bounds = bbox(ref)
+        with Image.open(assets / 'idle' / f'{fighter}.webp') as strip:
+            assert strip.size == (2560, 640) and strip.mode == 'RGBA'
+            for i in range(4):
+                cell = strip.crop((640 * i, 0, 640 * (i + 1), 640))
+                bounds = bbox(cell)
+                assert bounds[3] == ref_bounds[3]
+                assert abs(foot_center(cell, bounds) - foot_center(ref, ref_bounds)) <= 0.5
+        print(f'{fighter}: output dimensions, alpha and four foot anchors OK')
+
+    for mode, ext in (('poses', 'webp'), ('fx', 'jpg')):
+        raw = root / 'tools_anim/fight_raw' / f'abyss-lord_{mode}.jpeg'
+        for cutter in (script, old_script):
+            subprocess.run([sys.executable, '-B', str(cutter), mode, 'abyss-lord', str(raw)], check=True)
+        relative = Path(f'public/assets/fighters/{mode}/abyss-lord.{ext}')
+        assert (current / relative).read_bytes() == (baseline / relative).read_bytes()
+        print(f'{mode}: output matches baseline byte for byte')
+'@ | python -B -" in C:\Project\MathMonstersWeb
+apply patch
+patch: completed
+C:\Project\MathMonstersWeb\tools_anim\cut_fight_sheet.py
+diff --git a/tools_anim/cut_fight_sheet.py b/tools_anim/cut_fight_sheet.py
+index 7e595a2bcb3b83589c2ded6cf734d101de8a9632..0a17bd78d589470583b69857f3a4ab926470f59c
+--- a/tools_anim/cut_fight_sheet.py
++++ b/tools_anim/cut_fight_sheet.py
+@@ -1,7 +1,9 @@
+ """ตัดชีต 2x2 จาก Gemini เป็นแถบ 4 ช่องของเกมต่อสู้
+ 
+ python tools_anim/cut_fight_sheet.py poses <id> <raw>          # พื้นเขียว/ม่วง -> poses/<id>.webp (idle, attack, skill, hurt)
++python tools_anim/cut_fight_sheet.py idle <id> <raw>           # พื้นเขียว/ม่วง -> idle/<id>.webp (4 loop frames)
+ python tools_anim/cut_fight_sheet.py fx <id> <raw>             # พื้นดำ -> fx/<id>.jpg (basic, skill, ultimate, impact)
++python tools_anim/cut_fight_sheet.py --self-test               # ตรวจการจัดแนว idle ด้วยภาพสังเคราะห์
+ """
+ import sys
+ from pathlib import Path
+@@ -12,7 +14,7 @@
+ from process_sheet import remove_chroma_bg  # noqa: E402
+ 
+ OUT = Path(__file__).parent.parent / 'public' / 'assets' / 'fighters'
+-CELL = {'poses': 640, 'fx': 512}
++CELL = {'poses': 640, 'idle': 640, 'fx': 512}
+ 
+ 
+ def quadrants(im):
+@@ -42,11 +44,114 @@
+     return im.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox()
+ 
+ 
++def foot_center(im, bounds):
++    left, top, right, bottom = bounds
++    band_height = max(1, round((bottom - top) * 0.12))
++    feet = bbox(im.crop((left, bottom - band_height, right, bottom)))
++    return left + (feet[0] + feet[2]) / 2
++
++
++def idle_strip(cells, reference):
++    ref_bounds = bbox(reference)
++    if ref_bounds is None:
++        raise ValueError('The reference idle pose is empty')
++    size = reference.width
++    foot_x = foot_center(reference, ref_bounds)
++    bottom = ref_bounds[3]
++    frames = []
++    for i, cell in enumerate(cells):
++        frame = key_out(cell)
++        bounds = bbox(frame)
++        if bounds is None:
++            raise ValueError(f'Idle frame {i + 1} is empty after chroma keying')
++        frames.append(frame.crop(bounds))
++
++    scale = (bottom - ref_bounds[1]) / frames[0].height
++    # With the feet fixed, left, right and top each have a different amount of room.
++    for frame in frames:
++        center = foot_center(frame, (0, 0, frame.width, frame.height))
++        scale = min(scale, foot_x / center, (size - foot_x) / (frame.width - center), bottom / frame.height)
++
++    # Recheck the rasterized foot bands: rounding and resampling can shift the anchor.
++    scale_step = 1 / max(max(frame.size) for frame in frames)
++    while scale > 0:
++        placed = []
++        for frame in frames:
++            resized = frame.resize(tuple(max(1, round(length * scale)) for length in frame.size), Image.LANCZOS)
++            bounds = bbox(resized)
++            if bounds is None:
++                raise ValueError('An idle frame disappeared while scaling to fit the reference feet')
++            x = round(foot_x - foot_center(resized, bounds)) + bounds[0]
++            cropped = resized.crop(bounds)
++            y = bottom - cropped.height
++            if x < 0 or x + cropped.width > size or y < 0:
++                break
++            placed.append((cropped, x, y))
++        if len(placed) == len(frames):
++            strip = Image.new('RGBA', (size * 4, size))
++            for i, (frame, x, y) in enumerate(placed):
++                strip.paste(frame, (i * size + x, y))
++            return strip
++        scale -= scale_step
++    raise ValueError('The idle frames cannot fit at the reference foot position')
++
++
++def check_idle():
++    size = 160
++    reference = Image.new('RGBA', (size, size))
++    draw = ImageDraw.Draw(reference)
++    draw.rectangle((40, 40, 79, 109), fill='white')
++    draw.rectangle((52, 110, 67, 119), fill='white')
++
++    raw = Image.new('RGB', (240, 240), '#00ff00')
++    draw = ImageDraw.Draw(raw)
++    for i, top in enumerate((20, 24, 20, 20)):
++        x, y = i % 2 * 120, i // 2 * 120
++        if i % 2:
++            draw.rectangle((x, y, x + 119, y + 119), fill='#ff00ff')
++        draw.rectangle((x + 18, y + top, x + 37, y + 51), fill='white')
++        draw.rectangle((x + 24, y + 52, x + 31, y + 59), fill='white')
++
++    for case in ('fits', 'wide', 'tall'):
++        sheet = raw.crop((0, 0, raw.width, raw.height))
++        draw = ImageDraw.Draw(sheet)
++        if case == 'wide':
++            draw.rectangle((158, 145, 232, 155), fill='white')
++        elif case == 'tall':
++            draw.rectangle((138, 172, 157, 205), fill='white')
++            draw.rectangle((144, 206, 151, 219), fill='white')
++        strip = idle_strip(quadrants(sheet), reference)
++        assert strip.mode == 'RGBA' and strip.size == (size * 4, size)
++        bounds = []
++        for i in range(4):
++            frame = strip.crop((size * i, 0, size * (i + 1), size))
++            box = bbox(frame)
++            assert box is not None and box[3] == 120
++            assert abs(foot_center(frame, box) - 60) <= 0.5
++            bounds.append(box)
++        heights = [box[3] - box[1] for box in bounds]
++        if case == 'wide':
++            assert 0 < heights[1] < heights[0] < 80
++            assert heights[0] == heights[2] == heights[3]
++            assert abs(heights[1] - heights[0] * 36 / 40) <= 1
++            assert size - 2 <= bounds[3][2] <= size
++        elif case == 'tall':
++            assert heights == [60, 54, 60, 120]
++        else:
++            assert heights == [80, 72, 80, 80]
++    print('Idle sheet self-test passed')
++
++
+ def main(kind, fighter, raw):
+     size = CELL[kind]
+-    cells = quadrants(Image.open(raw))
+-    strip = Image.new('RGBA' if kind == 'poses' else 'RGB', (size * 4, size))
+-    if kind == 'poses':
++    with Image.open(raw) as source:
++        cells = quadrants(source)
++    if kind == 'idle':
++        with Image.open(OUT / 'poses' / f'{fighter}.webp') as poses:
++            reference = poses.crop((0, 0, size, size)).convert('RGBA')
++        strip = idle_strip(cells, reference)
++    elif kind == 'poses':
++        strip = Image.new('RGBA', (size * 4, size))
+         cut = [key_out(c) for c in cells]
+         cut = [c.crop(bbox(c)) for c in cut]
+         # สเกลเดียวกันทั้ง 4 ท่า ตัวจะไม่ยืดหดตอนสลับเฟรม
+@@ -55,6 +160,7 @@
+             c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+             strip.paste(c, (i * size + (size - c.width) // 2, size - c.height))
+     else:
++        strip = Image.new('RGB', (size * 4, size))
+         for i, c in enumerate(cells):
+             # พื้นเกือบดำ -> ดำสนิท เพราะเกมวาดแบบบวกแสง (lighter)
+             c = c.convert('RGB').point(lambda v: 0 if v < 20 else v)
+@@ -65,11 +171,14 @@
+             ImageDraw.Draw(m).rectangle((e, e, c.width - e, c.height - e), fill=255)
+             c = ImageChops.multiply(c, m.filter(ImageFilter.GaussianBlur(e / 2)).convert('RGB'))
+             strip.paste(c, (i * size + (size - c.width) // 2, (size - c.height) // 2))
+-    out = OUT / kind / f'{fighter}.{"webp" if kind == "poses" else "jpg"}'
++    out = OUT / kind / f'{fighter}.{"jpg" if kind == "fx" else "webp"}'
+     out.parent.mkdir(parents=True, exist_ok=True)
+-    strip.save(out, **({'quality': 86} if kind == 'poses' else {'quality': 88}))
++    strip.save(out, quality=88 if kind == 'fx' else 86)
+     print(out)
+ 
+ 
+ if __name__ == '__main__':
+-    main(*sys.argv[1:4])
++    if sys.argv[1:] == ['--self-test']:
++        check_idle()
++    else:
++        main(*sys.argv[1:4])
+
+ succeeded in 32152ms:
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\current\public\assets\fighters\idle\abyss-lord.webp
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\current\public\assets\fighters\idle\dragon-king-black.webp
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\current\public\assets\fighters\poses\abyss-lord.webp
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\baseline\public\assets\fighters\poses\abyss-lord.webp
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\current\public\assets\fighters\fx\abyss-lord.jpg
+C:\Users\PiiNzx\AppData\Local\Temp\tmp9fzfb8w9\baseline\public\assets\fighters\fx\abyss-lord.jpg
+abyss-lord: output dimensions, alpha and four foot anchors OK
+dragon-king-black: output dimensions, alpha and four foot anchors OK
+poses: output matches baseline byte for byte
+fx: output matches baseline byte for byte
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -B tools_anim/cut_fight_sheet.py --self-test; git diff --check -- tools_anim/cut_fight_sheet.py' in C:\Project\MathMonstersWeb
+ succeeded in 648ms:
+Idle sheet self-test passed
+warning: in the working copy of 'tools_anim/cut_fight_sheet.py', LF will be replaced by CRLF the next time Git touches it
+
+codex
+ทำงาน dev1 เสร็จแล้ว แก้เฉพาะ [tools_anim/cut_fight_sheet.py](C:/Project/MathMonstersWeb/tools_anim/cut_fight_sheet.py:54)
+
+คำสั่ง `python tools_anim/cut_fight_sheet.py idle <id> <raw>` แปลงชีต 2×2 เป็น WebP โปร่งใสขนาด 2560×640 จัดขอบล่างและจุดกึ่งกลางเท้าให้ตรงกับท่า idle เดิม และใช้สเกลเดียวกันทั้ง 4 เฟรม
+
+`--self-test` ผ่านทั้งกรณีเฟรมพอดี กว้างเกิน และสูงเกิน ทดสอบ CLI กับชีตท่าเดิม 2 ตัวในโฟลเดอร์ชั่วคราวแล้ว ขนาดภาพ ความโปร่งใส และตำแหน่งเท้าผ่าน ผลลัพธ์ตัวอย่างของ `poses` และ `fx` ตรงกับเวอร์ชันเดิมทุกไบต์
+
+ยังไม่ได้ตรวจชีตแอนิเมชัน idle จริงครบ 30 ตัวหรือการแสดงผลในเกมครับ
+tokens used
+46,558
+ทำงาน dev1 เสร็จแล้ว แก้เฉพาะ [tools_anim/cut_fight_sheet.py](C:/Project/MathMonstersWeb/tools_anim/cut_fight_sheet.py:54)
+
+คำสั่ง `python tools_anim/cut_fight_sheet.py idle <id> <raw>` แปลงชีต 2×2 เป็น WebP โปร่งใสขนาด 2560×640 จัดขอบล่างและจุดกึ่งกลางเท้าให้ตรงกับท่า idle เดิม และใช้สเกลเดียวกันทั้ง 4 เฟรม
+
+`--self-test` ผ่านทั้งกรณีเฟรมพอดี กว้างเกิน และสูงเกิน ทดสอบ CLI กับชีตท่าเดิม 2 ตัวในโฟลเดอร์ชั่วคราวแล้ว ขนาดภาพ ความโปร่งใส และตำแหน่งเท้าผ่าน ผลลัพธ์ตัวอย่างของ `poses` และ `fx` ตรงกับเวอร์ชันเดิมทุกไบต์
+
+ยังไม่ได้ตรวจชีตแอนิเมชัน idle จริงครบ 30 ตัวหรือการแสดงผลในเกมครับ

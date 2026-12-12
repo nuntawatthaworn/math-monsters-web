@@ -1,0 +1,5 @@
+Implemented per-fighter idle timing and procedural effects across the arena, picker, and size lineup. The [dev preview](http://localhost:5174/tools_anim/idle_preview.html?t=810&from=0&count=6) supports fixed-time screenshots. The [fighter-by-fighter report](/C:/Project/MathMonstersWeb/docs/idle/fx-dev.md) records each change.
+
+Headless Edge rendered all 30 fighters and verified effect motion between sprite frames, mirroring, and the missing-sheet fallback. The picker and lineup each repainted at 30 fps, and the arena drew both fighters on every measured frame. `npm run typecheck` and `npm run build` passed.
+
+Black Crow Gunner’s gun and Beast Tamer’s tiger still need revised sprite art for independent motion. Dark Phoenix’s wing timing is smoother with the available poses, and additional intermediate poses would soften the remaining jump.

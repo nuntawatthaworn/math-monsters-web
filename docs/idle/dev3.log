@@ -1,0 +1,9 @@
+I finished the dev3 task and touched nothing outside its scope.
+
+- **Reference images:** `tools_anim/make_idle_refs.py` crops the first 640×640 cell of each `poses/<id>.webp` onto a white background. It wrote 30 PNGs to `tools_anim/idle_refs/<id>.png`.
+- **Prompts:** `tools_anim/idle_prompts.json` has one English prompt for each of the 30 ids. I viewed the reference images (as three contact sheets) before writing them.
+  - **Shared wording:** every prompt asks for a 2×2 sheet of equal cells with no grid lines, text or shadows. The character is full-body and faces right, with the same scale and foot position in every cell. The motion is a loop whose standing pose doesn't change but whose movement stays visible when shrunk. Frame 4 leads back into frame 1.
+  - **Per-character motion:** each prompt describes four frames specific to that character, such as breathing, cape or hair sway, wing flaps, flame or glow pulses, and the spider queen's leg waves.
+  - **Backgrounds:** magenta `#FF00FF` for the seven characters with green or teal in their design: beast-tamer, black-crow-gunner, poison-brewer, wolf-of-night, spider-queen, ghost-ship-captain and storm-ranger. The other 23 use green `#00FF00`.
+
+**Checks:** the script ran, producing 30 refs and 30 prompts. I didn't run typecheck or build, since no TypeScript changed. I haven't generated any sheets from the prompts, so I haven't seen whether the generator keeps the poses consistent.
