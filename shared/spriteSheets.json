@@ -1242,5 +1242,11 @@
     "frames": 4,
     "fps": 4.6,
     "pingPong": false
+  },
+  "Mole_TheDeep_Stage4": {
+    "src": "/assets/sheets/Mole_TheDeep_Stage4.webp",
+    "frames": 4,
+    "fps": 4.5,
+    "pingPong": false
   }
 }
