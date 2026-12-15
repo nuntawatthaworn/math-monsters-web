@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { FIGHTERS, GAUGE_MAX, type FighterId } from './fightConfig';
 import type { FightVitals } from './fightOnlineProtocol';
 import type { Side } from './fightRules';
-import { animateFighterIdle, drawFighter, FIGHTER_PNG, loadFighterIdle } from './fighterArt';
+import { animateFighterIdle, drawFighter, loadFighterIdle, loadFighterPortrait } from './fighterArt';
 import { FIGHTER_FRAMING, fighterIdleBounds } from './fighterFraming';
 
 export const SIDE_NAME = ['ผู้เล่น 1', 'ผู้เล่น 2'] as const;
@@ -12,24 +12,47 @@ export const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-// การ์ดใช้ภาพเดียวกับในศึก; ถ้าภาพโหลดไม่สำเร็จจะวาด silhouette บน canvas แทน
 export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
-  const [failed, setFailed] = useState(false);
+  const [portraitId, setPortraitId] = useState<FighterId>();
   const [animatedId, setAnimatedId] = useState<FighterId>();
+  const [failedId, setFailedId] = useState<FighterId>();
+  const placeholder = useRef<HTMLSpanElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
-  const png = FIGHTER_PNG[id];
   const animated = animatedId === id;
-  const useImage = !animated && Boolean(png) && !failed;
+  const ready = animated || portraitId === id;
   useEffect(() => {
     let active = true;
-    void loadFighterIdle(id).then((ready) => {
-      if (active && ready) setAnimatedId(id);
-    });
-    return () => { active = false; };
+    const load = () => {
+      const portrait = loadFighterPortrait(id).then((loaded) => {
+        if (active && loaded) setPortraitId(id);
+        return loaded;
+      });
+      const idle = loadFighterIdle(id).then((loaded) => {
+        if (active && loaded) setAnimatedId(id);
+        return loaded;
+      });
+      void Promise.all([portrait, idle]).then(([hasPortrait, hasIdle]) => {
+        if (active && !hasPortrait && !hasIdle) setFailedId(id);
+      });
+    };
+    const target = placeholder.current;
+    const observer = target && typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+        if (!active || !entries.some((entry) => entry.isIntersecting)) return;
+        observer?.disconnect();
+        load();
+      })
+      : undefined;
+    if (observer && target) observer.observe(target);
+    else load();
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
   }, [id]);
 
   useEffect(() => {
-    if (useImage) return;
+    if (!ready) return;
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -46,8 +69,8 @@ export const FighterPortrait: FC<{ id: FighterId }> = ({ id }) => {
     }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawFighter(ctx, id, 80, 186, 160, performance.now(), false);
-  }, [animated, id, useImage]);
-  if (useImage) return <img src={png} alt="" className="fight-portrait" loading="lazy" onError={() => setFailed(true)} />;
+  }, [animated, id, ready]);
+  if (!ready) return <span ref={placeholder} className="fight-portrait">{failedId === id ? 'โหลดภาพไม่สำเร็จ' : 'กำลังโหลดภาพ…'}</span>;
   return <canvas ref={ref} width={160} height={200} className="fight-portrait" aria-hidden="true" />;
 };
 

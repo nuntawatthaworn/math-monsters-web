@@ -26,6 +26,7 @@ import {
   renderRockQuake,
   renderSteamCannon,
   renderWaferQuake,
+  renderMagmaEruption,
 } from './batch4EarthMech';
 import {
   renderClockworkSun,
@@ -58,6 +59,7 @@ export const SKILL_RENDERERS: Record<SkillVfxKind, SkillRenderer> = {
   tea_splash: renderTeaSplash,
   honey_hex: renderHoneyHex,
   rock_quake: renderRockQuake,
+  magma_eruption: renderMagmaEruption,
   wafer_quake: renderWaferQuake,
   steam_cannon: renderSteamCannon,
   cyber_blades: renderCyberBlades,

@@ -32,12 +32,21 @@ interface BattleArenaCanvasProps {
   leftFighter: StandingEntry;
   rightFighter: StandingEntry;
   match: BattleMatchInfo;
+  /** Dev-only: override one side's fighter to test a different monster / form */
+  devOverride?: { side: 'left' | 'right'; fighter: StandingEntry };
+  /** Dev-only: force the arena into 'clash' stage so skills render continuously */
+  devForceStage?: 'clash';
+  /** Dev-only: pulse true to fire a one-shot skill effect from the selected fighter */
+  devTestSkill?: boolean;
 }
 
 export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
   leftFighter,
   rightFighter,
   match,
+  devOverride,
+  devForceStage,
+  devTestSkill,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
@@ -52,30 +61,38 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
     finishedAt?: number;
   }>({});
 
+  const IS_DEV = import.meta.env.DEV;
+  const W = 1200;
+  const H = 560;
+
+  // Dev overrides resolved at component scope so both effects can read them.
+  const lf = devOverride?.side === 'left' ? devOverride.fighter : leftFighter;
+  const rf = devOverride?.side === 'right' ? devOverride.fighter : rightFighter;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 900;
-    const H = 440;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
 
-    const leftMon = getMonster(leftFighter.monster);
-    const rightMon = getMonster(rightFighter.monster);
-    const leftFlip = shouldFlipBattleSprite(leftMon.id, leftFighter.form, 'right');
-    const rightFlip = shouldFlipBattleSprite(rightMon.id, rightFighter.form, 'left');
-    const leftImg = getCachedImage(leftMon.sprites[leftFighter.form]);
-    const rightImg = getCachedImage(rightMon.sprites[rightFighter.form]);
-    const leftSkill = leftMon.skills[leftFighter.form];
-    const rightSkill = rightMon.skills[rightFighter.form];
+    const stage = devForceStage ?? match.stage;
+
+    const leftMon = getMonster(lf.monster);
+    const rightMon = getMonster(rf.monster);
+    const leftFlip = shouldFlipBattleSprite(leftMon.id, lf.form, 'right');
+    const rightFlip = shouldFlipBattleSprite(rightMon.id, rf.form, 'left');
+    const leftImg = getCachedImage(leftMon.sprites[lf.form]);
+    const rightImg = getCachedImage(rightMon.sprites[rf.form]);
+    const leftSkill = leftMon.skills[lf.form];
+    const rightSkill = rightMon.skills[rf.form];
     const leftHomeX = W * 0.24;
     const rightHomeX = W * 0.76;
-    const leftSize = 225 * FORM_DISPLAY_SCALE[leftFighter.form];
-    const rightSize = 225 * FORM_DISPLAY_SCALE[rightFighter.form];
+    const leftSize = 225 * FORM_DISPLAY_SCALE[lf.form];
+    const rightSize = 225 * FORM_DISPLAY_SCALE[rf.form];
     const leftLaunchX = leftHomeX + leftSize * 0.4;
     const rightLaunchX = rightHomeX - rightSize * 0.4;
 
@@ -89,11 +106,12 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       const dt = Math.min(0.05, Math.max(0.001, now - lastTime));
       lastTime = now;
       // A server outro may arrive before this client has shown the winning impact.
-      const stage = match.stage === 'outro'
-        && lastStageKeyRef.current === `${match.matchIndex}-clash`
-        && now < (stageEventsRef.current.finishedAt ?? Infinity) + FINALE_AFTER_IMPACT
-        ? 'clash' : match.stage;
-      const stageKey = `${match.matchIndex}-${stage}`;
+      const effectiveStage =
+        stage === 'outro'
+          && lastStageKeyRef.current === `${match.matchIndex}-clash`
+          && now < (stageEventsRef.current.finishedAt ?? Infinity) + FINALE_AFTER_IMPACT
+          ? 'clash' : stage;
+      const stageKey = `${match.matchIndex}-${effectiveStage}`;
       if (stageKey !== lastStageKeyRef.current) {
         lastStageKeyRef.current = stageKey;
         stageStartRef.current = now;
@@ -106,7 +124,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
 
       let shakeX = 0;
       let shakeY = 0;
-      if (stage === 'clash' && stageT >= IMPACT_AT && stageT < IMPACT_AT + 0.55) {
+      if (effectiveStage === 'clash' && stageT >= IMPACT_AT && stageT < IMPACT_AT + 0.55) {
         const mag = 13 * (1 - (stageT - IMPACT_AT) / 0.55);
         shakeX = (Math.random() - 0.5) * mag * 2;
         shakeY = (Math.random() - 0.5) * mag * 2;
@@ -121,7 +139,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
 
       ctx.save();
       ctx.translate(shakeX, shakeY);
-      drawArenaCrowd(ctx, W, now, stage !== 'intro');
+      drawArenaCrowd(ctx, W, now, effectiveStage !== 'intro');
       ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
       ctx.fillRect(0, 0, W, H);
 
@@ -175,18 +193,18 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
         startedAt: number;
         motion?: AttackMotionStyle;
       } | null = null;
-      const leftWins = match.winnerId === leftFighter.id;
+      const leftWins = match.winnerId === lf.id;
       const stageEvents = stageEventsRef.current;
       const clashY = footY - (leftSkill.motion === 'stomp' && rightSkill.motion === 'stomp' ? 27 : 85);
 
-      if (stage === 'intro') {
+      if (effectiveStage === 'intro') {
         if (!stageEvents.cue && stageT < 0.3) {
           stageEvents.cue = true;
           soundManager.playBattleReady();
         }
         leftAction = { kind: 'charge', startedAt: stageStartRef.current };
         rightAction = { kind: 'charge', startedAt: stageStartRef.current };
-      } else if (stage === 'clash') {
+      } else if (effectiveStage === 'clash') {
         if (stageT < IMPACT_AT) {
           if (!stageEvents.cue && stageT >= SKILL_RELEASE_AT) {
             stageEvents.cue = true;
@@ -204,24 +222,24 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
                 element: leftMon.element,
                 skill: leftSkill,
                 startX: leftLaunchX,
-                startY: footY - (leftSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[leftFighter.form]),
+                startY: footY - (leftSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[lf.form]),
                 targetX: W * 0.5,
                 targetY: clashY,
                 startedAt: stageStartRef.current + SKILL_RELEASE_AT,
                 duration: IMPACT_AT - SKILL_RELEASE_AT,
-                fireballRadius: leftMon.profiles[leftFighter.form].fireballRadius,
+                fireballRadius: leftMon.profiles[lf.form].fireballRadius,
                 visualScale: BATTLE_SKILL_VISUAL_SCALE,
               },
               {
                 element: rightMon.element,
                 skill: rightSkill,
                 startX: rightLaunchX,
-                startY: footY - (rightSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[rightFighter.form]),
+                startY: footY - (rightSkill.motion === 'stomp' ? 27 : 140 * FORM_DISPLAY_SCALE[rf.form]),
                 targetX: W * 0.5,
                 targetY: clashY,
                 startedAt: stageStartRef.current + SKILL_RELEASE_AT,
                 duration: IMPACT_AT - SKILL_RELEASE_AT,
-                fireballRadius: rightMon.profiles[rightFighter.form].fireballRadius,
+                fireballRadius: rightMon.profiles[rf.form].fireballRadius,
                 visualScale: BATTLE_SKILL_VISUAL_SCALE,
               }
             );
@@ -269,9 +287,9 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
 
           if (!stageEvents.finisher) {
             const winner = leftWins ? leftMon : rightMon;
-            const winningForm = leftWins ? leftFighter.form : rightFighter.form;
+            const winningForm = leftWins ? lf.form : rf.form;
             const winningSkill = winner.skills[winningForm];
-            const losingForm = leftWins ? rightFighter.form : leftFighter.form;
+            const losingForm = leftWins ? rf.form : lf.form;
             stageEvents.finisher = {
               element: winner.element,
               skill: winningSkill,
@@ -301,7 +319,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             rightAction = leftWins ? defeat : cheer;
           }
         }
-      } else if (stage === 'outro') {
+      } else if (effectiveStage === 'outro') {
         if (!stageEvents.cue && stageT < 0.3) {
           stageEvents.cue = true;
           soundManager.playBattleWin();
@@ -320,7 +338,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       ambientAcc += dt;
       if (ambientAcc > 0.18) {
         ambientAcc = 0;
-        if (stage !== 'outro' || leftWins) {
+        if (effectiveStage !== 'outro' || leftWins) {
           spawnElementalParticles(
             particlesRef.current,
             leftMon.element,
@@ -332,7 +350,7 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
             leftSkill
           );
         }
-        if (stage !== 'outro' || !leftWins) {
+        if (effectiveStage !== 'outro' || !leftWins) {
           spawnElementalParticles(
             particlesRef.current,
             rightMon.element,
@@ -349,20 +367,20 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
       const finale = stageEvents.finisher;
       if (finale) drawElementalFinale(ctx, finaleAtlas, finale, now, W, H);
 
-      const leftProfile = leftMon.profiles[leftFighter.form];
-      const leftSheet = getReadySpriteSheet(leftMon.id, leftFighter.form);
+      const leftProfile = leftMon.profiles[lf.form];
+      const leftSheet = getReadySpriteSheet(leftMon.id, lf.form);
       const leftIdle = computeIdlePose(
         leftProfile.move,
         now * leftProfile.speed,
         leftProfile.amp,
-        leftFighter.form,
+        lf.form,
         Boolean(leftSheet)
       );
       const { pose: leftPose } = applyActionOverlay(
         leftIdle,
         leftAction,
         now,
-        leftFighter.form
+        lf.form
       );
       if (leftAction?.kind === 'attack') leftPose.dx = 0;
       drawMonsterSprite(
@@ -380,20 +398,20 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
         leftSheet
       );
 
-      const rightProfile = rightMon.profiles[rightFighter.form];
-      const rightSheet = getReadySpriteSheet(rightMon.id, rightFighter.form);
+      const rightProfile = rightMon.profiles[rf.form];
+      const rightSheet = getReadySpriteSheet(rightMon.id, rf.form);
       const rightIdle = computeIdlePose(
         rightProfile.move,
         (now + 1.3) * rightProfile.speed,
         rightProfile.amp,
-        rightFighter.form,
+        rf.form,
         Boolean(rightSheet)
       );
       const { pose: rightPose } = applyActionOverlay(
         rightIdle,
         rightAction,
         now,
-        rightFighter.form
+        rf.form
       );
       const mirroredRightPose = {
         ...rightPose,
@@ -428,7 +446,31 @@ export const BattleArenaCanvas: React.FC<BattleArenaCanvasProps> = ({
 
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-  }, [leftFighter, rightFighter, match]);
+  }, [lf, rf, match, devOverride, devForceStage, devTestSkill]);
+
+  // Dev-only: one-shot skill test from the selected fighter.
+  useEffect(() => {
+    if (!IS_DEV || !devTestSkill) return;
+    const now = performance.now() / 1000;
+    const mon = getMonster(lf.monster);
+    const skill = mon.skills[lf.form];
+    const footY = H * 0.84;
+    const isLeft = devOverride?.side === 'left';
+    const size = 225 * FORM_DISPLAY_SCALE[lf.form];
+    const launchX = (isLeft ? W * 0.24 : W * 0.76) + (isLeft ? size * 0.4 : -size * 0.4);
+    skillsRef.current.push({
+      element: mon.element,
+      skill,
+      startX: launchX,
+      startY: footY - 140 * FORM_DISPLAY_SCALE[lf.form],
+      targetX: W * 0.5,
+      targetY: footY - 85,
+      startedAt: now,
+      duration: 1.5,
+      fireballRadius: mon.profiles[lf.form].fireballRadius,
+      visualScale: BATTLE_SKILL_VISUAL_SCALE,
+    });
+  }, [devTestSkill, lf]);
 
   return <canvas ref={canvasRef} />;
 };

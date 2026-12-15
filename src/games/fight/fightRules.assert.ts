@@ -41,9 +41,13 @@ assert.equal(validFightSetting('maxHp', 0), false);
 assert.equal(validFightSetting('minutes', 3.5), false);
 assert.equal(validFightSetting('minutes', 40_000), false);
 
-assert.equal(FIGHTER_IDS.length, 30);
-assert.equal(Object.keys(SKILLS).length, 30);
-assert.equal(new Set(FIGHTER_IDS.map((id) => FIGHTERS[id].name)).size, 30);
+const fighterCount = 34;
+assert.equal(FIGHTER_IDS.length, fighterCount);
+assert.deepEqual(Object.keys(SKILLS).sort(), [...FIGHTER_IDS].sort());
+assert.equal(new Set(FIGHTER_IDS.map((id) => FIGHTERS[id].name)).size, fighterCount);
+for (const id of ['solar-dragon-knight', 'lunar-dragon-mage', 'forge-automaton', 'storm-automaton']) {
+  assert.ok(FIGHTER_IDS.some((fighter) => fighter === id), `Missing new fighter: ${id}`);
+}
 const moveNames = new Set<string>();
 for (const id of FIGHTER_IDS) {
   const basic = planMove(id, 0, 1);
@@ -56,7 +60,7 @@ for (const id of FIGHTER_IDS) {
   assert.equal(ultimate.damage + (ultimate.heal ?? 0) + (ultimate.shield ?? 0), 29);
   [basic, skill, ultimate].forEach((move) => moveNames.add(move.name));
 }
-assert.equal(moveNames.size, 90);
+assert.equal(moveNames.size, fighterCount * 3);
 assert.equal(planMove('storm-ranger', 100, 6).beats, 5);
 assert.equal(planMove('night-healer', 0, 3).heal, 2);
 assert.equal(planMove('knight-of-night', 0, 3).shield, 2);

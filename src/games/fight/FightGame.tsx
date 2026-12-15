@@ -8,7 +8,7 @@ import type { MathOp } from '../../../shared/config';
 import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
-import { prepareFightArt } from './fighterArt';
+import { FightAssetLoading, useFightAssets } from './FightAssetLoading';
 import { BACKGROUND_COUNT, BASIC_DAMAGE, DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_MINUTE_MS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, SLOW, type FightSettings, type FighterId, type PoweredAttack } from './fightConfig';
 import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
 import { createFightQuestionGenerator, formatNumber, type FightQuestion } from './mathQuestions';
@@ -60,6 +60,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [settings, setSettings] = useState<FightSettingsDraft>(DEFAULT_FIGHT_SETTINGS);
   const [match, setMatchState] = useState<Match | null>(null);
   const [pendingRound, setPendingRound] = useState<PendingRound | null>(null);
+  const assets = useFightAssets(pendingRound?.ids[0], pendingRound?.ids[1], pendingRound?.background);
   const [now, setNow] = useState(() => Date.now());
   const [muted, setMuted] = useState(() => soundManager.isMuted());
   const [shaking, setShaking] = useState(false);
@@ -95,23 +96,18 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   }
 
   useEffect(() => {
-    if (!pendingRound) return;
-    let active = true;
+    if (!pendingRound || !assets.ready) return;
     const { ids, background, settings: { maxHp, minutes }, ops } = pendingRound;
-    void prepareFightArt(ids, background).then(() => {
-      if (!active) return;
-      const nextQuestion = createFightQuestionGenerator(ops);
-      const fighters: Match['fighters'] = [newCombatant(ids[0], nextQuestion(), maxHp), newCombatant(ids[1], nextQuestion(), maxHp)];
-      const t = Date.now();
-      lastBackground.current = background;
-      setNow(t);
-      setShaking(false);
-      setHealUntil([0, 0]);
-      setPendingRound(null);
-      commit({ id: ++matchSeq.current, background, fighters, nextQuestion, maxHp, deadline: t + minutes * FIGHT_MINUTE_MS, winner: null });
-    });
-    return () => { active = false; };
-  }, [pendingRound]);
+    const nextQuestion = createFightQuestionGenerator(ops);
+    const fighters: Match['fighters'] = [newCombatant(ids[0], nextQuestion(), maxHp), newCombatant(ids[1], nextQuestion(), maxHp)];
+    const t = Date.now();
+    lastBackground.current = background;
+    setNow(t);
+    setShaking(false);
+    setHealUntil([0, 0]);
+    setPendingRound(null);
+    commit({ id: ++matchSeq.current, background, fighters, nextQuestion, maxHp, deadline: t + minutes * FIGHT_MINUTE_MS, winner: null });
+  }, [pendingRound, assets.ready]);
 
   // ออกจากหน้า: timer ท่าที่ค้างอยู่ต้องไม่ทำงานต่อ
   useEffect(() => () => { matchRef.current = null; }, []);
@@ -238,7 +234,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     return (
       <main className="fight-game" ref={shellRef}>
         {topBar}
-        <div className="fight-loading"><p role="status">กำลังโหลดภาพสนามและตัวละคร…</p></div>
+        <FightAssetLoading {...assets} />
       </main>
     );
   }

@@ -53,6 +53,7 @@ const VFX_META: Array<{ vfx: SkillVfxKind; group: VfxGroup }> = [
   { vfx: 'petal_storm', group: 'Elemental & Nature' },
   { vfx: 'wafer_quake', group: 'Elemental & Nature' },
   { vfx: 'rock_quake', group: 'Elemental & Nature' },
+  { vfx: 'magma_eruption', group: 'Elemental & Nature' },
   { vfx: 'tea_splash', group: 'Elemental & Nature' },
   { vfx: 'honey_hex', group: 'Elemental & Nature' },
   { vfx: 'musical_wind', group: 'Arcane & Cosmic' },

@@ -1,3 +1,5 @@
+import { DRAGON_FIGHTERS } from './dragonFighters';
+import { ROBOT_ROSTER } from './robotFighters';
 import type { SkillSfxKind } from '../../../shared/skills';
 
 // ตัวเลขทั้งหมดของสเปก docs/fight-spec.md อยู่ที่นี่ที่เดียว
@@ -229,6 +231,8 @@ const roster = {
     basic: { name: 'ประกายเพลิงทมิฬ', fx: 'purple-orb', sfx: 'flame' },
     special: { name: 'เพลิงครามโอบปีก', fx: 'fan', sfx: 'wind', accent: 'wing-revive', damage: 22, heal: 3 },
   },
+  ...DRAGON_FIGHTERS,
+  ...ROBOT_ROSTER,
 } satisfies Record<string, FighterDef>;
 
 export type FighterId = keyof typeof roster;
@@ -239,6 +243,7 @@ type MoveKind = 'basic' | 'skill' | 'ultimate';
 
 /** Only moves that make contact with the fighter's own weapon, shield or body. */
 export const MELEE_MOVES: Partial<Record<FighterId, readonly MoveKind[]>> = {
+  'forge-automaton': ['basic'],
   'moon-blade': ['basic'],
   'knight-of-night': ['basic'],
   'crimson-warrior': ['basic'],

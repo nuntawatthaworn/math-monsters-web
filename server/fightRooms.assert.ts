@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { io, type Socket } from 'socket.io-client';
-import { FIGHT_MINUTE_MS } from '../src/games/fight/fightConfig';
+import { FIGHTER_IDS, FIGHT_MINUTE_MS } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, type FightClientEvents, type FightRoom, type FightServerEvents, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
 import { planMove } from '../src/games/fight/fightRules';
 import { registerFightRooms } from './fightRooms';
@@ -43,6 +43,12 @@ function correctIndex(question: OwnQuestion) {
   const index = question.choices.indexOf(a + b); // Host selects addition only.
   assert(index >= 0);
   return index;
+}
+
+function rosterId(id: string) {
+  const fighter = FIGHTER_IDS.find((candidate) => candidate === id);
+  assert.ok(fighter, `Missing fighter in online roster: ${id}`);
+  return fighter;
 }
 
 async function run() {
@@ -86,6 +92,16 @@ async function run() {
     await guestView.wait((state) => state.side === 1);
     const third = await connect();
     assert.deepEqual(await third.timeout(5000).emitWithAck('fight:join', lobby.code), { ok: false, error: 'full' });
+    const solar = rosterId('solar-dragon-knight');
+    const forge = rosterId('forge-automaton');
+    const storm = rosterId('storm-automaton');
+    const lunar = rosterId('lunar-dragon-mage');
+    host.emit('fight:pick', solar);
+    guest.emit('fight:pick', forge);
+    await guestView.wait(({ players }) => players[0]?.fighter === solar && players[1]?.fighter === forge);
+    host.emit('fight:pick', storm);
+    guest.emit('fight:pick', lunar);
+    await hostView.wait(({ players }) => players[0]?.fighter === storm && players[1]?.fighter === lunar);
     host.emit('fight:pick', 'moon-blade');
     guest.emit('fight:pick', 'knight-of-night');
     guest.emit('fight:op', 'add');

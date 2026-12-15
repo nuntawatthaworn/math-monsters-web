@@ -290,7 +290,9 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
         const { x: bx, dir, height } = body[s.from];
         const target = body[1 - s.from];
         const k = height / 100;
-        const [ax, ay] = FIGHTER_ANCHOR[s.fighter] ?? [20, -58];
+        const stormBasic = s.fighter === 'storm-automaton' && s.move.kind === 'basic';
+        // The regular pulse is fired from the forearm cannon at the front of the attack pose.
+        const [ax, ay] = stormBasic ? [39, -52] : FIGHTER_ANCHOR[s.fighter] ?? [20, -58];
         const geo = {
           ox: bx + ax * dir * k,
           oy: gy + ay * k,
@@ -306,10 +308,42 @@ export const FightArena = forwardRef<FightArenaHandle, Props>(function FightAren
         const progress = clamp01(effectAge / IMPACT_MS);
         const ultimate = s.move.kind === 'ultimate';
         const size = Math.min(LW * 0.95, lh * FX_STYLE[s.move.kind].size);
-        const artX = ultimate ? LW / 2 : geo.ox + (shot.tx - geo.ox) * progress;
-        const artY = ultimate ? lh / 2 : geo.oy + (geo.my - geo.oy) * progress;
+        let artX = ultimate ? LW / 2 : geo.ox + (shot.tx - geo.ox) * progress;
+        let artY = ultimate ? lh / 2 : geo.oy + (geo.my - geo.oy) * progress;
+        let artAngle = 0;
+        let artWidth = size;
+        let artHeight = size;
+        if (stormBasic) {
+          const forward = Math.max(0, (shot.tx - geo.ox) * dir);
+          const rise = geo.my - geo.oy;
+          const distance = Math.hypot(forward, rise);
+          artAngle = Math.atan2(rise, forward);
+          artWidth = Math.min(size * 0.7, distance);
+          artHeight = size * 0.46;
+          const center = distance ? (artWidth / 2 + (distance - artWidth) * progress) / distance : 0;
+          artX = geo.ox + dir * forward * center;
+          artY = geo.oy + rise * center;
+        } else if (ultimate && (s.fighter === 'solar-dragon-knight' || s.fighter === 'lunar-dragon-mage')) {
+          // Both breath tiles start near their left edge. Pin that end to the mouth.
+          const forward = Math.max(0, (shot.tx - geo.ox) * dir);
+          const drop = geo.my - geo.oy;
+          artAngle = Math.atan2(drop, forward);
+          artWidth = Math.hypot(forward, drop) / 0.84;
+          artHeight = size * 0.58;
+          artX = geo.ox + dir * forward / 2;
+          artY = geo.oy + drop / 2;
+        } else if (ultimate && s.fighter === 'forge-automaton') {
+          // The foreground edge of the cracked floor sits 0.28 tile heights below its center.
+          artY = gy - size * 0.28;
+        } else if (ultimate && s.fighter === 'storm-automaton') {
+          // The bolt runs down toward the target. The renderer mirrors the angle with the sprite.
+          artAngle = Math.PI / 4;
+          const boltReach = Math.cos(artAngle) * size * 0.43;
+          artX = shot.tx - dir * boltReach;
+          artY = geo.my - boltReach;
+        }
         const alpha = attackOpacity(age, s.release, s.move.kind);
-        if (drawFightFxArt(ctx, s.fighter, s.move.kind, artX, artY, size, size, dir, alpha)) continue;
+        if (drawFightFxArt(ctx, s.fighter, s.move.kind, artX, artY, artWidth, artHeight, dir, alpha, artAngle)) continue;
 
         if (s.move.kind === 'basic') {
           drawBasicAttackDetails(env, shot, effectAge, geo, s.fighter, s.melee);

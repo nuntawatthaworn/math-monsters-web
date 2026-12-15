@@ -42,7 +42,7 @@ const MUSIC_FILES = {
   fight: 'fight-battle',
   select: 'fight-select',
 } as const;
-const musicUrl = (style: MusicStyle) => `/assets/music/${MUSIC_FILES[style]}.mp3?v=2`;
+export const musicUrl = (style: MusicStyle) => `/assets/music/${MUSIC_FILES[style]}.mp3?v=3`;
 // for the hub's offline download: stored on disk only, decoded when a track is first played
 export const MUSIC_URLS = [...new Set((Object.keys(MUSIC_FILES) as MusicStyle[]).map(musicUrl))];
 

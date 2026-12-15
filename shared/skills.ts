@@ -16,6 +16,7 @@ export type SkillVfxKind =
   | 'petal_storm'      // Swirling peach blossoms, royal flower mandala, maple leaves
   | 'wafer_quake'      // Chocolate bear paw / wafer-armor slam & flying wafer shards
   | 'rock_quake'       // Stone/obsidian tectonic spikes & rolling magma-boulder
+  | 'magma_eruption'   // Volcanic lava fissures, rising magma orbs & ember sparks
   | 'steam_cannon'     // Steam/furnace/factory tortoise pressurized steam rings, cogs & embers
   | 'tea_splash'       // Tea otter amber tea wave, floating tea leaves & fragrant white steam
   | 'honey_hex'        // Dripping honey globs, glowing golden honeycomb hex-shields & pollen
@@ -483,7 +484,7 @@ export const MONSTER_SKILLS: Record<
     },
     {
       name: 'เขี้ยวอสรพิษเพลิงแมกมา',
-      vfx: 'fang_bite',
+      vfx: 'magma_eruption',
       motion: 'lunge',
       sfx: 'flame',
       primary: '#ea580c',
@@ -492,7 +493,7 @@ export const MONSTER_SKILLS: Record<
     },
     {
       name: 'พญานาคาอัคคีเพลิงกัลป์',
-      vfx: 'fire_breath',
+      vfx: 'magma_eruption',
       motion: 'lunge',
       sfx: 'flame',
       primary: '#ff5722',

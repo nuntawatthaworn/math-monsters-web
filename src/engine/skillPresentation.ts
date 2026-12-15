@@ -16,7 +16,7 @@ export const SKILL_IMPACT_DURATION = 0.38;
 
 type Motif = 'drop' | 'blade' | 'fang' | 'horn' | 'feather' | 'ring' | 'wave' | 'leaf' |
   'petal' | 'rock' | 'steam' | 'hex' | 'note' | 'ribbon' | 'moon' | 'star' |
-  'prism' | 'gear' | 'bolt' | 'venom' | 'eclipse' | 'flame' | 'snow';
+  'prism' | 'gear' | 'bolt' | 'venom' | 'eclipse' | 'flame' | 'snow' | 'lava';
 
 const SKILL_MOTIFS: Record<SkillVfxKind, Motif> = {
   jelly_orb: 'drop',
@@ -33,6 +33,7 @@ const SKILL_MOTIFS: Record<SkillVfxKind, Motif> = {
   petal_storm: 'petal',
   wafer_quake: 'rock',
   rock_quake: 'rock',
+  magma_eruption: 'lava',
   steam_cannon: 'steam',
   tea_splash: 'wave',
   honey_hex: 'hex',

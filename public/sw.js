@@ -36,12 +36,19 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // Fight art uses versioned keys. Validated retries write the canonical key from the page.
+  const fightArt = sameOrigin && /^\/assets\/(fighters|fight-bg)\//.test(url.pathname);
+  if (fightArt && url.searchParams.has('fight-art-retry')) return;
+
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const hit = await cache.match(req);
+      if (fightArt) return hit ?? fetch(req);
       const refresh = () =>
         fetch(req).then((res) => {
-          if (res.ok && res.status === 200) cache.put(req, res.clone());
+          const htmlFallback = sameOrigin && url.pathname.startsWith('/assets/')
+            && res.headers.get('content-type')?.toLowerCase().includes('text/html');
+          if (res.ok && res.status === 200 && !htmlFallback) cache.put(req, res.clone());
           return res;
         });
       if (hit) {

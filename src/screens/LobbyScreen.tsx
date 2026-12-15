@@ -26,6 +26,7 @@ import { getMonster, MONSTERS } from '../../shared/monsters';
 import type { RoomSnapshot } from '../../shared/types';
 import { DurationPicker } from '../components/DurationPicker';
 import { MonsterStage, type MonsterStageHandle } from '../components/MonsterStage';
+import { SkillDetailModal } from '../components/SkillDetailModal';
 import { soundManager } from '../engine/soundManager';
 
 interface LobbyScreenProps {
@@ -63,6 +64,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   const [search, setSearch] = useState('');
   const [elementFilter, setElementFilter] = useState<'all' | ElementType>('all');
   const [previewForm, setPreviewForm] = useState(0);
+  const [skillModalMonsterId, setSkillModalMonsterId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
@@ -502,6 +504,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                       onSelectMonster(m.id);
                       stageRef.current?.triggerAction('cheer');
                     }}
+                    style={{ position: 'relative' }}
                   >
                     <img src={m.sprites[previewForm]} alt={m.name} loading="lazy" />
                     <span style={{ fontSize: '0.86rem', fontWeight: 600 }}>{m.name}</span>
@@ -511,6 +514,36 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     >
                       {meta.label}
                     </span>
+                    <button
+                      type="button"
+                      aria-label={`ดูสกิล ${m.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        soundManager.playClick();
+                        setSkillModalMonsterId(m.id);
+                      }}
+                      style={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 8,
+                        zIndex: 2,
+                        background: 'rgba(250, 204, 21, 0.9)',
+                        border: 'none',
+                        color: '#1e1b4b',
+                        width: 26,
+                        height: 26,
+                        borderRadius: 8,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 14,
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+                      }}
+                    >
+                      ⚡
+                    </button>
                   </button>
                 );
               })}
@@ -586,6 +619,13 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </div>
           </div>
         </div>
+      )}
+      {skillModalMonsterId && (
+        <SkillDetailModal
+          monsterId={skillModalMonsterId}
+          open
+          onClose={() => setSkillModalMonsterId(null)}
+        />
       )}
     </div>
   );

@@ -459,3 +459,86 @@ export const renderCyberBlades: SkillRenderer = ({ ctx, palette, x, y, dir, nowS
 
   ctx.restore();
 };
+
+/** renderMagmaEruption (magma_eruption — Volcanic lava fissures, rising magma orbs & ember sparks). Tier 2-4 scale up. */
+export const renderMagmaEruption: SkillRenderer = ({ ctx, palette, x, y, dir, nowSec }) => {
+  const { primary, secondary, accent, tier, scale: sc } = palette;
+  const rs = sc * (tier >= 4 ? 1.5 : tier === 3 ? 1.25 : 1.0);
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir, 1);
+
+  // Pass 1 ('screen'): Deep magma glow rising from below the target point.
+  ctx.globalCompositeOperation = 'screen';
+  radialBloom(ctx, 0, 22 * rs, 68 * rs, hexToRgba(primary, 0.44), hexToRgba('#7f1d1d', 0.22));
+
+  // Pass 2 ('source-over'): Glowing fissure cracks radiating outward on the ground.
+  ctx.globalCompositeOperation = 'source-over';
+  const crackCount = tier >= 4 ? 6 : tier === 3 ? 4 : 3;
+  for (let c = 0; c < crackCount; c++) {
+    const ca = (c / crackCount) * TAU;
+    const cr = (14 + (c % 3) * 10) * rs;
+    const cx = Math.cos(ca) * (18 + c * 13) * rs;
+    const cy = Math.sin(ca) * (10 + c * 7) * rs;
+    const crackGrad = ctx.createLinearGradient(cx, cy, cx + Math.cos(ca) * cr, cy + Math.sin(ca) * cr);
+    crackGrad.addColorStop(0, '#110a0a');
+    crackGrad.addColorStop(0.5, primary);
+    crackGrad.addColorStop(1, secondary);
+    ctx.strokeStyle = crackGrad;
+    ctx.lineWidth = (2.8 - c * 0.25) * rs;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ca) * cr, cy + Math.sin(ca) * cr);
+    ctx.stroke();
+  }
+
+  // Pass 3 ('lighter'): Rising magma orbs drifting up along the fissures.
+  const orbCount = tier >= 4 ? 5 : tier === 3 ? 4 : 3;
+  for (let o = 0; o < orbCount; o++) {
+    const of = (nowSec * 2 + o / orbCount) % 1;
+    const oa = (o / orbCount) * TAU;
+    const ox = Math.cos(oa) * (28 + o * 15) * rs * (1 - of * 0.5);
+    const oy = Math.sin(oa) * (18 + o * 11) * rs * (1 - of * 0.5) - of * 42 * rs;
+    const orad = (6 + o * 2) * rs * (1 - of * 0.4);
+    ctx.globalAlpha = (1 - of) * 0.92;
+    const orbGrad = ctx.createRadialGradient(ox, oy, 1, ox, oy, orad);
+    orbGrad.addColorStop(0, accent);
+    orbGrad.addColorStop(0.45, primary);
+    orbGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orbGrad;
+    ctx.beginPath();
+    ctx.arc(ox, oy, orad, 0, TAU);
+    ctx.fill();
+  }
+
+  // Pass 4 ('screen'): Expanding heat rings at the eruption center.
+  const ringCount = tier >= 4 ? 4 : tier === 3 ? 3 : 2;
+  for (let r = 0; r < ringCount; r++) {
+    const phase = (nowSec * 3 + r / ringCount) % 1;
+    const rr = phase * 52 * rs;
+    ctx.globalAlpha = (1 - phase) * 0.72;
+    ctx.beginPath();
+    ctx.arc(0, 26 * rs, rr, 0, TAU);
+    strokeDoublePass(ctx, secondary, 3 * rs, 0.5, accent, 1.2 * rs, 0.85);
+  }
+
+  // Pass 5 ('lighter'): Floating ember sparks drifting upward and fading.
+  const sparkCount = tier >= 4 ? 12 : tier === 3 ? 9 : 6;
+  ctx.lineCap = 'round';
+  for (let s = 0; s < sparkCount; s++) {
+    const sf = (nowSec * 1.5 + s / sparkCount) % 1;
+    const sa = (s / sparkCount) * TAU;
+    const sx = Math.cos(sa) * (12 + s * 9) * rs * sf;
+    const sy = Math.sin(sa) * (10 + s * 7) * rs * sf - sf * 48 * rs;
+    ctx.globalAlpha = Math.sin(sf * Math.PI) * 0.92;
+    ctx.strokeStyle = s % 2 === 0 ? accent : '#ffffff';
+    ctx.lineWidth = (1.6 - sf * 0.9) * rs;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx - Math.cos(sa) * 7 * rs * sf, sy - Math.sin(sa) * 7 * rs * sf);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+};

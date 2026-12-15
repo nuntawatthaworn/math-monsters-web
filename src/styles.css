@@ -501,8 +501,8 @@ input {
 
 .battle-stage-wrap canvas {
   width: 100%;
-  max-width: 900px;
-  aspect-ratio: 900 / 440;
+  max-width: 1200px;
+  aspect-ratio: 1200 / 560;
   border-radius: 24px;
   border: 2px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);

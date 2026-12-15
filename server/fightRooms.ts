@@ -33,7 +33,7 @@ type Room = {
   questionSeq: number;
 };
 
-const LOAD_TIMEOUT_MS = 45_000;
+const LOAD_TIMEOUT_MS = 180_000;
 const now = () => performance.timeOrigin + performance.now();
 const otherSide = (side: Side): Side => side === 0 ? 1 : 0;
 const validFighter = (value: unknown): value is FighterId => typeof value === 'string' && Object.hasOwn(FIGHTERS, value);

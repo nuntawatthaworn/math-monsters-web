@@ -12,6 +12,22 @@ type PoseFrame = readonly [left: number, top: number, right: number, bottom: num
 type FighterFraming = { stature: number; frames: readonly [PoseFrame, PoseFrame, PoseFrame, PoseFrame] };
 
 export const FIGHTER_FRAMING: Record<FighterId, FighterFraming> = {
+  'solar-dragon-knight': { stature: 1.12, frames: [
+    [17, 151, 623, 640, 369, 224, 640], [0, 103, 640, 640, 380, 224, 640],
+    [17, 39, 623, 640, 369, 224, 640], [3, 179, 637, 640, 365, 224, 640],
+  ] },
+  'lunar-dragon-mage': { stature: 1.03, frames: [
+    [25, 87, 615, 640, 360, 238, 640], [14, 112, 625, 640, 365, 238, 640],
+    [23, 86, 616, 640, 361, 238, 640], [0, 106, 640, 640, 375, 238, 640],
+  ] },
+  'forge-automaton': { stature: 1.15, frames: [
+    [58, 95, 582, 640, 315, 118, 640], [46, 122, 593, 640, 323, 154, 640],
+    [70, 0, 570, 640, 305, 110, 640], [46, 104, 593, 640, 274, 133, 640],
+  ] },
+  'storm-automaton': { stature: 1.02, frames: [
+    [132, 139, 507, 640, 305, 148, 640], [132, 139, 507, 640, 305, 148, 640],
+    [88, 0, 551, 640, 248, 120, 640], [122, 123, 517, 640, 200, 141, 640],
+  ] },
   'abyss-lord': { stature: 1.23, frames: [
     [5, 26, 634, 640, 301, 192, 640], [0, 90, 640, 640, 301, 198, 640],
     [28, 23, 611, 640, 294, 179, 640], [17, 41, 623, 640, 288, 179, 640],

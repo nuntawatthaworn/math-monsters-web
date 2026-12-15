@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Swords, Trophy } from 'lucide-react';
 import { getMonster } from '../../shared/monsters';
-import type { RoomSnapshot } from '../../shared/types';
+import { MONSTERS } from '../../shared/monsters';
+import type { RoomSnapshot, StandingEntry } from '../../shared/types';
 import { BattleArenaCanvas } from '../components/BattleArenaCanvas';
 
 interface BattleScreenProps {
@@ -17,6 +18,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
       </div>
     );
   }
+
+  const IS_DEV = import.meta.env.DEV;
 
   const { standings, match } = battle;
   const byId = new Map(standings.map((s) => [s.id, s]));
@@ -79,9 +82,173 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
   const rightSkill = rightMon.skills[right.form];
   const winner = match.winnerId ? byId.get(match.winnerId) : null;
 
+  // ---------- Dev-only battle lab ----------
+  const [dev, setDev] = useState<{
+    open: boolean;
+    monsterId: string;
+    form: number;
+    side: 'left' | 'right';
+    forceClash: boolean;
+    testSkill: boolean;
+  }>({
+    open: false,
+    monsterId: left.monster,
+    form: left.form,
+    side: 'left',
+    forceClash: false,
+    testSkill: false,
+  });
+
+  // Reset one-shot test trigger after it has been consumed by the canvas.
+  useEffect(() => {
+    if (!IS_DEV || !dev.testSkill) return;
+    const t = setTimeout(() => setDev((d) => ({ ...d, testSkill: false })), 80);
+    return () => clearTimeout(t);
+  }, [IS_DEV, dev.testSkill]);
+
+  const devFighterBase = dev.side === 'left' ? left : right;
+  const devOverride = IS_DEV
+    ? {
+        side: dev.side,
+        fighter: { ...devFighterBase, monster: dev.monsterId, form: dev.form },
+      }
+    : undefined;
+
   return (
     <div className="container">
-      <div className="battle-stage-wrap">
+      <div className="battle-stage-wrap" style={{ position: 'relative' }}>
+        {/* Dev Control Panel */}
+        {IS_DEV && dev.open && (
+          <div style={{
+            position: 'absolute',
+            top: 12,
+            left: 12,
+            zIndex: 600,
+            minWidth: 250,
+            background: 'rgba(15, 23, 42, 0.92)',
+            border: '1px solid var(--card-border)',
+            borderRadius: 16,
+            padding: 14,
+            color: '#fff',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.45)',
+            backdropFilter: 'blur(12px)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <span style={{ color: '#fde047', fontWeight: 800, fontSize: '0.85rem' }}>⚙️ Dev Lab</span>
+              <button
+                onClick={() => setDev((d) => ({ ...d, open: false }))}
+                style={{
+                  background: 'transparent', border: '1px solid rgba(255,255,255,0.3)',
+                  color: '#cbd5e1', borderRadius: 8, padding: '2px 8px', fontSize: '0.8rem', cursor: 'pointer',
+                }}
+              >
+                ปิด
+              </button>
+            </div>
+
+            <div style={{ marginBottom: 10 }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: 6 }}>
+                มอนสเตอร์
+              </label>
+              <select
+                value={dev.monsterId}
+                onChange={(e) => setDev((d) => ({ ...d, monsterId: e.target.value }))}
+                style={{
+                  width: '100%', background: '#0b1026', border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: 10, padding: '6px 10px', color: '#fff', fontSize: '0.85rem',
+                }}
+              >
+                {MONSTERS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} <span style={{ color: '#64748b', fontWeight: 400 }}>({m.element})</span>
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ marginBottom: 10 }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: 6 }}>
+                ร่าง
+              </label>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {[1, 2, 3, 4].map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setDev((d) => ({ ...d, form: f - 1 }))}
+                    style={{
+                      flex: 1, padding: '6px 4px', borderRadius: 10, fontSize: '0.85rem', fontWeight: 700,
+                      cursor: 'pointer',
+                      border: `1px solid ${dev.form === f - 1 ? '#fde047' : 'rgba(255,255,255,0.2)'}`,
+                      background: dev.form === f - 1 ? 'rgba(250,204,21,0.15)' : '#0b1026',
+                      color: dev.form === f - 1 ? '#fde047' : '#cbd5e1',
+                    }}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 10, display: 'flex', gap: 6 }}>
+              <button
+                onClick={() => setDev((d) => ({ ...d, side: 'left' }))}
+                style={{
+                  flex: 1, padding: '6px 4px', borderRadius: 10, fontSize: '0.85rem', fontWeight: 700,
+                  cursor: 'pointer',
+                  border: `1px solid ${dev.side === 'left' ? '#fde047' : 'rgba(255,255,255,0.2)'}`,
+                  background: dev.side === 'left' ? 'rgba(250,204,21,0.15)' : '#0b1026',
+                  color: dev.side === 'left' ? '#fde047' : '#cbd5e1',
+                }}
+              >
+                ซ้าย
+              </button>
+              <button
+                onClick={() => setDev((d) => ({ ...d, side: 'right' }))}
+                style={{
+                  flex: 1, padding: '6px 4px', borderRadius: 10, fontSize: '0.85rem', fontWeight: 700,
+                  cursor: 'pointer',
+                  border: `1px solid ${dev.side === 'right' ? '#fde047' : 'rgba(255,255,255,0.2)'}`,
+                  background: dev.side === 'right' ? 'rgba(250,204,21,0.15)' : '#0b1026',
+                  color: dev.side === 'right' ? '#fde047' : '#cbd5e1',
+                }}
+              >
+                ขวา
+              </button>
+            </div>
+
+            <div style={{ marginBottom: 10 }}>
+              <button
+                onClick={() => setDev((d) => ({ ...d, forceClash: !dev.forceClash }))}
+                style={{
+                  width: '100%', padding: '8px 10px', borderRadius: 10, fontSize: '0.85rem', fontWeight: 700,
+                  cursor: 'pointer',
+                  border: `1px solid ${dev.forceClash ? '#fde047' : 'rgba(255,255,255,0.2)'}`,
+                  background: dev.forceClash ? 'rgba(250,204,21,0.15)' : '#0b1026',
+                  color: dev.forceClash ? '#fde047' : '#cbd5e1',
+                }}
+              >
+                {dev.forceClash ? 'ยกเลิกบังคับ Clash' : 'บังคับสนามเป็น Clash'}
+              </button>
+            </div>
+
+            <button
+              onClick={() => setDev((d) => ({ ...d, testSkill: true }))}
+              style={{
+                width: '100%', marginTop: 6, padding: '10px 12px', borderRadius: 12, fontSize: '0.95rem',
+                fontWeight: 800, cursor: 'pointer',
+                background: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)',
+                color: '#1e1b4b', boxShadow: '0 5px 0 #a16207',
+                border: 'none',
+              }}
+            >
+              🔥 ทดสอบสกิล
+            </button>
+            <div style={{ marginTop: 10, fontSize: '0.7rem', color: '#64748b', lineHeight: 1.4 }}>
+              Dev mode only — จำลองสกิลบนสนาม ไม่ส่งไปเซิร์ฟเวอร์
+            </div>
+          </div>
+        )}
+
         {/* Match Header */}
         <div className="hero-badge" style={{ marginBottom: 0 }}>
           <Swords size={16} />
@@ -154,7 +321,14 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
         </div>
 
         {/* Animated 2D Battle Canvas */}
-        <BattleArenaCanvas leftFighter={left} rightFighter={right} match={match} />
+        <BattleArenaCanvas
+          leftFighter={left}
+          rightFighter={right}
+          match={match}
+          devOverride={devOverride}
+          devForceStage={IS_DEV && dev.forceClash ? 'clash' : undefined}
+          devTestSkill={IS_DEV && dev.testSkill}
+        />
 
         {match.stage === 'outro' && winner && (
           <div className="evolve-banner" style={{ minWidth: 320 }}>

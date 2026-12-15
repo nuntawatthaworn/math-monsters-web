@@ -1,6 +1,8 @@
 import type React from 'react';
 import { MathMonstersGame } from './mathmonsters/MathMonstersGame';
 import { TugOfWarGame } from './tug-of-war/TugOfWarGame';
+import { fightArtUrls } from './fight/fighterArt';
+import { musicUrl } from '../engine/soundManager';
 import { FightGame } from './fight/FightGame';
 import { MONSTERS } from '../../shared/monsters';
 import { SPRITE_SHEETS } from '../engine/monsterEngine';
@@ -70,6 +72,7 @@ export const GAMES: GameDef[] = [
     kinds: ['local'],
     players: [1, 2],
     priceThb: null,
+    preload: [...fightArtUrls, musicUrl('fight'), musicUrl('select')],
     component: FightGame,
   },
 ];

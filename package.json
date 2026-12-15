@@ -9,7 +9,10 @@
     "dev:client": "vite",
     "build": "vite build",
     "start": "tsx server/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:fight-assets": "node scripts/check-fight-assets.mjs",
+    "test:fight-assets": "node --test scripts/fight-assets.unit.test.mjs",
+    "test:fight-assets:browser": "node --test scripts/fight-assets.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

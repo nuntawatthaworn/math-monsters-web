@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { soundManager } from '../../engine/soundManager';
 import { FightArena, type FightArenaHandle } from './FightArena';
-import { prepareFightArt } from './fighterArt';
+import { FightAssetLoading, useFightAssets } from './FightAssetLoading';
 import { FighterLineup } from './FighterLineup';
 import { FIGHTERS, FIGHTER_IDS, GAUGE_MAX, IMPACT_MS, SLOW, type FighterId } from './fightConfig';
 import { planMove } from './fightRules';
@@ -25,22 +25,13 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
   const [partner, setPartner] = useState<FighterId>(FIGHTER_IDS[1]);
   const [background, setBackground] = useState(1);
   const [lineupOpen, setLineupOpen] = useState(false);
-  const [readyScene, setReadyScene] = useState('');
   const [shaking, setShaking] = useState(false);
   const arenaRef = useRef<FightArenaHandle>(null);
   const impactTimer = useRef<number>();
-  const scene = `${attacker}:${partner}:${background}`;
-  const loading = readyScene !== scene;
+  const assets = useFightAssets(attacker, partner, background);
+  const loading = !assets.ready;
 
   useLayoutEffect(() => () => window.clearTimeout(impactTimer.current), []);
-
-  useEffect(() => {
-    let active = true;
-    void prepareFightArt([attacker, partner], background).then(() => {
-      if (active) setReadyScene(scene);
-    });
-    return () => { active = false; };
-  }, [attacker, partner, background, scene]);
 
   function resetPreview() {
     window.clearTimeout(impactTimer.current);
@@ -97,8 +88,8 @@ export function SkillPreview({ backgroundCount, onBack }: Props) {
         </label>
       </div>
       <div className={`fight-canvas-wrap${shaking ? ' fight-shake' : ''}`} onAnimationEnd={() => setShaking(false)}>
-        <FightArena ref={arenaRef} background={background} fighters={[attacker, partner]} streak={[0, 0]} shields={[0, 0]} onShake={() => setShaking(true)} />
-        {loading && <div className="fight-loading fight-overlay"><p role="status">กำลังโหลดภาพสนามและตัวละคร…</p></div>}
+        {!loading && <FightArena ref={arenaRef} background={background} fighters={[attacker, partner]} streak={[0, 0]} shields={[0, 0]} onShake={() => setShaking(true)} />}
+        {loading && <FightAssetLoading {...assets} />}
       </div>
       <div className="fight-actions" role="group" aria-label="เลือกท่าที่จะทดลอง">
         {ATTACKS.map(({ label, gauge, streak }) => (

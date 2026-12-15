@@ -3,7 +3,7 @@ import { soundManager } from '../../engine/soundManager';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { clock, FightHudSide, SIDE_NAME, vars } from './FightDisplay';
 import { FIGHTERS, FIGHT_MINUTE_MS, KEYS } from './fightConfig';
-import { prepareFightArt } from './fighterArt';
+import { FightAssetLoading, useFightAssets } from './FightAssetLoading';
 import type { FightAttack, FightImpact, FightRound } from './fightOnlineProtocol';
 import type { Move, Side } from './fightRules';
 import { formatNumber } from './mathQuestions';
@@ -32,6 +32,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
   const winner = round.phase === 'result' ? round.winner : null;
   const first = round.phase === 'loading' ? round.fighters[0] : null;
   const second = round.phase === 'loading' ? round.fighters[1] : null;
+  const assets = useFightAssets(first ?? undefined, second ?? undefined, round.background);
 
   function playAnimations() {
     const view = arena.current;
@@ -74,13 +75,8 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
   }, [playing]);
 
   useEffect(() => {
-    if (!first || !second) return;
-    let active = true;
-    void prepareFightArt([first, second], round.background, { waitForRetry: true }).then(() => {
-      if (active && socket.connected) socket.emit('fight:loaded', round.id);
-    });
-    return () => { active = false; };
-  }, [socket, first, second, round.id, round.background]);
+    if (assets.ready && socket.connected) socket.emit('fight:loaded', round.id);
+  }, [socket, assets.ready, round.id]);
 
   useEffect(() => {
     if (!playing) return;
@@ -133,11 +129,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
     return () => window.removeEventListener('keydown', onKey);
   }, [disabled, question, deadline, socket]);
 
-  if (round.phase === 'loading') {
-    return <div className="fight-loading"><p role="status">
-      {round.loaded[side] ? 'กำลังรออีกฝ่ายโหลดภาพ…' : 'กำลังโหลดภาพสนามและตัวละคร…'}
-    </p></div>;
-  }
+  if (round.phase === 'loading') return <FightAssetLoading {...assets} />;
 
   const [a, b] = round.fighters;
   const { maxHp, minutes } = round.settings;
