@@ -8,7 +8,7 @@
 - **ตำแหน่งโปรเจกต์:** `c:\Project\MathMonstersWeb` (แยกจากโปรเจกต์ Roblox เดิมที่ `c:\Project\ROBLOX`)
 - **Stack:** Vite + React + TypeScript (Frontend Canvas 60fps) + Node.js + Express + Socket.IO (Backend Real-time Multiplayer & Solo)
 - **คำสั่งหลัก:**
-  - `npm run dev` — รันเซิร์ฟเวอร์ (port 3001) + Vite dev (port 5173)
+  - `npm run dev` — เปิดเกมที่ `http://localhost:5555` (Vite dev ใช้พอร์ต 5555 เท่านั้น) และรัน API/Socket.IO ที่พอร์ต 3001
   - `npm run typecheck` — ตรวจ TypeScript (`tsc --noEmit`)
   - `npm run build` — Build frontend ลง `dist/`
   - `npm start` — รัน Production server ที่ `http://localhost:3001`
