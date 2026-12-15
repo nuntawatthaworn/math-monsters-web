@@ -11,3 +11,8 @@ __pycache__/
 *.pyc
 Thumbs.db
 .DS_Store
+# scratch test logs and outputs from idle/popup/webp runs
+docs/idle/*.log
+docs/img/*.log
+docs/idle/*-out.md
+docs/img/*-out.md
