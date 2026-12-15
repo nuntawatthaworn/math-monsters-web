@@ -1,5 +1,5 @@
 // Offline cache. Page-side warming (src/offline.ts) writes into the same cache name.
-const CACHE = 'mm-v1';
+const CACHE = 'mm-v2';
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const HASHED = /\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$/;
 

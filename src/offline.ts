@@ -1,4 +1,4 @@
-const CACHE = 'mm-v1'; // keep in sync with public/sw.js
+const CACHE = 'mm-v2'; // keep in sync with public/sw.js
 
 export function registerOffline() {
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
