@@ -9,13 +9,13 @@ import '../tug-of-war/tug-of-war.css';
 import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { FightAssetLoading, useFightAssets } from './FightAssetLoading';
-import { BACKGROUND_COUNT, BASIC_DAMAGE, DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_MINUTE_MS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, SLOW, type FightSettings, type FighterId, type PoweredAttack } from './fightConfig';
+import { BACKGROUND_COUNT, DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_MINUTE_MS, IMPACT_MS, KEYS, LOCK_MS, SLOW, type FightSettings, type FighterId } from './fightConfig';
 import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, wrongAnswerPenalty, type Move, type Side } from './fightRules';
 import { createFightQuestionGenerator, formatNumber, type FightQuestion } from './mathQuestions';
-import { SKILLS } from './skills';
 import { SkillPreview } from './SkillPreview';
-import { clock, FightHudSide, FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
+import { clock, FightHudSide, SIDE_NAME, vars } from './FightDisplay';
 import { OnlineFight } from './OnlineFight';
+import { FightSetup } from './FightSetup';
 import { FightSettingsControls, FightSetupOptions, type FightSettingsDraft } from './FightSettingsControls';
 import { FIGHT_OPS } from './fightOnlineProtocol';
 
@@ -45,12 +45,6 @@ const patchFighter = (m: Match, side: Side, patch: Partial<Combatant>): Match =>
   fighters[side] = { ...fighters[side], ...patch };
   return { ...m, fighters };
 };
-function attackText({ damage, heal, shield }: PoweredAttack) {
-  if (heal) return `ตี ${damage} + ฟื้น ${heal}`;
-  if (shield) return `ตี ${damage} + โล่ ${shield}`;
-  return `ตี ${damage}`;
-}
-
 const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [picks, setPicks] = useState<[FighterId | null, FighterId | null]>([null, null]);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -276,70 +270,51 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     };
 
     return (
-      <main className="fight-game fight-picker" ref={shellRef}>
+      <main className="fight-game fight-setup-shell" ref={shellRef}>
         {topBar}
-        <h1 className="fight-title">{FIGHT_TITLE}</h1>
-        <section className="fight-setup" aria-label="เลือกตัวละคร">
-          <div className="fight-slots">
-            {([0, 1] as const).map((side) => {
-              const id = picks[side];
-              return (
-                <button
-                  type="button"
-                  key={side}
-                  className="fight-slot"
-                  style={vars(id ? FIGHTERS[id].color : '#4a3a70')}
-                  disabled={id === null}
-                  onClick={() => {
-                    setNotice('');
-                    setPicks((prev) => (side === 0 ? [null, prev[1]] : [prev[0], null]));
-                  }}
-                  aria-label={id ? `${SIDE_NAME[side]} ${FIGHTERS[id].name} กดเพื่อเลือกใหม่` : `${SIDE_NAME[side]} ยังไม่เลือก`}
-                >
-                  <span>{SIDE_NAME[side]}</span>
-                  <strong>{id ? FIGHTERS[id].name : current === side ? 'เลือกตัวละคร' : 'ยังไม่เลือก'}</strong>
-                </button>
-              );
-            })}
-          </div>
-
-          <FightSetupOptions ops={ops} onToggleOp={(op) => setOps((prev) => {
-            const selected = prev.includes(op);
-            if (selected && prev.length === 1) return prev;
-            return FIGHT_OPS.filter((candidate) => candidate === op ? !selected : prev.includes(candidate));
-          })}>
-            <FightSettingsControls values={settings} onChange={(key, value) => setSettings((prev) => ({ ...prev, [key]: value }))} />
-          </FightSetupOptions>
-          <div className="fight-select-grid" role="region" aria-label="รายชื่อตัวละคร" tabIndex={0}>
-            {FIGHTER_IDS.map((id) => {
-              const f = FIGHTERS[id];
-              return (
-                <button
-                  type="button"
-                  key={id}
-                  className="fight-card"
-                  style={vars(f.color)}
-                  aria-pressed={picks.includes(id)}
-                  onClick={() => pickCard(id)}
-                >
-                  <FighterPortrait id={id} />
-                  <strong>{f.name}</strong>
-                  <span>โจมตี: {f.basic.name} (ตี {BASIC_DAMAGE})</span>
-                  <span>สกิล: {SKILLS[id].skill.name} ({attackText(SKILLS[id].skill)})</span>
-                  <span>ไม้ตาย: {f.special.name} ({attackText(f.special)})</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="fight-actions">
+        <FightSetup
+          selected={picks}
+          onPick={pickCard}
+          showMoves
+          slots={([0, 1] as const).map((side) => {
+            const id = picks[side];
+            return (
+              <button
+                type="button"
+                key={side}
+                className="fight-slot"
+                data-active={current === side}
+                style={vars(id ? FIGHTERS[id].color : '#4a3a70')}
+                disabled={id === null}
+                onClick={() => {
+                  setNotice('');
+                  setPicks((prev) => (side === 0 ? [null, prev[1]] : [prev[0], null]));
+                }}
+                aria-label={id ? `${SIDE_NAME[side]} ${FIGHTERS[id].name} กดเพื่อเลือกใหม่` : `${SIDE_NAME[side]} ยังไม่เลือก`}
+              >
+                <span>{SIDE_NAME[side]}</span>
+                <strong>{id ? FIGHTERS[id].name : current === side ? 'เลือกตัวละคร' : 'ยังไม่เลือก'}</strong>
+                {id && <small>เลือกใหม่</small>}
+              </button>
+            );
+          })}
+          tools={<>
             <button type="button" className="btn-ghost" disabled={current === null} onClick={randomPick}>สุ่ม</button>
-            <button type="button" className="fight-start" disabled={!(p1 && p2) || settings.maxHp === null || settings.minutes === null}
-              onClick={() => { if (p1 && p2) start([p1, p2]); }}>เริ่มศึก</button>
             {canPreview && <button type="button" className="btn-ghost" onClick={() => setPreviewOpen(true)}>ทดลองดูสกิล</button>}
-          </div>
-          <p className="fight-notice" role="status">{notice}</p>
-        </section>
+          </>}
+          settings={<FightSetupOptions ops={ops} onToggleOp={(op) => setOps((prev) => {
+              const selected = prev.includes(op);
+              if (selected && prev.length === 1) return prev;
+              return FIGHT_OPS.filter((candidate) => candidate === op ? !selected : prev.includes(candidate));
+            })}>
+              <FightSettingsControls values={settings} onChange={(key, value) => setSettings((prev) => ({ ...prev, [key]: value }))} />
+          </FightSetupOptions>}
+          actions={<>
+            <button type="button" className="fight-start" disabled={!(p1 && p2) || settings.maxHp === null || settings.minutes === null} aria-describedby="fight-start-help"
+              onClick={() => { if (p1 && p2) start([p1, p2]); }}>เริ่มศึก</button>
+            <p id="fight-start-help" className="fight-notice" role="status">{notice || (!(p1 && p2) ? 'เลือกตัวละครให้ครบ 2 ฝั่ง' : settings.maxHp === null || settings.minutes === null ? 'กรอกเลือดและเวลาให้ครบ' : null)}</p>
+          </>}
+        />
       </main>
     );
   }

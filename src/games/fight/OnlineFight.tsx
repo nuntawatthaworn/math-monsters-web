@@ -5,10 +5,11 @@ import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { ServerWaitPopup } from '../../components/ServerWaitPopup';
 import { soundManager } from '../../engine/soundManager';
-import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, FIGHT_TITLE } from './fightConfig';
-import { FighterPortrait, SIDE_NAME, vars } from './FightDisplay';
+import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHT_TITLE } from './fightConfig';
+import { SIDE_NAME, vars } from './FightDisplay';
 import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_SIDES, type FightClientEvents, type FightRoom, type FightRoomReply, type FightServerEvents } from './fightOnlineProtocol';
 import { OnlineFightBattle } from './OnlineFightBattle';
+import { FightSetup } from './FightSetup';
 import { FightSettingsControls, FightSetupOptions, type FightSettingsDraft } from './FightSettingsControls';
 
 export type OnlineFightSocket = Socket<FightServerEvents, FightClientEvents>;
@@ -203,63 +204,55 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   const isHost = room.side === 0;
   const invalidSettings = isHost && (settings.maxHp === null || settings.minutes === null);
   return (
-    <main className="fight-game fight-online fight-online-lobby" ref={shellRef}>
+    <main className="fight-game fight-online fight-setup-shell" ref={shellRef}>
       {header}
-      <h1 className="fight-title">{FIGHT_TITLE}</h1>
-      <div className="fight-room-code">
-        <span>รหัสห้อง</span>
-        <strong>{room.code}</strong>
-        {!opponent && <span>ส่งรหัสให้เพื่อนเพื่อเข้าห้อง</span>}
-      </div>
-      <section className="fight-setup" aria-label="เลือกตัวละคร">
-        <div className="fight-slots">
-          {FIGHT_SIDES.map((side) => {
-            const player = room.players[side];
-            const fighter = player?.fighter && FIGHTERS[player.fighter];
-            return (
-              <div key={side} className="fight-slot" style={vars(fighter ? fighter.color : '#4a3a70')}>
-                <span>{SIDE_NAME[side]}{side === room.side ? ' (คุณ)' : ''}</span>
-                <strong>{fighter ? fighter.name : player ? 'ยังไม่เลือก' : 'รอเข้าห้อง'}</strong>
-                {player && <span>{player.ready ? 'พร้อม' : 'ยังไม่พร้อม'}</span>}
-              </div>
-            );
-          })}
-        </div>
-        <FightSetupOptions ops={room.ops} onToggleOp={isHost ? (op) => socket.emit('fight:op', op) : undefined}>
-          {isHost ? (
-            <FightSettingsControls values={settings} disabled={me?.ready} onChange={(key, value) => {
-              setSettings((prev) => ({ ...prev, [key]: value }));
-              if (value !== null) socket.emit('fight:setting', key, value);
-            }} />
-          ) : (
-            <div className="fight-settings" role="group" aria-label="ตั้งค่าการต่อสู้">
-              <div className="fight-setting">
-                <span>เลือดเริ่มต้น (HP)</span>
-                <span className="fight-setting-value">{room.settings.maxHp}</span>
-              </div>
-              <div className="fight-setting">
-                <span>เวลาสู้ (นาที)</span>
-                <span className="fight-setting-value">{room.settings.minutes}</span>
-              </div>
+      <FightSetup
+        roomCode={room.code}
+        selected={[me?.fighter ?? null]}
+        unavailable={opponent?.fighter}
+        locked={me?.ready}
+        onPick={(id) => socket.emit('fight:pick', id)}
+        slots={FIGHT_SIDES.map((side) => {
+          const player = room.players[side];
+          const fighter = player?.fighter && FIGHTERS[player.fighter];
+          return (
+            <div key={side} className="fight-slot" data-active={side === room.side && !fighter} style={vars(fighter ? fighter.color : '#4a3a70')}>
+              <span>{SIDE_NAME[side]}{side === room.side ? ' (คุณ)' : ''}</span>
+              <strong>{fighter ? fighter.name : player ? 'ยังไม่เลือก' : 'รอเข้าห้อง'}</strong>
+              {player && <small data-ready={player.ready}>{player.ready ? 'พร้อม' : 'ยังไม่พร้อม'}</small>}
             </div>
-          )}
-        </FightSetupOptions>
-        <div className="fight-actions">
-          <button type="button" className={me?.ready ? 'btn-ghost' : 'fight-start'} disabled={!me?.fighter || invalidSettings}
+          );
+        })}
+        actions={<>
+          <button type="button" className={me?.ready ? 'btn-ghost' : 'fight-start'} disabled={!me?.ready && (!me?.fighter || invalidSettings)}
+            aria-describedby="fight-ready-help"
             onClick={() => socket.emit('fight:ready', !me?.ready)}>
             {me?.ready ? 'ยกเลิกพร้อม' : 'พร้อม'}
           </button>
-        </div>
-        <div className="fight-select-grid" role="region" aria-label="รายชื่อตัวละคร" tabIndex={0}>
-          {FIGHTER_IDS.map((id) => (
-            <button type="button" key={id} className="fight-card" style={vars(FIGHTERS[id].color)} aria-pressed={me?.fighter === id}
-              disabled={me?.ready || opponent?.fighter === id} onClick={() => socket.emit('fight:pick', id)}>
-              <FighterPortrait id={id} />
-              <strong>{FIGHTERS[id].name}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
+          <p id="fight-ready-help" className="fight-notice" role="status">
+            {me?.ready ? 'รออีกฝ่ายพร้อม' : invalidSettings ? 'กรอกเลือดและเวลาให้ครบ' : !me?.fighter ? 'เลือกตัวละครก่อน' : null}
+          </p>
+        </>}
+        settings={<FightSetupOptions ops={room.ops} onToggleOp={isHost ? (op) => socket.emit('fight:op', op) : undefined}>
+            {isHost ? (
+              <FightSettingsControls values={settings} disabled={me?.ready} onChange={(key, value) => {
+                setSettings((prev) => ({ ...prev, [key]: value }));
+                if (value !== null) socket.emit('fight:setting', key, value);
+              }} />
+            ) : (
+              <div className="fight-settings" role="group" aria-label="ตั้งค่าการต่อสู้">
+                <div className="fight-setting">
+                  <span>เลือดเริ่มต้น (HP)</span>
+                  <span className="fight-setting-value">{room.settings.maxHp}</span>
+                </div>
+                <div className="fight-setting">
+                  <span>เวลาสู้ (นาที)</span>
+                  <span className="fight-setting-value">{room.settings.minutes}</span>
+                </div>
+              </div>
+            )}
+        </FightSetupOptions>}
+      />
     </main>
   );
 }
