@@ -3,12 +3,12 @@ import type { Namespace, Server, Socket } from 'socket.io';
 import type { MathOp } from '../shared/config';
 import { DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHT_MINUTE_MS, IMPACT_MS, LOCK_MS, SLOW, validFightSetting, type FightSettings, type FighterId } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightAttack, type FightClientEvents, type FightPair, type FightPlayer, type FightRoomReply, type FightRound, type FightServerEvents, type FightVitals, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
-import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Side } from '../src/games/fight/fightRules';
+import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, wrongAnswerPenalty, type Side } from '../src/games/fight/fightRules';
 import { createFightQuestionGenerator, type FightQuestion } from '../src/games/fight/mathQuestions';
 
 type FightSocket = Socket<FightClientEvents, FightServerEvents>;
 type Member = FightPlayer & { socket: FightSocket };
-type Combatant = { vitals: FightVitals; question: OwnQuestion; answer: number };
+type Combatant = { wrongAnswers: number; vitals: FightVitals; question: OwnQuestion; answer: number };
 type Round = {
   id: number;
   background: number;
@@ -77,7 +77,7 @@ function newQuestion(room: Room, round: Round) {
 }
 
 function newCombatant(room: Room, round: Round, id: FighterId): Combatant {
-  return { vitals: { id, hp: round.settings.maxHp, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room, round) };
+  return { wrongAnswers: 0, vitals: { id, hp: round.settings.maxHp, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room, round) };
 }
 
 function impact(room: Room, round: Round, pair: FightPair<Combatant>, attack: FightAttack) {
@@ -242,9 +242,14 @@ export function registerFightRooms(io: Server) {
       const question = self.question;
       if (question.id !== questionId || question.lockUntil !== 0 || index < 0 || index >= question.choices.length) return;
       if (question.choices[index] !== self.answer) {
+        const penalty = wrongAnswerPenalty(self.vitals.hp, self.wrongAnswers);
+        const loss = penalty.hp < self.vitals.hp ? ' (-1 HP)' : '';
+        self.wrongAnswers = penalty.wrongAnswers;
+        self.vitals.hp = penalty.hp;
+        round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], false);
         self.vitals.streak = nextStreak(self.vitals.streak, false);
         question.lockUntil = t + LOCK_MS;
-        question.feedback = { text: 'ลองอีกครั้ง', tone: 'wrong', until: question.lockUntil };
+        question.feedback = { text: `ลองอีกครั้ง${loss}`, tone: 'wrong', until: question.lockUntil };
         after(room, LOCK_MS, () => {
           Object.assign(self, newQuestion(room, round));
           publish(room);

@@ -1,3 +1,4 @@
+import { wrongAnswerPenalty } from './fightRules';
 // รันด้วย: npx tsx src/games/fight/fightRules.assert.ts
 import assert from 'node:assert/strict';
 import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, validFightSetting } from './fightConfig';
@@ -26,6 +27,12 @@ assert.equal(nextGauge(80, 'basic'), 100);
 assert.equal(nextGauge(100, 'ultimate'), 0);
 assert.equal(nextStreak(4, true), 5);
 assert.equal(nextStreak(4, false), 0);
+const firstWrong = wrongAnswerPenalty(2, 0);
+assert.deepEqual(firstWrong, { hp: 2, wrongAnswers: 1 });
+const secondWrong = wrongAnswerPenalty(firstWrong.hp, firstWrong.wrongAnswers);
+assert.deepEqual(secondWrong, { hp: 1, wrongAnswers: 0 });
+assert.deepEqual(wrongAnswerPenalty(1, 1), { hp: 0, wrongAnswers: 0 });
+assert.deepEqual(wrongAnswerPenalty(0, 1), { hp: 0, wrongAnswers: 0 });
 
 const vitals = (hp: number, shield = 0) => ({ hp, shield });
 const { maxHp } = DEFAULT_FIGHT_SETTINGS;

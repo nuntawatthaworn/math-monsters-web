@@ -18,6 +18,11 @@ export function nextStreak(streak: number, correct: boolean): number {
   return correct ? streak + 1 : 0;
 }
 
+export function wrongAnswerPenalty(hp: number, wrongAnswers: number) {
+  const pending = (wrongAnswers + 1) % 2;
+  return { hp: Math.max(0, hp - Number(pending === 0)), wrongAnswers: pending };
+}
+
 /** เกจเต็มแล้วตอบถูก = ใช้ท่าพิเศษและรีเซ็ตเกจ */
 export function nextGauge(gauge: number, kind: Move['kind']): number {
   return kind === 'ultimate' ? 0 : Math.min(GAUGE_MAX, gauge + GAUGE_PER_HIT);

@@ -10,7 +10,7 @@ import './fight.css';
 import { FightArena, type FightArenaHandle } from './FightArena';
 import { FightAssetLoading, useFightAssets } from './FightAssetLoading';
 import { BACKGROUND_COUNT, BASIC_DAMAGE, DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHTER_IDS, FIGHT_MINUTE_MS, FIGHT_TITLE, IMPACT_MS, KEYS, LOCK_MS, SLOW, type FightSettings, type FighterId, type PoweredAttack } from './fightConfig';
-import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, type Move, type Side } from './fightRules';
+import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, wrongAnswerPenalty, type Move, type Side } from './fightRules';
 import { createFightQuestionGenerator, formatNumber, type FightQuestion } from './mathQuestions';
 import { SKILLS } from './skills';
 import { SkillPreview } from './SkillPreview';
@@ -25,6 +25,7 @@ type Combatant = {
   shield: number;
   gauge: number;
   streak: number;
+  wrongAnswers: number;
   question: FightQuestion;
   lockUntil: number;
   /** ตอบผิดแล้ว: โจทย์เดิมค้างไว้จนล็อกหมด แล้วค่อยเปลี่ยนเป็นข้อใหม่ */
@@ -37,7 +38,7 @@ type Match = { id: number; background: number; fighters: [Combatant, Combatant];
 type PendingRound = { ids: [FighterId, FighterId]; background: number; settings: FightSettings; ops: readonly MathOp[] };
 
 const newCombatant = (id: FighterId, question: FightQuestion, maxHp: number): Combatant => ({
-  id, hp: maxHp, shield: 0, gauge: 0, streak: 0, question, lockUntil: 0, refresh: false, feedback: '', feedbackUntil: 0,
+  id, hp: maxHp, shield: 0, gauge: 0, streak: 0, wrongAnswers: 0, question, lockUntil: 0, refresh: false, feedback: '', feedbackUntil: 0,
 });
 const patchFighter = (m: Match, side: Side, patch: Partial<Combatant>): Match => {
   const fighters: [Combatant, Combatant] = [m.fighters[0], m.fighters[1]];
@@ -121,7 +122,11 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
 
     if (value !== c.question.answer) {
       soundManager.playWrong();
-      commit(patchFighter(m, side, { streak: 0, refresh: true, lockUntil: t + LOCK_MS, feedback: 'ลองอีกครั้ง', tone: 'wrong', feedbackUntil: t + LOCK_MS }));
+      const penalty = wrongAnswerPenalty(c.hp, c.wrongAnswers);
+      const loss = penalty.hp < c.hp ? ' (-1 HP)' : '';
+      const [a, b] = m.fighters;
+      const hp = [side === 0 ? penalty.hp : a.hp, side === 1 ? penalty.hp : b.hp] as const;
+      commit(patchFighter({ ...m, winner: matchWinner(hp, false) }, side, { ...penalty, streak: 0, refresh: true, lockUntil: t + LOCK_MS, feedback: `ลองอีกครั้ง${loss}`, tone: 'wrong', feedbackUntil: t + LOCK_MS }));
       setNow(t);
       return;
     }
