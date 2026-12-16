@@ -1,5 +1,6 @@
 import { DRAGON_IDLE_FRAME_MS } from './dragonFighters';
 import { ROBOT_IDLE_FRAME_MS } from './robotFighters';
+import { KITTEN_IDLE_FRAME_MS } from './kittenFighters';
 import type { FighterId } from './fightConfig';
 
 export const IDLE_CELL = 800;
@@ -9,6 +10,7 @@ export const IDLE_FRAME_COUNT = 4;
 export const FIGHTER_IDLE_FRAME_MS: Record<FighterId, number> = {
   ...DRAGON_IDLE_FRAME_MS,
   ...ROBOT_IDLE_FRAME_MS,
+  ...KITTEN_IDLE_FRAME_MS,
   'moon-blade': 200,
   'demon-hunter': 200,
   'knight-of-night': 390,

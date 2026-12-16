@@ -1,25 +1,28 @@
 import { randomInt } from 'node:crypto';
 import type { Namespace, Server, Socket } from 'socket.io';
 import type { MathOp } from '../shared/config';
-import { DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHT_MINUTE_MS, IMPACT_MS, LOCK_MS, SLOW, validFightSetting, type FightSettings, type FighterId } from '../src/games/fight/fightConfig';
+import { DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHT_MINUTE_MS, IMPACT_MS, LOCK_MS, SLOW, missingFightSetting, validFightSetting, type FightMode, type FightSettings, type FighterId } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightAttack, type FightClientEvents, type FightPair, type FightPlayer, type FightRoomReply, type FightRound, type FightServerEvents, type FightVitals, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
 import { applyHit, matchWinner, nextBackground, nextGauge, nextStreak, planMove, wrongAnswerPenalty, type Side } from '../src/games/fight/fightRules';
 import { createFightQuestionGenerator, type FightQuestion } from '../src/games/fight/mathQuestions';
+import { ALL_ENGLISH_TOPICS, createEnglishQuestionGenerator, type EnglishQuestion, type EnglishTopicId } from '../src/games/fight/englishQuestions';
+type AnyFightQuestion = FightQuestion | EnglishQuestion;
 
 type FightSocket = Socket<FightClientEvents, FightServerEvents>;
 type Member = FightPlayer & { socket: FightSocket };
-type Combatant = { wrongAnswers: number; vitals: FightVitals; question: OwnQuestion; answer: number };
+type Combatant = { vitals: FightVitals; question: OwnQuestion; answerIndex: number };
 type Round = {
   id: number;
   background: number;
   settings: FightSettings;
   picks: FightPair<FighterId>;
-  nextQuestion: () => FightQuestion;
+  nextQuestion: () => AnyFightQuestion | null;
   loaded: FightPair<boolean>;
   combatants: FightPair<Combatant> | null;
   deadline: number;
   pendingImpacts: number;
   timeUp: boolean;
+  exhausted: boolean;
   winner: Side | 'draw' | null;
   rematch: FightPair<boolean>;
 };
@@ -38,13 +41,17 @@ const now = () => performance.timeOrigin + performance.now();
 const otherSide = (side: Side): Side => side === 0 ? 1 : 0;
 const validFighter = (value: unknown): value is FighterId => typeof value === 'string' && Object.hasOwn(FIGHTERS, value);
 const validOp = (value: unknown): value is MathOp => FIGHT_OPS.some((op) => op === value);
+const validMode = (value: unknown): value is FightMode | null => value === null || value === 'math' || value === 'english';
+const validTopics = (value: unknown): value is EnglishTopicId[] => Array.isArray(value)
+  && value.length <= ALL_ENGLISH_TOPICS.length && new Set(value).size === value.length
+  && value.every((topic) => ALL_ENGLISH_TOPICS.includes(topic));
 
 function snapshotRound(round: Round, side: Side): FightRound {
-  const { id, background, settings, combatants, winner } = round;
+  const { id, background, settings, combatants, winner, exhausted } = round;
   if (!combatants) return { id, background, settings, phase: 'loading', fighters: round.picks, loaded: round.loaded };
   const fighters: FightPair<FightVitals> = [combatants[0].vitals, combatants[1].vitals];
-  if (winner !== null) return { id, background, settings, phase: 'result', fighters, winner, rematch: round.rematch };
-  return { id, background, settings, phase: 'playing', fighters, deadline: round.deadline, question: combatants[side].question };
+  if (winner !== null) return { id, background, settings, phase: 'result', fighters, winner, exhausted, rematch: round.rematch };
+  return { id, background, settings, phase: 'playing', fighters, deadline: round.deadline, exhausted, question: combatants[side].question };
 }
 
 function publish(room: Room) {
@@ -70,14 +77,13 @@ function clearTimers(room: Room) {
   room.timers.clear();
 }
 
-function newQuestion(room: Room, round: Round) {
-  const { label, choices, answer } = round.nextQuestion();
-  const question: OwnQuestion = { id: ++room.questionSeq, label, choices, lockUntil: 0, feedback: null };
-  return { question, answer };
+function newQuestion(room: Room, { label, choices, choiceLabels, answerIndex }: AnyFightQuestion) {
+  const question: OwnQuestion = { id: ++room.questionSeq, label, choices, choiceLabels, lockUntil: 0, feedback: null };
+  return { question, answerIndex };
 }
 
-function newCombatant(room: Room, round: Round, id: FighterId): Combatant {
-  return { wrongAnswers: 0, vitals: { id, hp: round.settings.maxHp, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room, round) };
+function newCombatant(room: Room, round: Round, id: FighterId, question: AnyFightQuestion): Combatant {
+  return { vitals: { id, hp: round.settings.maxHp, shield: 0, gauge: 0, streak: 0 }, ...newQuestion(room, question) };
 }
 
 function impact(room: Room, round: Round, pair: FightPair<Combatant>, attack: FightAttack) {
@@ -95,7 +101,9 @@ function impact(room: Room, round: Round, pair: FightPair<Combatant>, attack: Fi
   Object.assign(enemy, hit.enemy);
   for (const member of room.members) member?.socket.emit('fight:impact', event);
   round.pendingImpacts--;
-  round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], round.timeUp && round.pendingImpacts === 0);
+  if (!round.exhausted || round.pendingImpacts === 0) {
+    round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], (round.exhausted || round.timeUp) && round.pendingImpacts === 0);
+  }
   if (round.winner !== null) clearTimers(room);
   publish(room);
 }
@@ -105,7 +113,7 @@ export function registerFightRooms(io: Server) {
   const rooms = new Map<string, Room>();
   const membership = new Map<FightSocket, { room: Room; side: Side }>();
 
-  function close(room: Room, reason: 'opponent-left' | 'load-timeout', leaving?: FightSocket) {
+  function close(room: Room, reason: Parameters<FightServerEvents['fight:closed']>[0], leaving?: FightSocket) {
     clearTimers(room);
     rooms.delete(room.code);
     for (const member of room.members) {
@@ -119,9 +127,9 @@ export function registerFightRooms(io: Server) {
     const previous = room.round;
     const round: Round = {
       id: (previous?.id ?? 0) + 1, background: nextBackground(previous?.background ?? null), settings: room.settings,
-      nextQuestion: createFightQuestionGenerator(room.ops),
+      nextQuestion: room.settings.mode === 'english' ? createEnglishQuestionGenerator(room.settings.englishTopics).next : createFightQuestionGenerator(room.ops),
       picks, loaded: [false, false], combatants: null, deadline: 0, pendingImpacts: 0, timeUp: false,
-      winner: null, rematch: [false, false],
+      winner: null, rematch: [false, false], exhausted: false,
     };
     room.round = round;
     after(room, LOAD_TIMEOUT_MS, () => close(room, 'load-timeout'));
@@ -144,7 +152,7 @@ export function registerFightRooms(io: Server) {
         code = String(randomInt(10_000, 100_000));
       } while (rooms.has(code));
       const room: Room = {
-        code, members: [null, null], ops: FIGHT_OPS, settings: DEFAULT_FIGHT_SETTINGS,
+        code, members: [null, null], ops: [], settings: DEFAULT_FIGHT_SETTINGS,
         round: null, timers: new Set(), questionSeq: 0,
       };
       rooms.set(code, room);
@@ -179,17 +187,26 @@ export function registerFightRooms(io: Server) {
       const entry = membership.get(socket);
       if (!entry || entry.side !== 0 || entry.room.round || !validOp(op)) return;
       const { room } = entry;
-      if (room.ops.includes(op) && room.ops.length === 1) return;
+      if (room.members[0]?.ready || room.settings.mode !== 'math') return;
       room.ops = FIGHT_OPS.filter((candidate) => candidate === op ? !room.ops.includes(candidate) : room.ops.includes(candidate));
       publish(room);
     });
 
-    socket.on('fight:setting', (key, value) => {
+    socket.on('fight:setting', (...[key, value]) => {
       const entry = membership.get(socket);
       if (!entry || entry.side !== 0 || entry.room.round || entry.room.members[0]?.ready) return;
-      if ((key !== 'maxHp' && key !== 'minutes') || !validFightSetting(key, value)) return;
       const { room } = entry;
-      room.settings = { ...room.settings, [key]: value };
+      if (key === 'mode') {
+        if (!validMode(value) || room.settings.mode === value) return;
+        room.settings = { ...room.settings, mode: value, englishTopics: ALL_ENGLISH_TOPICS };
+        room.ops = value === 'math' ? FIGHT_OPS : [];
+      } else if (key === 'englishTopics') {
+        if (room.settings.mode !== 'english' || !validTopics(value)) return;
+        room.settings = { ...room.settings, englishTopics: value };
+      } else if (key === 'maxHp' || key === 'minutes') {
+        if (room.settings.mode === null || !validFightSetting(key, value)) return;
+        room.settings = { ...room.settings, [key]: value };
+      } else return;
       publish(room);
     });
 
@@ -199,9 +216,11 @@ export function registerFightRooms(io: Server) {
       const { room, side } = entry;
       const member = room.members[side];
       if (!member?.fighter) return;
-      member.ready = ready;
       const [host, guest] = room.members;
-      if (host?.ready && host.fighter && guest?.ready && guest.fighter) prepareRound(room, [host.fighter, guest.fighter]);
+      const missing = missingFightSetting(room.settings, room.ops, room.members.filter((player) => player?.fighter).length);
+      if (ready && side === 0 && missing) return;
+      member.ready = ready;
+      if (!missing && host?.ready && host.fighter && guest?.ready && guest.fighter) prepareRound(room, [host.fighter, guest.fighter]);
       else publish(room);
     });
 
@@ -214,7 +233,10 @@ export function registerFightRooms(io: Server) {
       round.loaded[side] = true;
       if (round.loaded.every(Boolean)) {
         clearTimers(room);
-        const pair: FightPair<Combatant> = [newCombatant(room, round, round.picks[0]), newCombatant(room, round, round.picks[1])];
+        const first = round.nextQuestion();
+        const second = round.nextQuestion();
+        if (!first || !second) return close(room, 'questions-unavailable');
+        const pair: FightPair<Combatant> = [newCombatant(room, round, round.picks[0], first), newCombatant(room, round, round.picks[1], second)];
         const duration = round.settings.minutes * FIGHT_MINUTE_MS;
         round.combatants = pair;
         round.deadline = now() + duration;
@@ -237,29 +259,33 @@ export function registerFightRooms(io: Server) {
       const round = room.round;
       const pair = round?.combatants;
       const t = now();
-      if (!round || !pair || round.winner !== null || t >= round.deadline) return;
+      if (!round || !pair || round.winner !== null || round.exhausted || t >= round.deadline) return;
       const self = pair[side];
       const question = self.question;
       if (question.id !== questionId || question.lockUntil !== 0 || index < 0 || index >= question.choices.length) return;
-      if (question.choices[index] !== self.answer) {
-        const penalty = wrongAnswerPenalty(self.vitals.hp, self.wrongAnswers);
-        const loss = penalty.hp < self.vitals.hp ? ' (-1 HP)' : '';
-        self.wrongAnswers = penalty.wrongAnswers;
-        self.vitals.hp = penalty.hp;
+      if (index !== self.answerIndex) {
+        const remainingHp = wrongAnswerPenalty(self.vitals.hp);
+        const loss = ` (-${self.vitals.hp - remainingHp} HP)`;
+        self.vitals.hp = remainingHp;
         round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], false);
         self.vitals.streak = nextStreak(self.vitals.streak, false);
-        question.lockUntil = t + LOCK_MS;
-        question.feedback = { text: `ลองอีกครั้ง${loss}`, tone: 'wrong', until: question.lockUntil };
-        after(room, LOCK_MS, () => {
-          Object.assign(self, newQuestion(room, round));
-          publish(room);
-        });
+        const answer = question.choiceLabels?.[self.answerIndex] ?? question.choices[self.answerIndex].toLocaleString('en-US');
+        const next = round.nextQuestion();
+        if (next) {
+          Object.assign(self, newQuestion(room, next));
+          self.question.feedback = { text: `ผิด — เฉลย: ${answer}${loss}`, tone: 'wrong', until: t + LOCK_MS };
+        } else {
+          round.exhausted = true;
+          round.winner = matchWinner([pair[0].vitals.hp, pair[1].vitals.hp], true);
+        }
       } else {
         const { id, gauge } = self.vitals;
         const streak = nextStreak(self.vitals.streak, true);
         const move = planMove(id, gauge, streak);
         Object.assign(self.vitals, { streak, gauge: nextGauge(gauge, move.kind) });
-        Object.assign(self, newQuestion(room, round));
+        const next = round.nextQuestion();
+        if (next) Object.assign(self, newQuestion(room, next));
+        else round.exhausted = true;
         self.question.feedback = { text: move.name, tone: 'correct', until: t + FEEDBACK_MS };
         const attack: FightAttack = { roundId: round.id, attackId: question.id, side, fighter: id, at: t, move, streak };
         for (const member of room.members) member?.socket.emit('fight:attack', attack);

@@ -1,5 +1,6 @@
 import { DRAGON_BASIC_STYLES } from './dragonFighters';
 import { ROBOT_BASIC_STYLE } from './robotFighters';
+import { KITTEN_BASIC_STYLE } from './kittenFighters';
 import { IMPACT_MS, type FighterId } from './fightConfig';
 import type { Env, Geo, Shot } from './fightEffects';
 
@@ -11,6 +12,7 @@ type Style = { weapon: Weapon; edge: string; arc?: number };
 const BASIC_STYLE: Record<FighterId, Style> = {
   ...DRAGON_BASIC_STYLES,
   ...ROBOT_BASIC_STYLE,
+  ...KITTEN_BASIC_STYLE,
   'moon-blade': { weapon: 'crescent', edge: '#ff9ecc' },
   'knight-of-night': { weapon: 'shield', edge: '#effbff' },
   'dragon-king-black': { weapon: 'claw', edge: '#b3b9ff' },

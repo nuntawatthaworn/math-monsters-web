@@ -3,7 +3,7 @@ import type { MathOp } from '../../../shared/config';
 // พอร์ตตรรกะจาก server/questionGenerator.ts (บวก ลบ คูณ หาร) มาเป็นฟังก์ชันล้วนฝั่ง client
 // เหตุผลที่ไม่ import ตรง: ไฟล์นั้นดึง node:crypto ซึ่งเข้า bundle ของเบราว์เซอร์ไม่ได้
 // shortcut: ถ้า server/questionGenerator.ts เปลี่ยน ต้องแก้ตามที่นี่ด้วย, ย้ายไป shared/ เมื่อเกมอื่นต้องใช้
-export type FightQuestion = { label: string; choices: number[]; answer: number; op: MathOp; operands: [number, number] };
+export type FightQuestion = { label: string; choices: number[]; choiceLabels?: string[]; answer: number; answerIndex: number; op: MathOp; operands: [number, number]; translation?: string };
 
 const MAX_NUMBER = 9999;
 const RECENT_QUESTIONS = 8;
@@ -84,7 +84,8 @@ function makeQuestion(op: MathOp, [a, b, answer]: [number, number, number]): Fig
   const [equation, ...stories] = TEMPLATES[op];
   const template = Math.random() < 0.5 ? equation : pick(stories);
   const label = template(formatNumber(a), formatNumber(b));
-  return { label, choices: makeChoices(answer), answer, op, operands: [a, b] };
+  const choices = makeChoices(answer);
+  return { label, choices, answer, answerIndex: choices.indexOf(answer), op, operands: [a, b] };
 }
 
 export function generateFightQuestion(ops: readonly MathOp[], difficulty: 1 | 2 | 3 = 1): FightQuestion {
@@ -134,12 +135,15 @@ function shuffledPairs(op: MathOp, recent: readonly Operands[]): Operands[] {
 }
 
 /** ทั้งสองฝั่งสุ่มจากชุดเดียวกัน และใช้แต่ละคู่ตัวเลขเพียงครั้งเดียวก่อนขึ้นชุดใหม่ */
-export function createFightQuestionGenerator(ops: readonly MathOp[]): () => FightQuestion {
+export function createFightQuestionGenerator(ops: readonly [MathOp, ...MathOp[]]): () => FightQuestion;
+export function createFightQuestionGenerator(ops: readonly MathOp[]): () => FightQuestion | null;
+export function createFightQuestionGenerator(ops: readonly MathOp[]): () => FightQuestion | null {
+  if (ops.length === 0) return () => null;
   const remaining: Record<MathOp, Operands[]> = { add: [], sub: [], mul: [], div: [] };
   const recent: Record<MathOp, Operands[]> = { add: [], sub: [], mul: [], div: [] };
 
   return () => {
-    const op = ops.length > 0 ? pick(ops) : 'add';
+    const op = pick(ops);
     const latest = recent[op];
     const pool = remaining[op];
     if (pool.length === 0) {

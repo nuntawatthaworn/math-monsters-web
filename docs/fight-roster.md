@@ -1,4 +1,4 @@
-# รายชื่อ 34 อาชีพ ศึกโจทย์รัตติกาล
+# รายชื่อ 35 อาชีพ ศึกโจทย์รัตติกาล
 
 ฉบับ BA สำหรับระบบสามท่า ใช้ HP 100 และเวลาแมตช์ 120 วินาทีตาม `docs/fight-spec.md` และใช้กติกาด้านล่างสำหรับการเลือกท่าและผลของท่า
 
@@ -65,8 +65,9 @@
 | 32 | `lunar-dragon-mage` | มังกรจันทรา | เผ่ามังกร | ฟ้าน้ำแข็ง `#75c9ff` | โล่ | เขี้ยวผลึกจันทรา · `purple-orb` | เสี้ยวจันทร์กางม่านผลึก · `moon-crescent + ward` | พายุเกล็ดมังกรใต้จันทร์ · `fan ×3 + ward` |
 | 33 | `forge-automaton` | หุ่นพิทักษ์เตาหลอม | เผ่าหุ่นยนต์ | ส้มทองแดง `#e47834` | โล่ | กระแทกโล่เหล็กร้อน · `slash` | ไอร้อนผลักดัน · `fan + ward` | เตาหลอมสะเทือนปฐพี · `quake + ward` |
 | 34 | `storm-automaton` | หุ่นจู่โจมอัสนี | เผ่าหุ่นยนต์ | ฟ้าอัสนี `#48c8f8` | โจมตี | พัลส์จากขดลวด · `gold-beam` | อัสนีดีดกลับสามจังหวะ · `lightning ×3` | พายุขดลวดห้าสาย · `lightning ×5` |
+| 35 | `moon-kitten` | แมวน้อยจันทรา | แสงและความมืด | ครีมทอง `#ffd98a` | ฮีล | ข่วนอุ้งเท้าจันทร์เสี้ยว · `slash ×3` | แสงจันทร์โอบอุ้ม · `moon-crescent + spirit` | แสงจันทร์ชโลมใจ · `moon-crescent + spirit` |
 
-ตัวหญิง 12 ตัว ได้แก่ `fire-hell-mage`, `ice-queen`, `twin-fang-assassin`, `ghost-ship-captain`, `poison-brewer`, `night-reaper`, `spider-queen`, `dark-phoenix`, `night-healer`, `beast-tamer`, `demon-hunter` และ `star-seer` อีก 18 ตัวเป็นตัวชาย
+ตัวหญิง 12 ตัว ได้แก่ `fire-hell-mage`, `ice-queen`, `twin-fang-assassin`, `ghost-ship-captain`, `poison-brewer`, `night-reaper`, `spider-queen`, `dark-phoenix`, `night-healer`, `beast-tamer`, `demon-hunter` และ `star-seer` อีก 18 ตัวเป็นตัวชาย ส่วนมังกร 2 ตัว หุ่นยนต์ 2 ตัว และ `moon-kitten` เป็นตัวละครที่ไม่ได้ระบุเพศ
 
 ## 3. เอฟเฟกต์ Canvas และโทนภาพ
 

@@ -108,7 +108,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
     shakeTimer.current = window.setTimeout(() => setShaking(false), 300);
   }
 
-  const question = round.phase === 'playing' ? round.question : null;
+  const question = round.phase === 'playing' && !round.exhausted ? round.question : null;
   const deadline = round.phase === 'playing' ? round.deadline : 0;
   const disabled = !question || now >= deadline || question.lockUntil !== 0 || submitted === question.id;
 
@@ -142,8 +142,8 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
     <>
       <div className="fight-hud">
         <FightHudSide side={0} fighter={a} maxHp={maxHp} healing={now < healedAt[0] + 800} />
-        <div className="fight-timer" aria-label={playing ? `เวลาเหลือ ${clock(remaining)}` : 'จบการดวล'}>
-          {playing ? clock(remaining) : ko ? 'KO' : '0:00'}
+        <div className="fight-timer" aria-label={round.exhausted ? 'โจทย์หมด' : playing ? `เวลาเหลือ ${clock(remaining)}` : 'จบการดวล'}>
+          {round.exhausted ? 'โจทย์หมด' : playing ? clock(remaining) : ko ? 'KO' : '0:00'}
         </div>
         <FightHudSide side={1} fighter={b} maxHp={maxHp} healing={now < healedAt[1] + 800} />
       </div>
@@ -159,7 +159,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
             <div className="tug-answers">
               {question.choices.map((choice, i) => (
                 <button type="button" key={choice} disabled={disabled} onClick={() => answer(i)} aria-keyshortcuts={KEYS[0][i]}>
-                  {formatNumber(choice)}
+                {question.choiceLabels?.[i] ?? formatNumber(choice)}
                 </button>
               ))}
             </div>
@@ -172,7 +172,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
           <div className="fight-overlay" role="dialog" aria-label="ผลการดวล">
             <div className="fight-result">
               <h2>{round.winner === 'draw' ? 'เสมอ' : `${FIGHTERS[round.fighters[round.winner].id].name} ชนะ`}</h2>
-              <p>{round.winner === 'draw' ? 'HP เท่ากัน' : `${SIDE_NAME[round.winner]} · ${ko ? 'KO' : 'หมดเวลา'}`}</p>
+              <p>{round.winner === 'draw' ? 'HP เท่ากัน' : SIDE_NAME[round.winner]} · {round.exhausted ? 'โจทย์หมด' : ko ? 'KO' : 'หมดเวลา'}</p>
               <div className="fight-actions">
                 <button type="button" className="fight-start" disabled={round.rematch[side]} onClick={() => socket.emit('fight:rematch', round.id)}>
                   {round.rematch[side] ? 'รออีกฝ่ายกดดวลใหม่' : 'ดวลใหม่'}

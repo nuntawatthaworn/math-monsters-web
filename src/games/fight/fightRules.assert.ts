@@ -1,9 +1,10 @@
 import { wrongAnswerPenalty } from './fightRules';
 // รันด้วย: npx tsx src/games/fight/fightRules.assert.ts
 import assert from 'node:assert/strict';
-import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, validFightSetting } from './fightConfig';
+import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHTER_IDS, missingFightSetting, validFightSetting } from './fightConfig';
 import { applyHit, comboBonus, matchWinner, nextGauge, nextStreak, planMove } from './fightRules';
 import { createFightQuestionGenerator, generateFightQuestion } from './mathQuestions';
+import { ALL_ENGLISH_TOPICS, ENGLISH_WORD_BANK, createEnglishQuestionGenerator, questionIdentity } from './englishQuestions';
 
 import { SKILLS } from './skills';
 
@@ -27,12 +28,11 @@ assert.equal(nextGauge(80, 'basic'), 100);
 assert.equal(nextGauge(100, 'ultimate'), 0);
 assert.equal(nextStreak(4, true), 5);
 assert.equal(nextStreak(4, false), 0);
-const firstWrong = wrongAnswerPenalty(2, 0);
-assert.deepEqual(firstWrong, { hp: 2, wrongAnswers: 1 });
-const secondWrong = wrongAnswerPenalty(firstWrong.hp, firstWrong.wrongAnswers);
-assert.deepEqual(secondWrong, { hp: 1, wrongAnswers: 0 });
-assert.deepEqual(wrongAnswerPenalty(1, 1), { hp: 0, wrongAnswers: 0 });
-assert.deepEqual(wrongAnswerPenalty(0, 1), { hp: 0, wrongAnswers: 0 });
+assert.equal(wrongAnswerPenalty(200), 195);
+assert.equal(wrongAnswerPenalty(wrongAnswerPenalty(200)), 190);
+assert.equal(wrongAnswerPenalty(5), 0);
+assert.equal(wrongAnswerPenalty(2), 0);
+assert.equal(wrongAnswerPenalty(0), 0);
 
 const vitals = (hp: number, shield = 0) => ({ hp, shield });
 const { maxHp } = DEFAULT_FIGHT_SETTINGS;
@@ -48,11 +48,11 @@ assert.equal(validFightSetting('maxHp', 0), false);
 assert.equal(validFightSetting('minutes', 3.5), false);
 assert.equal(validFightSetting('minutes', 40_000), false);
 
-const fighterCount = 34;
+const fighterCount = 35;
 assert.equal(FIGHTER_IDS.length, fighterCount);
 assert.deepEqual(Object.keys(SKILLS).sort(), [...FIGHTER_IDS].sort());
 assert.equal(new Set(FIGHTER_IDS.map((id) => FIGHTERS[id].name)).size, fighterCount);
-for (const id of ['solar-dragon-knight', 'lunar-dragon-mage', 'forge-automaton', 'storm-automaton']) {
+for (const id of ['solar-dragon-knight', 'lunar-dragon-mage', 'forge-automaton', 'storm-automaton', 'moon-kitten']) {
   assert.ok(FIGHTER_IDS.some((fighter) => fighter === id), `Missing new fighter: ${id}`);
 }
 const moveNames = new Set<string>();
@@ -123,4 +123,42 @@ for (const [op, bankSize] of [['add', 3000], ['sub', 3000], ['mul', 1023], ['div
   }
 }
 
-console.log('fightRules: all assertions passed');
+assert.equal(createFightQuestionGenerator([])(), null);
+assert.equal(missingFightSetting(DEFAULT_FIGHT_SETTINGS, [], 2), 'เลือกประเภทโจทย์ก่อน');
+assert.ok(missingFightSetting({ ...DEFAULT_FIGHT_SETTINGS, mode: 'math' }, [], 2));
+assert.ok(missingFightSetting({ ...DEFAULT_FIGHT_SETTINGS, mode: 'english' }, [], 2));
+assert.ok(missingFightSetting({ ...DEFAULT_FIGHT_SETTINGS, mode: 'math' }, ['add'], 1));
+assert.equal(missingFightSetting({ ...DEFAULT_FIGHT_SETTINGS, mode: 'math' }, ['add'], 2), null);
+assert.equal(missingFightSetting({ ...DEFAULT_FIGHT_SETTINGS, mode: 'english', englishTopics: ['animals'] }, [], 2), null);
+assert.equal(createEnglishQuestionGenerator([]).next(), null);
+
+const expectedCounts = [18, 18, 16, 16, 12, 18, 100];
+for (const [index, topic] of ALL_ENGLISH_TOPICS.entries()) {
+  const words = ENGLISH_WORD_BANK.filter((entry) => entry.topic === topic);
+  assert.equal(words.length, expectedCounts[index]);
+  assert.equal(new Set(words.map((entry) => entry.thai)).size, words.length);
+  assert.ok(words.some((entry) => entry.contextualPrompt?.includes('___')));
+  assert.equal(createEnglishQuestionGenerator([topic]).remaining(), words.length * 3);
+}
+
+const english = createEnglishQuestionGenerator(ALL_ENGLISH_TOPICS);
+const words = new Map(ENGLISH_WORD_BANK.map((entry) => [[entry.topic, entry.word].join(':'), entry]));
+const seen = new Set<string>();
+assert.equal(english.remaining(), 594);
+for (let remaining = english.remaining(); remaining > 0; remaining--) {
+  const question = english.next();
+  assert.ok(question);
+  const entry = words.get([question.topic, question.word].join(':'));
+  assert.ok(entry);
+  assert.equal(question.choices.length, 4);
+  assert.equal(question.choiceLabels.length, 4);
+  assert.equal(new Set(question.choiceLabels).size, 4);
+  assert.equal(question.choiceLabels[question.answerIndex], question.translation ? entry.thai : entry.word);
+  const key = questionIdentity(question);
+  assert.ok(!seen.has(key), key);
+  assert.equal(questionIdentity({ ...question, choiceLabels: [...question.choiceLabels].reverse() }), key);
+  seen.add(key);
+  assert.equal(english.remaining(), remaining - 1);
+}
+assert.equal(english.next(), null);
+console.log('fightRules: all assertions passed (594 English question variants)');

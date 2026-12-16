@@ -1,19 +1,34 @@
 import { DRAGON_FIGHTERS } from './dragonFighters';
 import { ROBOT_ROSTER } from './robotFighters';
+import { KITTEN_FIGHTERS } from './kittenFighters';
 import type { SkillSfxKind } from '../../../shared/skills';
+import type { EnglishTopicId } from './englishQuestions';
+import type { MathOp } from '../../../shared/config';
 
 // ตัวเลขทั้งหมดของสเปก docs/fight-spec.md อยู่ที่นี่ที่เดียว
 export const FIGHT_TITLE = 'ศึกโจทย์รัตติกาล';
 export const BACKGROUND_COUNT = 7;
 export const STARTING_HP_OPTIONS = [200, 300, 400] as const;
 export const FIGHT_MINUTE_OPTIONS = [2, 3, 4] as const;
-export type FightSettings = { maxHp: number; minutes: number };
-export const DEFAULT_FIGHT_SETTINGS: FightSettings = { maxHp: STARTING_HP_OPTIONS[0], minutes: FIGHT_MINUTE_OPTIONS[0] };
+export type FightMode = 'math' | 'english';
+export type FightSettings = { maxHp: number; minutes: number; mode: FightMode | null; englishTopics: EnglishTopicId[] };
+export type FightSettingsDraft = Omit<FightSettings, 'maxHp' | 'minutes'> & { maxHp: number | null; minutes: number | null };
+export const DEFAULT_FIGHT_SETTINGS: FightSettings = { maxHp: STARTING_HP_OPTIONS[0], minutes: FIGHT_MINUTE_OPTIONS[0], mode: null, englishTopics: [] };
 export const FIGHT_MINUTE_MS = 60_000;
 // Keep the match deadline callback within the supported setTimeout delay, including the last hit.
-export const FIGHT_SETTING_LIMITS: FightSettings = { maxHp: Number.MAX_SAFE_INTEGER, minutes: 35_791 };
-export function validFightSetting(key: keyof FightSettings, value: unknown): value is number {
+export const FIGHT_SETTING_LIMITS: Pick<FightSettings, 'maxHp' | 'minutes'> = { maxHp: Number.MAX_SAFE_INTEGER, minutes: 35_791 };
+export function validFightSetting(key: 'maxHp' | 'minutes', value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= FIGHT_SETTING_LIMITS[key];
+}
+
+export function missingFightSetting(settings: FightSettingsDraft, ops: readonly MathOp[], playerCount: number): string | null {
+  if (settings.mode === null) return 'เลือกประเภทโจทย์ก่อน';
+  if (settings.mode === 'math' && ops.length === 0) return 'เลือกหมวดคำนวณอย่างน้อย 1 หมวด';
+  if (settings.mode === 'english' && settings.englishTopics.length === 0) return 'เลือกหัวข้อภาษาอังกฤษอย่างน้อย 1 หัวข้อ';
+  if (!validFightSetting('maxHp', settings.maxHp)) return 'กรอกเลือดเริ่มต้นให้ถูกต้อง';
+  if (!validFightSetting('minutes', settings.minutes)) return 'กรอกเวลาสู้ให้ถูกต้อง';
+  if (playerCount !== 2) return 'เลือกตัวละครให้ครบ 2 ฝั่ง';
+  return null;
 }
 export const BASIC_DAMAGE = 10;
 export const GAUGE_MAX = 100;
@@ -233,6 +248,7 @@ const roster = {
   },
   ...DRAGON_FIGHTERS,
   ...ROBOT_ROSTER,
+  ...KITTEN_FIGHTERS,
 } satisfies Record<string, FighterDef>;
 
 export type FighterId = keyof typeof roster;
@@ -253,4 +269,5 @@ export const MELEE_MOVES: Partial<Record<FighterId, readonly MoveKind[]>> = {
   'blood-moon-werewolf': ['basic'],
   'shadowless-ninja': ['basic'],
   'twin-fang-assassin': ['basic', 'skill'],
+  'moon-kitten': ['basic'],
 };

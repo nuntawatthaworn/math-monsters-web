@@ -5,12 +5,14 @@ import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { ServerWaitPopup } from '../../components/ServerWaitPopup';
 import { soundManager } from '../../engine/soundManager';
-import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHT_TITLE } from './fightConfig';
+import type { MathOp } from '../../../shared/config';
+import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHT_TITLE, missingFightSetting, type FightSettingsDraft } from './fightConfig';
 import { SIDE_NAME, vars } from './FightDisplay';
-import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_SIDES, type FightClientEvents, type FightRoom, type FightRoomReply, type FightServerEvents } from './fightOnlineProtocol';
+import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightClientEvents, type FightRoom, type FightRoomReply, type FightServerEvents } from './fightOnlineProtocol';
 import { OnlineFightBattle } from './OnlineFightBattle';
+import { FightSettingsControls } from './FightSettingsControls';
 import { FightSetup } from './FightSetup';
-import { FightSettingsControls, FightSetupOptions, type FightSettingsDraft } from './FightSettingsControls';
+import { ALL_ENGLISH_TOPICS } from './englishQuestions';
 
 export type OnlineFightSocket = Socket<FightServerEvents, FightClientEvents>;
 
@@ -39,7 +41,7 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   const shellRef = useRef<HTMLDivElement>(null);
   const clockOffset = useRef(0);
   const [room, setRoom] = useState<FightRoom | null>(null);
-  const [settings, setSettings] = useState<FightSettingsDraft>(DEFAULT_FIGHT_SETTINGS);
+  const [draft, setDraft] = useState<FightSettingsDraft & { ops: readonly MathOp[] }>({ ...DEFAULT_FIGHT_SETTINGS, ops: FIGHT_OPS });
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
   const [notice, setNotice] = useState('');
@@ -100,7 +102,7 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
     soundManager.unlock();
     setNotice('');
     setBusy(true);
-    setSettings(DEFAULT_FIGHT_SETTINGS);
+    setDraft({ ...DEFAULT_FIGHT_SETTINGS, ops: FIGHT_OPS });
     const socket: OnlineFightSocket = io(serverUrl() + FIGHT_NAMESPACE, {
       autoConnect: false, reconnection: false, timeout: REQUEST_TIMEOUT_MS, transports: ['polling', 'websocket'],
     });
@@ -108,7 +110,8 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
     socket.on('connect_error', () => returnToMenu(socket, CONNECTION_ERROR));
     socket.on('disconnect', () => returnToMenu(socket, 'การเชื่อมต่อหลุด กลับมาที่เมนูแล้ว'));
     socket.on('fight:closed', (reason) => {
-      returnToMenu(socket, reason === 'opponent-left' ? 'อีกฝ่ายออกจากห้องหรือการเชื่อมต่อหลุด' : 'รอโหลดภาพเกินเวลา ลองเข้าห้องใหม่');
+      returnToMenu(socket, reason === 'opponent-left' ? 'อีกฝ่ายออกจากห้องหรือการเชื่อมต่อหลุด'
+        : reason === 'load-timeout' ? 'รอโหลดภาพเกินเวลา ลองเข้าห้องใหม่' : 'เริ่มศึกไม่ได้ เพราะมีโจทย์ไม่เพียงพอ');
     });
     socket.on('fight:state', setRoom);
     socket.once('connect', () => {
@@ -202,7 +205,11 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
   const me = room.players[room.side];
   const opponent = room.players[room.side === 0 ? 1 : 0];
   const isHost = room.side === 0;
-  const invalidSettings = isHost && (settings.maxHp === null || settings.minutes === null);
+  const values = isHost ? draft : room.settings;
+  const ops = isHost ? draft.ops : room.ops;
+  const readyHelp = isHost
+    ? missingFightSetting(values, ops, room.players.filter((player) => player?.fighter).length)
+    : (!me?.fighter ? 'เลือกตัวละครก่อน' : null);
   return (
     <main className="fight-game fight-online fight-setup-shell" ref={shellRef}>
       {header}
@@ -224,34 +231,37 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
           );
         })}
         actions={<>
-          <button type="button" className={me?.ready ? 'btn-ghost' : 'fight-start'} disabled={!me?.ready && (!me?.fighter || invalidSettings)}
+          <button type="button" className={me?.ready ? 'btn-ghost' : 'fight-start'} disabled={!me?.ready && readyHelp !== null}
             aria-describedby="fight-ready-help"
             onClick={() => socket.emit('fight:ready', !me?.ready)}>
             {me?.ready ? 'ยกเลิกพร้อม' : 'พร้อม'}
           </button>
           <p id="fight-ready-help" className="fight-notice" role="status">
-            {me?.ready ? 'รออีกฝ่ายพร้อม' : invalidSettings ? 'กรอกเลือดและเวลาให้ครบ' : !me?.fighter ? 'เลือกตัวละครก่อน' : null}
+            {me?.ready ? 'รออีกฝ่ายพร้อม' : readyHelp}
           </p>
         </>}
-        settings={<FightSetupOptions ops={room.ops} onToggleOp={isHost ? (op) => socket.emit('fight:op', op) : undefined}>
-            {isHost ? (
-              <FightSettingsControls values={settings} disabled={me?.ready} onChange={(key, value) => {
-                setSettings((prev) => ({ ...prev, [key]: value }));
-                if (value !== null) socket.emit('fight:setting', key, value);
-              }} />
-            ) : (
-              <div className="fight-settings" role="group" aria-label="ตั้งค่าการต่อสู้">
-                <div className="fight-setting">
-                  <span>เลือดเริ่มต้น (HP)</span>
-                  <span className="fight-setting-value">{room.settings.maxHp}</span>
-                </div>
-                <div className="fight-setting">
-                  <span>เวลาสู้ (นาที)</span>
-                  <span className="fight-setting-value">{room.settings.minutes}</span>
-                </div>
-              </div>
-            )}
-        </FightSetupOptions>}
+        settings={<FightSettingsControls values={values} ops={ops} disabled={!isHost || me?.ready}
+          onToggleOp={isHost ? (op) => {
+            setDraft((prev) => ({
+              ...prev, ops: FIGHT_OPS.filter((candidate) => prev.ops.includes(candidate) !== (candidate === op)),
+            }));
+            socket.emit('fight:op', op);
+          } : undefined}
+          onChange={(...change) => {
+            if (!isHost) return;
+            const [key, value] = change;
+            setDraft((prev) => {
+              if (key === 'mode') {
+                return prev.mode === value ? prev : { ...prev, mode: value, ops: FIGHT_OPS, englishTopics: ALL_ENGLISH_TOPICS };
+              }
+              return { ...prev, [key]: value };
+            });
+            if (key === 'maxHp' || key === 'minutes') {
+              if (value !== null) socket.emit('fight:setting', key, value);
+            } else {
+              socket.emit('fight:setting', ...change);
+            }
+          }} />}
       />
     </main>
   );

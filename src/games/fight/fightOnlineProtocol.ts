@@ -1,11 +1,13 @@
 import type { MathOp } from '../../../shared/config';
-import type { FightSettings, FighterId } from './fightConfig';
+import type { FightMode, FightSettings, FighterId } from './fightConfig';
+import type { EnglishTopicId } from './englishQuestions';
 import type { Move, Side } from './fightRules';
 
 export const FIGHT_NAMESPACE = '/fight';
 export const FIGHT_OPS = ['add', 'sub', 'mul', 'div'] as const satisfies readonly MathOp[];
 export const FIGHT_CODE = /^[0-9]{5}$/;
 export const FIGHT_SIDES = [0, 1] as const;
+export const FIGHT_MODES = ['math', 'english'] as const satisfies readonly FightMode[];
 
 export type FightPair<T> = [T, T];
 export type FightRoomReply =
@@ -18,6 +20,7 @@ export type OwnQuestion = {
   id: number;
   label: string;
   choices: number[];
+  choiceLabels?: string[];
   lockUntil: number;
   feedback: { text: string; tone: 'correct' | 'wrong'; until: number } | null;
 };
@@ -25,8 +28,8 @@ export type OwnQuestion = {
 type FightRoundBase = { id: number; background: number; settings: FightSettings };
 export type FightRound =
   | (FightRoundBase & { phase: 'loading'; fighters: FightPair<FighterId>; loaded: FightPair<boolean> })
-  | (FightRoundBase & { phase: 'playing'; fighters: FightPair<FightVitals>; deadline: number; question: OwnQuestion })
-  | (FightRoundBase & { phase: 'result'; fighters: FightPair<FightVitals>; winner: Side | 'draw'; rematch: FightPair<boolean> });
+  | (FightRoundBase & { phase: 'playing'; fighters: FightPair<FightVitals>; deadline: number; question: OwnQuestion; exhausted: boolean })
+  | (FightRoundBase & { phase: 'result'; fighters: FightPair<FightVitals>; winner: Side | 'draw'; rematch: FightPair<boolean>; exhausted: boolean });
 
 export type FightRoom = {
   code: string;
@@ -45,7 +48,7 @@ export type FightServerEvents = {
   'fight:state': (state: FightRoom) => void;
   'fight:attack': (attack: FightAttack) => void;
   'fight:impact': (impact: FightImpact) => void;
-  'fight:closed': (reason: 'opponent-left' | 'load-timeout') => void;
+  'fight:closed': (reason: 'opponent-left' | 'load-timeout' | 'questions-unavailable') => void;
 };
 
 export type FightClientEvents = {
@@ -54,7 +57,8 @@ export type FightClientEvents = {
   'fight:clock': (reply: (serverNow: number) => void) => void;
   'fight:pick': (fighter: FighterId) => void;
   'fight:op': (op: MathOp) => void;
-  'fight:setting': (key: keyof FightSettings, value: number) => void;
+  'fight:setting': (...change: [key: 'mode', value: FightMode | null]
+    | [key: 'maxHp' | 'minutes', value: number] | [key: 'englishTopics', value: EnglishTopicId[]]) => void;
   'fight:ready': (ready: boolean) => void;
   'fight:loaded': (roundId: number) => void;
   'fight:answer': (questionId: number, index: number) => void;

@@ -20,6 +20,7 @@ export const FIGHTER_ANCHOR: Partial<Record<FighterId, [number, number]>> = {
   'hell-mage': [25, -69], // มือที่ปล่อยเปลวไฟ
   'storm-ranger': [31, -66], // จุดปล่อยลูกธนูที่คันธนู
   'night-healer': [26, -84], // หัวคทา
+  'moon-kitten': [28, -52], // อุ้งเท้ายกประกายจันทร์
 };
 
 type ImageRequest = { ready: HTMLImageElement | null; pending: Promise<boolean>; failed: boolean; priority: boolean };

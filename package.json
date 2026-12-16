@@ -10,6 +10,7 @@
     "build": "vite build",
     "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit",
+    "test:fight-rules": "tsx src/games/fight/fightRules.assert.ts",
     "check:fight-assets": "node scripts/check-fight-assets.mjs",
     "test:fight-assets": "node --test scripts/fight-assets.unit.test.mjs",
     "test:fight-assets:browser": "node --test scripts/fight-assets.test.mjs"

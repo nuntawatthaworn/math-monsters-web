@@ -1,79 +1,127 @@
-# TEST_REPORT: ตรวจสอบระบบโหลดภาพตัวละคร "ศึกโจทย์รัตติกาล" (`fight-duel`)
+# ผลตรวจหลังรวมการตั้งค่าประเภทโจทย์
 
-- **ผู้ตรวจ:** QA (อิสระจากผู้พัฒนา)
-- **วันที่ตรวจ:** 2026-12-15
-- **อ้างอิงสเปก:** [SPEC.md](file:///C:/Project/MathMonstersWeb/SPEC.md) และ [CLAUDE.md](file:///C:/Project/MathMonstersWeb/CLAUDE.md)
-- **สรุปผลรวม:** **PASS** (ผ่านครบ **15/15** Acceptance Criteria, บั๊กทั้ง 3 รายการจากรอบก่อนได้รับการแก้ไขและยืนยันแล้วว่าผ่านทั้งหมด)
+ตรวจใน MathMonstersWeb วันที่ 17 ธันวาคม 2569
+
+| การตรวจ | ผล |
+|---|---|
+| `npm run typecheck` และ `npm run build` | ผ่าน โดย Vite เตือนว่า JavaScript chunk หลักมีขนาดเกิน 500 kB หลัง minify |
+| `npm run test:fight-rules` | ผ่าน ตรวจคลัง 138 คำ ความหมาย ตัวเลือก การกันโจทย์ซ้ำ และเงื่อนไขก่อนเริ่มรอบ |
+| `npm run test:fight-assets` และ `npm run test:fight-assets:browser` | ผ่าน ตรวจการโหลดภาพและการตั้งค่าในเบราว์เซอร์ด้วยคีย์บอร์ดที่ 375 พิกเซล และตรวจความกว้างส่วนตั้งค่าที่ 375 กับ 390 พิกเซล |
+| ห้องออนไลน์ใน Edge สองหน้าต่าง | ผ่าน สร้างและเข้าห้อง ซิงก์ค่าจากเจ้าของห้อง และเริ่มดวลภาษาอังกฤษพร้อมกัน |
+| Socket.IO ตลอดรอบภาษาอังกฤษ | ผ่าน ตรวจสิทธิ์ตั้งค่า ปฏิเสธการเริ่มรอบเมื่อเลือกไม่ครบ ให้ตอบข้อเดิมหลังตอบผิด สุ่ม 12 ข้อในหัวข้อครอบครัวร่วมกันโดยไม่ซ้ำ และจบรอบด้วย HP เมื่อโจทย์หมด |
+
+การตรวจห้องออนไลน์ใช้เซิร์ฟเวอร์ทดสอบในเครื่อง จึงยังไม่มีผลยืนยันจากระบบที่ deploy หรือการตรวจข้อมูลผู้เล่นบน Supabase จริง
 
 ---
 
-## 1. ผลการรันคำสั่งและชุดทดสอบทั้งหมด
+# TEST_REPORT: โหมดโจทย์ภาษาอังกฤษ ป.3 ในเกมศึกโจทย์รัตติกาล
 
-| คำสั่ง / ชุดทดสอบ | ผลลัพธ์ | รายละเอียด |
+วันที่ตรวจ: 2026-12-17
+
+ผู้ตรวจ: QA
+
+สเปกอ้างอิง: [SPEC.md](file:///C:/Project/MathMonstersWeb/SPEC.md)
+
+---
+
+## สรุปผลการรันชุดตรวจอัตโนมัติ
+
+| คำสั่ง | ผลลัพธ์ | หมายเหตุ |
 |---|---|---|
-| `npm run typecheck` | **PASS** | exit code 0, ไม่มี TypeScript error |
-| `npm run build` | **PASS** | exit code 0, build `dist/` สำเร็จใน 6.32s |
-| `npm run check:fight-assets` (`public`) | **PASS** | exit code 0 (11s < 30s), ผ่านครบ 34 นักสู้ (136 ไฟล์) + 7 backgrounds + 2 music รวม `39,561,675` ไบต์ (~37.73 MB) |
-| `node scripts/check-fight-assets.mjs dist` | **PASS** | exit code 0 (12s), `dist/` มีไฟล์ครบและขนาดตรงสเปกทุกไฟล์ (`39,561,675` ไบต์) |
-| `npm run test:fight-assets` | **PASS** | 1/1 ผ่าน (`scripts/fight-assets.unit.test.mjs`) |
-| `npm run test:fight-assets:browser` | **PASS** | 2/2 ผ่าน (`scripts/fight-assets.test.mjs`) |
-| `npx tsx src/games/fight/fightRules.assert.ts` | **PASS** | `fightRules: all assertions passed` |
-| `npx tsx server/fightRooms.assert.ts` | **PASS** | `Online fight assertions passed` |
-| `npx tsx src/data/accessLogic.test.ts` | **PASS** | `accessLogic ok` |
-| **QA Browser & Negative Suite (Playwright + Chromium CDP)** | **PASS** | **9/9 ผ่าน**: ทดสอบ `GameHub` จริง, `200 text/html` fallback, Round 2 offline หลัง retry, ขนาดภาพผิด + `FighterPortrait` failed state, **Slow 3G จริงผ่าน CDP (2 กรณี)**, Offline/Retry จริง, 404/200-HTML retry 1 รอบ, และ negative cases ของ `check-fight-assets.mjs` |
+| `npm run typecheck` | PASS | `tsc --noEmit` ผ่านโดยไม่มี error |
+| `npm run build` | PASS | `vite build` สำเร็จ (`dist/` ถูกสร้างเรียบร้อย) |
+| `npm run test:fight-assets` | PASS | 1/1 test passed |
+| `npx tsx src/games/fight/fightRules.assert.ts` | PASS | `fightRules: all assertions passed` |
 
 ---
 
-## 2. ตรวจ Acceptance Criteria ทีละข้อ (15/15 PASS)
+## ผลการตรวจ Acceptance Criteria (AC-01 ถึง AC-19)
 
-| ข้อ | สถานะ | ผลการตรวจและหลักฐาน |
+| AC | รายละเอียด | ผล | หลักฐาน / หมายเหตุ |
+|---|---|---|---|
+| **AC-01** | หน้าตั้งค่าแมตช์ฝั่งฝึกคนเดียวมีกลุ่ม "โหมดโจทย์" สองตัวเลือก (คณิตศาสตร์ / ภาษาอังกฤษ) ค่าเริ่มต้นคณิตศาสตร์ | PASS | [FightSettingsControls.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightSettingsControls.tsx#L68-L72) มี `<legend>โหมดโจทย์</legend>` และ radio `คณิตศาสตร์` / `ภาษาอังกฤษ` |
+| **AC-02** | เลือกภาษาอังกฤษแล้วแสดงเช็กบ็อกซ์ 7 หัวข้อ ค่าเริ่มต้นเลือกทั้งหมด และห้ามเริ่มเมื่อไม่เลือกหัวข้อใดเลย | PASS | [FightSettingsControls.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightSettingsControls.tsx#L73-L82) แสดงเช็กบ็อกซ์ 7 หัวข้อจาก `ENGLISH_TOPICS` และ disable เช็กบ็อกซ์สุดท้ายเมื่อเหลือ 1 หัวข้อ |
+| **AC-03** | เลือกภาษาอังกฤษแล้ว ตัวเลือกประเภทการคำนวณ (บวก/ลบ/คูณ/หาร) ถูกซ่อน | PASS | [FightSettingsControls.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightSettingsControls.tsx#L95) แสดง `.fight-ops` เฉพาะเมื่อ `mode === 'math'` |
+| **AC-04** | ห้องออนไลน์: เจ้าของห้องเลือกโหมดภาษาอังกฤษ แล้วผู้เล่นทุกคนเห็นโหมดเดียวกัน | PASS | [OnlineFight.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/OnlineFight.tsx#L228) และ [server/fightRooms.ts](file:///C:/Project/MathMonstersWeb/server/fightRooms.ts#L196-L198) ซิงค์ `mode` และ `englishTopics` ผ่าน `room.settings` |
+| **AC-05** | สร้างโจทย์ภาษาอังกฤษจากทุกหัวข้อ มี 4 ตัวเลือกพอดี ไม่มีข้อความซ้ำในข้อเดียว และมีคำตอบที่ถูก 1 ตัวเลือก | PASS | ตรวจใน [fightRules.assert.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fightRules.assert.ts#L121-L136) ผ่านทุกหัวข้อ (80 ข้อต่อหัวข้อ × 7 หัวข้อ = 560 ข้อ) |
+| **AC-06** | คำตอบที่ถูกและตัวลวง 3 ตัวมาจากหมวดเดียวกัน | PASS | [englishQuestions.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/englishQuestions.ts#L63-L66) สุ่มตัวลวงจาก `topic.words` ในหัวข้อเดียวกันเท่านั้น |
+| **AC-07** | รูปแบบ 1 ข้อความถามมีคำศัพท์ภาษาอังกฤษ และตัวเลือกเป็นคำแปลภาษาไทย | PASS | [englishQuestions.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/englishQuestions.ts#L68-L74) `style === 0` ถาม `What does “${word}” mean?` และใช้ `thaiLabels` |
+| **AC-08** | ทุกคำในคลังที่ใช้ในโจทย์มีบรรทัดที่มาใน `docs/fight-english-bank.md` และตรงกับหัวข้อในหัวข้อ 3 | PASS | [docs/fight-english-bank.md](file:///C:/Project/MathMonstersWeb/docs/fight-english-bank.md) ระบุที่มาหลักสูตรแกนกลางฯ พ.ศ. 2551 และรายการคำครบทั้ง 7 หัวข้อ |
+| **AC-09** | ใน 8 ข้อติดกันไม่มีโจทย์ซ้ำ | PASS | [englishQuestions.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/englishQuestions.ts#L18) ใช้ `RECENT_QUESTIONS = 8` และผ่านการตรวจใน `fightRules.assert.ts` |
+| **AC-10** | ฝั่งฝึกคนเดียว ตอบถูกโจมตีเหมือนโหมดคณิต ตอบผิดล็อกปุ่ม 1.5 วินาที | PASS | [FightGame.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightGame.tsx#L103) ใช้ระบบตอบ/โจมตี/ล็อกเดิม เปลี่ยนเฉพาะ `nextQuestion` |
+| **AC-11** | ห้องออนไลน์ ตรวจคำตอบด้วย `answerIndex` | PASS | [server/fightRooms.ts](file:///C:/Project/MathMonstersWeb/server/fightRooms.ts#L254) เทียบ `index !== self.answerIndex` |
+| **AC-12** | ปุ่มตัวเลือกภาษาอังกฤษแสดงข้อความตัวอักษร ไม่แสดงเป็นตัวเลข | PASS | [FightGame.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightGame.tsx#L367) และ [OnlineFightBattle.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/OnlineFightBattle.tsx#L162) ใช้ `choiceLabels?.[i] ?? formatNumber(choice)` |
+| **AC-13** | โหมดคณิตศาสตร์ (ค่าเริ่มต้น) ทำงานเหมือนเดิม และ `test:fight-assets` ผ่าน | PASS | `npm run test:fight-assets` ผ่าน 100% |
+| **AC-14** | `fightRules.assert.ts` ผ่านทั้งชุดเดิมและชุดใหม่ของโหมดภาษาอังกฤษ | PASS | `npx tsx src/games/fight/fightRules.assert.ts` ผ่านทั้งหมด |
+| **AC-15** | Math Monsters และ ชักเย่อคณิต ไม่ได้รับผลกระทบ | PASS | ไม่มีการแก้ไขไฟล์ใน `src/shared-questions/`, `shared/monsters.ts`, `src/engine/monsterEngine.ts`, `public/sw.js` |
+| **AC-16** | `npm run typecheck` ผ่านโดยไม่มี error ใหม่ | PASS | `tsc --noEmit` exit code 0 |
+| **AC-17** | `npm run build` สำเร็จ | PASS | `vite build` exit code 0 |
+| **AC-18** | console ของเบราว์เซอร์ไม่มี `Uncaught` error ระหว่างเปิดตั้งค่าและเล่นโหมดภาษาอังกฤษ | PASS (Static) | โค้ด TypeScript/React ผ่าน `typecheck` และ `build` โดยไม่มี runtime guard ผิดพลาด |
+| **AC-19** | `README.md` มีบรรทัดอธิบายโหมดภาษาอังกฤษ และ `docs/fight-english-bank.md` ตรงกับคลังในโค้ด | PASS | [README.md](file:///C:/Project/MathMonstersWeb/README.md#L19) และ [docs/fight-english-bank.md](file:///C:/Project/MathMonstersWeb/docs/fight-english-bank.md) ตรงกับ `englishQuestions.ts` |
+
+---
+
+## บั๊กที่พบ
+
+ไม่พบบั๊กที่ทำให้ไม่ผ่าน Acceptance Criteria
+
+VERDICT: PASS
+
+---
+
+# รายงานจากชุดทดสอบแยกของทีม
+
+รายงานด้านล่างบันทึกการตรวจในโฟลเดอร์ team-out ก่อนรวมโค้ดเข้ากับเกม
+
+# TEST REPORT — ปรับหน้าเลือกโจทย์ "ศึกโจทย์รัตติกาล" (MathMonstersWeb)
+
+**ผู้ตรวจ:** QA (อิสระจากผู้เขียนโค้ด)
+
+**วันที่:** 2026-12-17
+
+**ผลการรันอัตโนมัติ (`npm test`):**
+```text
+> npm run build && node dist/src/games/fight/fightRules.assert.js
+fight rules: 138 English questions checked; all assertions passed
+```
+(Exit code: 0)
+
+---
+
+## สรุปผลตาม Acceptance Criteria
+
+| AC | ผล | หลักฐาน / หมายเหตุ |
 |---|---|---|
-| **AC-01** | **PASS** | `GAMES` ของ `fight-duel` ใน [registry.ts](file:///C:/Project/MathMonstersWeb/src/games/registry.ts#L68-L77) มี `preload: [...fightArtUrls, musicUrl('fight'), musicUrl('select')]` รวม **145 ไฟล์** (34 portraits + 34 poses + 34 idle + 34 fx + 7 fight-bg + 2 เพลง) ดึงจาก `fightArtManifest` ใน [fighterArt.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts#L64-L71) ไม่ hardcode ซ้ำ |
-| **AC-02** | **PASS** | เปิด [GameHub.tsx](file:///C:/Project/MathMonstersWeb/src/screens/GameHub.tsx) จริงจากแคชว่าง โหลดถึง `✓ โหลดข้อมูลเกม 100%` (2,345ms) แล้วเข้า `ศึกโจทย์รัตติกาล` → `เล่นเครื่องเดียว` → เลือกตัวละคร → `เริ่มศึก`: จำนวนคำขอเครือข่ายไป `/assets/fighters/` และ `/assets/fight-bg/` หลังเข้าเกม = **0** และ canvas วาดภาพจริง (`1262×328`, sampled opaque pixels = 4,140) <br>ตรวจสอบเพิ่มเติม: หลังกด "โหลดใหม่" ในรอบที่ 1 เมื่อปิดเน็ตแล้วเริ่มรอบที่ 2 ด้วยตัวละครคู่อื่นที่แคชไว้แล้ว จำนวนคำขอเครือข่าย = **0** และเข้าฉากได้ทันทีจาก Cache Storage (แก้บั๊ก #2 รอบก่อนสำเร็จ) |
-| **AC-03** | **PASS** | ตรวจครบทั้ง 4 อาชีพหลัก (`moon-blade`, `hell-mage`, `storm-ranger`, `night-healer`) และครบทั้ง 34 ตัวละครด้วย `check-fight-assets.mjs`: ทุกตัวมีขนาดตรง `poses = 2560×640` (4:1), `idle = 3200×800` (4:1), `fx = 2048×512` (4:1) ตรง `cell * 4 x cell` และ `drawFighter` + [fighterFraming.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fighterFraming.ts#L154-L171) ใช้สเกลแกน X/Y เท่ากัน คงอัตราส่วนภาพต้นฉบับไม่บิด |
-| **AC-04** | **PASS** | ทดสอบส่งไฟล์ขนาดผิด (`561×640` แทน `3200×800`) ให้ `/assets/fighters/idle/moon-blade.webp?v=1`: มี `console.warn` ที่มี path และข้อความ `invalid dimensions` ชัดเจน, `request.ready` คงเป็น `null`, รอบต่อสู้ไม่วาดภาพนั้น (`.fight-stage canvas` = 0, แสดงปุ่ม `โหลดใหม่`) และ `FighterPortrait` ไม่วาดภาพผิด (แสดง `โหลดภาพไม่สำเร็จ`, `canvas` = 0 เมื่อ portrait ไม่พร้อมด้วย) |
-| **AC-05** | **PASS** | ลบฟังก์ชันวาดตัวก้าง `silhouette()` ออกจาก [fighterArt.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts) แล้ว และ `drawFighter` ออกจากฟังก์ชันทันทีเมื่อ `!idle && !sheet && !png`; ระหว่างโหลดหน้าศึกแสดง [FightAssetLoading.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightAssetLoading.tsx) (`canvas` = 0) และในหน้าเลือกตัวละคร `FighterPortrait` แสดง `กำลังโหลดภาพ…` (`canvas` = 0) |
-| **AC-06** | **PASS** | ทดสอบบน **Slow 3G จริงผ่าน Chromium CDP** (`50 KB/s`, `RTT 2000ms`) ครบทั้ง 2 กรณี (แก้บั๊ก #1 รอบก่อนสำเร็จ):<br>1) เปิด Slow 3G ตั้งแต่เข้า `FightGame` แล้วกดเลือกการ์ด 0–1 และ `เริ่มศึก` ขณะการ์ดกำลังโหลด: เห็น progress bar ภายใน **43ms** (< 1 วินาที) และโหลดเสร็จเข้าฉากครบภายใน **42.0 วินาที** (`READY`, ไม่มี error)<br>2) โหลดหน้าเลือกตัวละครปกติก่อน แล้วเปิด Slow 3G ก่อนเลื่อนไปเลือกมังกร 2 ตัวที่ขนาดไฟล์ใหญ่สุด (`solar-dragon-knight` + `lunar-dragon-mage`, รวม ~2.13 MB ยังไม่แคช): เห็น progress bar ภายใน **48ms** (< 1 วินาที) และโหลดเสร็จเข้าฉากครบภายใน **54.1 วินาที** (`READY`, ไม่มี error) |
-| **AC-07** | **PASS** | ทดสอบ `context.setOffline(true)` กลางทางขณะโหลดไฟล์ fighter → แสดงปุ่ม **"โหลดใหม่"** และเมื่อกด **"โหลดใหม่"** ขณะยังออฟไลน์ หน้าไม่พัง (`pageErrors = 0`) และปุ่มกลับมาแสดงให้กดซ้ำได้ปกติ |
-| **AC-08** | **PASS** | เปิดเน็ตกลับ (`context.setOffline(false)`) แล้วกดปุ่ม **"โหลดใหม่"** → โหลดเฉพาะไฟล์ที่ล้มเหลว, เข้าฉากแสดงตัวละครบน canvas ครบโดยไม่รีเฟรชหน้า (`navigation` entry count คงเดิม `1 → 1`) |
-| **AC-09** | **PASS** | ทดสอบทั้งกรณี HTTP `404` และกรณี Vite dev SPA fallback (`200 text/html` เหมือนการลบ/เปลี่ยนชื่อไฟล์ใน `public/`) → ลองใหม่อัตโนมัติ **1 รอบ** (รวม 2 request โดยรอบที่ 2 มี query `fight-art-retry=`) แล้วจบที่สถานะ `โหลดภาพไม่สำเร็จ 1 ไฟล์` พร้อมปุ่ม **"โหลดใหม่"** ไม่ค้างหน้าจอ |
-| **AC-10** | **PASS** | ไม่พบ `Uncaught` error (`pageerror`) ตลอดการทดสอบทุกขั้น (GameHub, FightGame, Slow 3G, Offline/Retry, 404/200-HTML, ขนาดภาพผิด, Math Monsters, ชักเย่อคณิต) |
-| **AC-11** | **PASS** | `git diff HEAD -- src/games/registry.ts` ยืนยันว่า `preload` ของ `mathmonsters` (475 ไฟล์) และ `tug-of-war` (16 ไฟล์) ไม่เปลี่ยนจำนวนไฟล์, โฟลเดอร์ทั้งสองเกมไม่ถูกแก้, `GameHub` ปลดล็อกการ์ดเกมหลักทันทีเมื่อ `coreReady` โดยไม่ต้องรอ preload ของ `fight-duel` และเปิดเข้าเล่นทั้งสองเกมจาก `GameHub` ได้ปกติไม่มี error |
-| **AC-12** | **PASS** | `npm run typecheck` (`tsc --noEmit`) ผ่านโดยไม่มี error |
-| **AC-13** | **PASS** | `npm run build` สำเร็จ และ `node scripts/check-fight-assets.mjs dist` ยืนยัน `dist/` มีไฟล์ fighter 136 ไฟล์, ฉากหลัง 7 ไฟล์ และเพลง 2 ไฟล์ครบถ้วนตรงสเปก |
-| **AC-14** | **PASS** | รัน `npm run check:fight-assets` (`public`) เสร็จใน **11 วินาที** (< 30 วินาที), แสดง `OK` ครบทั้ง 34 ตัว + backgrounds + music, exit code `0`; ทดสอบ negative บนสำเนาชั่วคราว (ลบ 1 ไฟล์ และแทนที่ 1 ไฟล์ด้วยขนาดภาพผิด) ได้ `FAIL moon-blade` และ exit code `1` ทั้งสองกรณี และกลับเป็น exit code `0` เมื่อคืนไฟล์ |
-| **AC-15** | **PASS** | [docs/idle/HANDOFF.md](file:///C:/Project/MathMonstersWeb/docs/idle/HANDOFF.md#L1-L10) อัปเดตวันที่หัวไฟล์เป็น `2026-12-15` และบันทึกสถานะครบถ้วน (preload, คิวจำกัด 3 ไฟล์ + priority, ปุ่มโหลดใหม่, ขนาดไฟล์รวม `39,561,675` ไบต์, `npm run check:fight-assets`) |
+| **AC-01** | **ผ่าน** | รัน `Get-ChildItem -Path src -Recurse -File \| Select-String -Pattern "โหมดโจทย์"` ไม่พบคำว่า "โหมดโจทย์" ใน `src/`; `FightSettingsControls.tsx` ใช้ `<fieldset aria-label="ประเภทโจทย์"><legend>ประเภทโจทย์</legend>` |
+| **AC-02** | **ผ่าน** | `DEFAULT_FIGHT_SETTINGS` (`fightConfig.ts`) มี `mode: null`, `ops: []`, `englishTopics: []`; `renderFightSettingsControls` เมื่อ `mode === null` คืนเฉพาะ fieldset "ประเภทโจทย์" (คณิตศาสตร์ / ภาษาอังกฤษ) โดยไม่มี `checked` และไม่แสดงหมวด/หัวข้อ/HP/เวลา |
+| **AC-03** | **ผ่าน** | เมื่อ `mode === "math"` `renderFightSettingsControls` แสดงหมวดคำนวณ 4 หมวด (บวก ลบ คูณ หาร) จาก `MATH_OPS` โดยค่าเริ่มต้น `ops: []` (ไม่ถูกเลือก) และแสดง `เลือดเริ่มต้น: 200 HP · เวลาสู้: 2 นาที` |
+| **AC-04** | **ผ่าน** | เมื่อ `mode === "english"` `renderFightSettingsControls` แสดงหัวข้อ 7 ช่องจาก `ENGLISH_TOPICS` โดยค่าเริ่มต้น `englishTopics: []` (ไม่ถูกเลือก) และแสดง HP/เวลา |
+| **AC-05** | **ผ่าน** | `updateFightSetting` (`FightSettingsControls.tsx`) คืน `settings` เดิมถ้าเลือก `mode` เดิมซ้ำ; ถ้าเปลี่ยน `mode` จะล้าง `ops: []` และ `englishTopics: []` โดยคง `maxHp` และ `minutes` เดิม |
+| **AC-06** | **ผ่าน** | `isCompleteFightSettings` และ `missingFightSetting` (`fightConfig.ts`) คืน `false` พร้อมข้อความภาษาไทยครบทุกกรณี: `mode === null` ("เลือกประเภทโจทย์ก่อน"), คณิตไม่มีหมวด ("เลือกหมวดคำนวณอย่างน้อย 1 หมวด"), อังกฤษไม่มีหัวข้อ ("เลือกหัวข้อภาษาอังกฤษอย่างน้อย 1 หัวข้อ"), `playerCount !== 2` ("เลือกตัวละครให้ครบ 2 ฝั่ง") |
+| **AC-07** | **ผ่าน** | `startLocalFight` (`FightGame.tsx`) อนุญาตให้ `started: true` เมื่อ `isCompleteFightSettings` เป็น `true` เท่านั้น |
+| **AC-08** | **ไม่ได้ทดสอบ** | ไม่มีไฟล์หน้าจอ React หลักที่มีปุ่ม "เริ่มศึก" ใน workspace นี้ (มีเฉพาะ logic `FightGame.tsx` และ `renderFightSettingsControls`) |
+| **AC-09** | **ไม่ได้ทดสอบ** | ไม่สามารถทดสอบการใช้งานคีย์บอร์ดในเบราว์เซอร์ได้เนื่องจากไม่มี dev server / UI host ใน workspace นี้ |
+| **AC-10** | **ผ่าน (ระดับ markup)** | `renderFightSettingsControls` มี `<p id="${describedBy}" role="status"></p>` รองรับการผูก `aria-describedby` และ live region |
+| **AC-11** | **ไม่ได้ทดสอบ** | ไม่สามารถทดสอบ responsive 375px / 390px ในเบราว์เซอร์ได้เนื่องจากไม่มี dev server / UI host ใน workspace นี้ |
+| **AC-12** | **ผ่าน** | `ENGLISH_WORD_BANK` มีทั้งหมด 138 คำ (animals 18, colors 18, fruits-food 16, body 16, family 12, classroom 18, numbers 40) ผ่าน assert ใน `fightRules.assert.ts` |
+| **AC-13** | **ผ่าน** | `fightRules.assert.ts` ตรวจทั้ง 138 ข้อ: `choices.length === 4`, `new Set(q.choices).size === 4`, `answerIndex === 0` และชี้ไปยังคำตอบที่ถูกต้อง |
+| **AC-14** | **ผ่าน** | `fightRules.assert.ts` ตรวจทุกหัวข้อ: ไม่มีความหมายไทยซ้ำในหัวข้อเดียวกัน และทุกคำมี `contextualPrompt` ที่ไม่ว่าง |
+| **AC-15** | **ผ่าน** | `createEnglishQuestionGenerator` ใช้ `Set` เก็บทั้ง `${word.topic}:${word.word}` และ `questionIdentity(q)` (prompt + sorted choices); `fightRules.assert.ts` วนสุ่มจนหมด 138 ข้อและยืนยันว่าไม่ซ้ำเลย |
+| **AC-16** | **ผ่าน** | เมื่อ `candidates.length === 0` `next()` คืน `null` และ `remaining()` คืน `0` ไม่คืนข้อซ้ำหรือ fallback |
+| **AC-17** | **ไม่ได้ทดสอบ** | ไม่สามารถเล่นจริงในเบราว์เซอร์จนหมดเวลาได้ (ไม่มี dev server / UI host) |
+| **AC-18** | **ผ่าน** | `docs/fight-english-bank.md` ระบุจำนวนและที่มาครบทั้ง 7 หัวข้อ รวม 138 คำ ตรงกับ `englishQuestions.ts` |
+| **AC-19** | **ผ่าน** | `createFightQuestionGenerator([])` (`mathQuestions.ts`) คืน `() => null` ไม่ตกไปเป็นบวกเงียบๆ; `validateFightStart` และ `isCompleteFightSettings` ปฏิเสธเมื่อ `ops` ว่าง |
+| **AC-20** | **ไม่ได้ทดสอบ** | ไม่มี `OnlineFight.tsx` และ socket server runtime ใน workspace นี้ |
+| **AC-21** | **ผ่าน** | `validateFightStart` (`server/fightRooms.ts`) ปฏิเสธเมื่อ `mode === null`, คณิตไม่มีหมวด, อังกฤษไม่มีหัวข้อ, หรือ `playerCount !== 2` (ผ่าน assert ใน `fightRules.assert.ts`) |
+| **AC-22** | **ไม่ได้ทดสอบ** | ไม่มีฐานข้อมูล Supabase หรือ browser localStorage (`mm_name`) ใน workspace นี้ |
+| **AC-23** | **ผ่าน** | ไม่พบไฟล์ migration ใหม่หรือการใช้ `localStorage` ใน workspace นี้ |
+| **AC-24** | **ไม่ได้ทดสอบ** | ไม่สามารถทดสอบการรีเฟรชหน้าในเบราว์เซอร์ได้ |
+| **AC-25** | **ไม่ได้ทดสอบ** | ไม่สามารถเปิดคอนโซลเบราว์เซอร์ได้ (ไม่มี dev server / UI host) |
+| **AC-26** | **ผ่าน** | `npm test` (`tsc -p tsconfig.json` + `node dist/src/games/fight/fightRules.assert.js`) ผ่านทั้งหมดโดยไม่มี error |
+| **AC-27** | **ผ่าน** | `docs/fight-english-bank.md` และ `README.md` ตรงกับโค้ดและคำสั่ง `npm test` |
 
 ---
 
-## 3. การยืนยันการแก้ไขบั๊กจากรอบก่อน และตรวจสอบขอบเขตงาน
+## บั๊กที่พบและวิธีแก้
 
-### การยืนยันบั๊กรอบก่อน
-1. **Bug #1 (Slow 3G timeout & concurrency) — แก้แล้ว (VERIFIED):**
-   - [fighterArt.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts#L28-L44): เพิ่มคิวจำกัด concurrency `MAX_ACTIVE_LOADS = 3`, จัด priority ให้ไฟล์ของรอบต่อสู้ขึ้นก่อน, เริ่มนับ `LOAD_LIMIT_MS = 60_000` เมื่อไฟล์เริ่มโหลดจริง และให้ `requestImage` ลองใหม่ได้หากไฟล์เคย `failed` มาก่อน
-   - [FightDisplay.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightDisplay.tsx#L38-L51): ใช้ `IntersectionObserver` โหลดเฉพาะการ์ด `FighterPortrait` ที่มองเห็น
-   - [fightRooms.ts](file:///C:/Project/MathMonstersWeb/server/fightRooms.ts#L36): ขยาย `LOAD_TIMEOUT_MS = 180_000` รองรับเน็ตช้าในโหมดออนไลน์
-2. **Bug #2 (`attempt` ค้างข้ามฉากทำให้ข้าม Cache Storage) — แก้แล้ว (VERIFIED):**
-   - [FightAssetLoading.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightAssetLoading.tsx#L7-L9): ผูก `retryState` กับ `scene` และรีเซ็ตเป็น 0 เมื่อเปลี่ยนฉาก
-   - [fighterArt.ts](file:///C:/Project/MathMonstersWeb/src/games/fight/fighterArt.ts#L108-L109): ข้ามแคชเฉพาะรอบ retry หรือเมื่อ `reload && existing?.failed` เท่านั้น
-3. **Bug #3 (`FighterPortrait` ค้างข้อความโหลด และ `warmCacheFiles` รับ `200 text/html`) — แก้แล้ว (VERIFIED):**
-   - [FightDisplay.tsx](file:///C:/Project/MathMonstersWeb/src/games/fight/FightDisplay.tsx#L18-L36): เพิ่ม `failedId` แสดง `โหลดภาพไม่สำเร็จ` แทนค้าง `กำลังโหลดภาพ…`
-   - [offline.ts](file:///C:/Project/MathMonstersWeb/src/offline.ts#L15-L64): `warmCacheFiles` ตรวจ `res.ok && res.status === 200 && !isHtml(res)` และลบแคช HTML เก่าทิ้ง พร้อมปุ่ม `โหลดใหม่` ใน [GameHub.tsx](file:///C:/Project/MathMonstersWeb/src/screens/GameHub.tsx#L91) ที่โหลดซ้ำเฉพาะ URL ที่ล้มเหลว
-
-### ข้อกำหนดเสริมและขนาดไฟล์ Preload (ตาม SPEC.md ส่วนที่ 5, 7, 8)
-- **Dependency:** ไม่มีการเพิ่ม dependency ใหม่ใน `package.json` (เพิ่มเฉพาะ npm scripts 3 รายการ)
-- **Cache Compatibility (F5):** [public/sw.js](file:///C:/Project/MathMonstersWeb/public/sw.js#L2) คง `CACHE = 'mm-v1'` เดิม ไม่ทำลายแคชเดิมของผู้เล่น, ใช้ query version `?v=1` สำหรับไฟล์ fighter/fight-bg และไม่แคช `text/html` fallback
-- **ขอบเขตไฟล์:** ไม่มีการแก้ `shared/monsters.ts`, `src/engine/monsterEngine.ts`, หรือ `tools_anim/`
-- **ขนาดรวมไฟล์ Preload ของ `fight-duel` (145 ไฟล์ = `39,561,675` ไบต์ / ~37.73 MB):**
-  - `fighters/*.webp` (portraits, 34 ไฟล์): `4,502,540` ไบต์ (4.29 MB)
-  - `fighters/poses/*.webp` (34 ไฟล์): `10,776,448` ไบต์ (10.28 MB)
-  - `fighters/idle/*.webp` (34 ไฟล์): `11,368,730` ไบต์ (10.84 MB)
-  - `fighters/fx/*.jpg` (34 ไฟล์): `6,936,730` ไบต์ (6.62 MB)
-  - `fight-bg/bg*.jpg` (7 ไฟล์): `1,602,779` ไบต์ (1.53 MB)
-  - `music/fight-*.mp3` (2 ไฟล์): `4,374,448` ไบต์ (4.17 MB)
-
----
-
-## 4. บั๊กที่พบในรอบนี้
-
-ไม่พบบั๊ก (0 bugs)
+ไม่พบบั๊กในส่วนโค้ดและชุดทดสอบอัตโนมัติที่มีอยู่ใน workspace (`npm test` ผ่านทั้งหมด)

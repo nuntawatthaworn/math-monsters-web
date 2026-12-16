@@ -18,9 +18,8 @@ export function nextStreak(streak: number, correct: boolean): number {
   return correct ? streak + 1 : 0;
 }
 
-export function wrongAnswerPenalty(hp: number, wrongAnswers: number) {
-  const pending = (wrongAnswers + 1) % 2;
-  return { hp: Math.max(0, hp - Number(pending === 0)), wrongAnswers: pending };
+export function wrongAnswerPenalty(hp: number): number {
+  return Math.max(0, hp - 5);
 }
 
 /** เกจเต็มแล้วตอบถูก = ใช้ท่าพิเศษและรีเซ็ตเกจ */
