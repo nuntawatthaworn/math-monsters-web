@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { io, type Socket } from 'socket.io-client';
+import { connectRealtime, type RealtimeSocket } from '../../net/realtime';
+import { isLocalHostname, serverBase } from '../../net/serverUrl';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import type { MathOp } from '../../../shared/config';
 import type { AnswerResult, QuestionPublic, RoomSnapshot, TutorReview } from '../../../shared/types';
@@ -16,20 +17,8 @@ import { LocalDuel } from './LocalDuel';
 import { useIsAdmin } from '../../data/adminContext';
 import { auth } from '../../data/auth';
 
-const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
-
-function resolveServerUrl(isLocal: boolean): string {
-  const explicit = (import.meta.env.VITE_SERVER_URL || '').trim().replace(/\/+$/, '');
-  if (explicit) return explicit;
-  if (isLocal) return '';
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')) {
-    return '';
-  }
-  return DEFAULT_REMOTE_SERVER;
-}
-
 export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) => {
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<RealtimeSocket | null>(null);
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [myPlayerId, setMyPlayerId] = useState<string>('');
   const [question, setQuestion] = useState<QuestionPublic | null>(null);
@@ -53,21 +42,6 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
       : '';
 
   const isAdmin = useIsAdmin();
-  const isLocalEnv =
-    typeof window !== 'undefined' &&
-    (() => {
-      const h = window.location.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-      return (
-        h === 'localhost' ||
-        h === '::1' ||
-        h.startsWith('127.') ||
-        h.startsWith('192.168.') ||
-        h.startsWith('10.') ||
-        /^172\.(1[6-9]|2\d|3[0-1])\./.test(h) ||
-        h.endsWith('.local')
-      );
-    })();
-
   useEffect(() => {
     const unlockAudio = (event: Event) => {
       if (event.isTrusted) soundManager.unlock();
@@ -80,7 +54,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     };
   }, []);
 
-  const emitCreateRoom = useCallback((socket: Socket, name: string, isSolo: boolean) => {
+  const emitCreateRoom = useCallback((socket: RealtimeSocket, name: string, isSolo: boolean) => {
     socket.emit(
       'room:create',
       { name, isSolo },
@@ -96,7 +70,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
     );
   }, []);
 
-  const emitJoinRoom = useCallback((socket: Socket, code: string, name: string) => {
+  const emitJoinRoom = useCallback((socket: RealtimeSocket, code: string, name: string) => {
     socket.emit(
       'room:join',
       { code, name },
@@ -113,7 +87,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
   }, []);
 
   useEffect(() => {
-    const serverUrl = resolveServerUrl(isLocalEnv);
+    const serverUrl = serverBase();
     const healthEndpoint = serverUrl ? `${serverUrl}/api/health` : '/api/health';
     fetch(healthEndpoint, { cache: 'no-store' }).catch(() => {});
 
@@ -145,12 +119,13 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
 
     startWakeTracking();
 
-    const socket = io(serverUrl || '/', {
+    const socket = connectRealtime({
+      base: serverUrl,
+      path: '/ws',
       // the server checks this token to know whether the signed-in user is an admin
       auth: (cb) => {
         auth.getAccessToken().then((token) => cb({ token }), () => cb({ token: null }));
       },
-      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 3000,
@@ -202,7 +177,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
       clearWakeTracking();
       socket.disconnect();
     };
-  }, [emitCreateRoom, emitJoinRoom, isLocalEnv]);
+  }, [emitCreateRoom, emitJoinRoom]);
 
   const handleCreateRoom = useCallback(
     (name: string, isSolo: boolean) => {
@@ -357,7 +332,7 @@ export const MathMonstersGame: React.FC<{ onExit: () => void }> = ({ onExit }) =
           lastResult={lastResult}
           onSubmitAnswer={handleSubmitAnswer}
           onEndQuizEarly={handleEndQuizEarly}
-          onDebugAddScore={isLocalEnv || isAdmin ? handleDebugAddScore : undefined}
+          onDebugAddScore={isLocalHostname() || isAdmin ? handleDebugAddScore : undefined}
         />
       )}
 

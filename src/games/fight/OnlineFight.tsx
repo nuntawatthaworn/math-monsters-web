@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMusic } from '../../engine/useMusic';
-import { io, type Socket } from 'socket.io-client';
+import { connectRealtime, type RealtimeSocket } from '../../net/realtime';
+import { serverBase } from '../../net/serverUrl';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { ServerWaitPopup } from '../../components/ServerWaitPopup';
@@ -8,15 +9,14 @@ import { soundManager } from '../../engine/soundManager';
 import type { MathOp } from '../../../shared/config';
 import { DEFAULT_FIGHT_SETTINGS, FIGHTERS, FIGHT_TITLE, missingFightSetting, type FightSettingsDraft } from './fightConfig';
 import { SIDE_NAME, vars } from './FightDisplay';
-import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightClientEvents, type FightRoom, type FightRoomReply, type FightServerEvents } from './fightOnlineProtocol';
+import { FIGHT_CODE, FIGHT_OPS, FIGHT_SIDES, type FightRoom, type FightRoomReply } from './fightOnlineProtocol';
 import { OnlineFightBattle } from './OnlineFightBattle';
 import { FightSettingsControls } from './FightSettingsControls';
 import { FightSetup } from './FightSetup';
 import { ALL_ENGLISH_TOPICS } from './englishQuestions';
 
-export type OnlineFightSocket = Socket<FightServerEvents, FightClientEvents>;
+export type OnlineFightSocket = RealtimeSocket;
 
-const DEFAULT_REMOTE_SERVER = 'https://math-monsters-web.onrender.com';
 const REQUEST_TIMEOUT_MS = 12_000;
 const CONNECTION_ERROR = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองอีกครั้ง';
 const ERRORS: Record<Extract<FightRoomReply, { ok: false }>['error'], string> = {
@@ -28,12 +28,7 @@ const ERRORS: Record<Extract<FightRoomReply, { ok: false }>['error'], string> = 
 const localTime = () => performance.timeOrigin + performance.now();
 
 function serverUrl() {
-  const explicit = (import.meta.env.VITE_SERVER_URL || '').trim().replace(/\/+$/, '');
-  if (explicit) return explicit;
-  const host = window.location.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  const local = host === 'localhost' || host === '::1' || host.endsWith('.local')
-    || /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-  return import.meta.env.DEV || local || host.endsWith('.onrender.com') ? '' : DEFAULT_REMOTE_SERVER;
+  return serverBase();
 }
 
 export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: () => void }) {
@@ -103,8 +98,8 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
     setNotice('');
     setBusy(true);
     setDraft({ ...DEFAULT_FIGHT_SETTINGS, ops: FIGHT_OPS });
-    const socket: OnlineFightSocket = io(serverUrl() + FIGHT_NAMESPACE, {
-      autoConnect: false, reconnection: false, timeout: REQUEST_TIMEOUT_MS, transports: ['polling', 'websocket'],
+    const socket: OnlineFightSocket = connectRealtime({
+      base: serverUrl(), path: '/ws/fight', autoConnect: false, reconnection: false, timeout: REQUEST_TIMEOUT_MS,
     });
     socketRef.current = socket;
     socket.on('connect_error', () => returnToMenu(socket, CONNECTION_ERROR));
@@ -135,7 +130,7 @@ export function OnlineFight({ onLocal, onExit }: { onLocal: () => void; onExit: 
     if (!socket) return;
     function syncClock() {
       const sent = localTime();
-      socket?.timeout(REQUEST_TIMEOUT_MS).emit('fight:clock', (error, time) => {
+      socket?.timeout(REQUEST_TIMEOUT_MS).emit('fight:clock', (error: Error | null, time: number) => {
         if (error || socketRef.current !== socket) return;
         clockOffset.current = time - (sent + localTime()) / 2;
       });

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Swords, Trophy } from 'lucide-react';
 import { getMonster } from '../../shared/monsters';
 import { MONSTERS } from '../../shared/monsters';
-import type { RoomSnapshot, StandingEntry } from '../../shared/types';
+import type { BattlePublicState, RoomSnapshot, StandingEntry } from '../../shared/types';
 import { BattleArenaCanvas } from '../components/BattleArenaCanvas';
 
 interface BattleScreenProps {
@@ -18,13 +18,41 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
       </div>
     );
   }
+  return <BattleView battle={{ ...battle, match: battle.match }} />;
+};
 
+// Hooks must not run after an early return: the stage can change from 'order' to a match mid-battle.
+const BattleView: React.FC<{ battle: BattlePublicState & { match: NonNullable<BattlePublicState['match']> } }> = ({ battle }) => {
   const IS_DEV = import.meta.env.DEV;
 
   const { standings, match } = battle;
   const byId = new Map(standings.map((s) => [s.id, s]));
   const left = byId.get(match.leftId) ?? standings[standings.length - 1];
   const right = byId.get(match.rightId) ?? standings[0];
+
+  // ---------- Dev-only battle lab ----------
+  const [dev, setDev] = useState<{
+    open: boolean;
+    monsterId: string;
+    form: number;
+    side: 'left' | 'right';
+    forceClash: boolean;
+    testSkill: boolean;
+  }>({
+    open: false,
+    monsterId: left.monster,
+    form: left.form,
+    side: 'left',
+    forceClash: false,
+    testSkill: false,
+  });
+
+  // Reset one-shot test trigger after it has been consumed by the canvas.
+  useEffect(() => {
+    if (!IS_DEV || !dev.testSkill) return;
+    const t = setTimeout(() => setDev((d) => ({ ...d, testSkill: false })), 80);
+    return () => clearTimeout(t);
+  }, [IS_DEV, dev.testSkill]);
 
   if (match.stage === 'order') {
     return (
@@ -81,30 +109,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({ room }) => {
   const leftSkill = leftMon.skills[left.form];
   const rightSkill = rightMon.skills[right.form];
   const winner = match.winnerId ? byId.get(match.winnerId) : null;
-
-  // ---------- Dev-only battle lab ----------
-  const [dev, setDev] = useState<{
-    open: boolean;
-    monsterId: string;
-    form: number;
-    side: 'left' | 'right';
-    forceClash: boolean;
-    testSkill: boolean;
-  }>({
-    open: false,
-    monsterId: left.monster,
-    form: left.form,
-    side: 'left',
-    forceClash: false,
-    testSkill: false,
-  });
-
-  // Reset one-shot test trigger after it has been consumed by the canvas.
-  useEffect(() => {
-    if (!IS_DEV || !dev.testSkill) return;
-    const t = setTimeout(() => setDev((d) => ({ ...d, testSkill: false })), 80);
-    return () => clearTimeout(t);
-  }, [IS_DEV, dev.testSkill]);
 
   const devFighterBase = dev.side === 'left' ? left : right;
   const devOverride = IS_DEV

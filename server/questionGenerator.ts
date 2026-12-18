@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { MathOp } from '../shared/config';
 import type { QuestionPublic } from '../shared/types';
 

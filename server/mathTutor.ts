@@ -1,12 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { parseEnv } from 'node:util';
 import type { MathOp } from '../shared/config';
 import type { TutorReview } from '../shared/types';
 import { formatNumber, type ServerQuestion } from './questionGenerator';
 
-const localEnv = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {};
-const apiKey = process.env.OPENAI_API_KEY?.trim() || localEnv.OPENAI_API_KEY?.trim();
-const model = process.env.OPENAI_TUTOR_MODEL?.trim() || localEnv.OPENAI_TUTOR_MODEL?.trim() || 'gpt-5-mini';
+export interface TutorConfig {
+  apiKey?: string;
+  model: string;
+}
+
 const requestTimes: number[] = [];
 const hourlyRequestLimit = 20;
 
@@ -29,7 +29,7 @@ function reserveRequest(now: number): boolean {
   return true;
 }
 
-export async function reviewMistake(question: ServerQuestion, selectedAnswer: number): Promise<TutorReview> {
+export async function reviewMistake(question: ServerQuestion, selectedAnswer: number, cfg: TutorConfig): Promise<TutorReview> {
   const lesson = lessons[question.op];
   const [left, right] = question.operands.map(formatNumber);
   const fallback: TutorReview = {
@@ -41,15 +41,15 @@ export async function reviewMistake(question: ServerQuestion, selectedAnswer: nu
     explanation: lesson.guidance,
     source: 'lesson',
   };
-  if (!apiKey || !reserveRequest(Date.now())) return fallback;
+  if (!cfg.apiKey || !reserveRequest(Date.now())) return fallback;
 
   try {
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        model,
+        model: cfg.model,
         store: false,
         max_output_tokens: 500,
         reasoning: { effort: 'low' },

@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:server": "tsx watch server/index.ts",
+    "dev:server": "wrangler dev --config worker/wrangler.toml --port 3001",
     "dev:client": "vite",
     "build": "vite build",
     "start": "tsx server/index.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "test:fight-rules": "tsx src/games/fight/fightRules.assert.ts",
     "check:fight-assets": "node scripts/check-fight-assets.mjs",
     "test:fight-assets": "node --test scripts/fight-assets.unit.test.mjs",
@@ -28,6 +28,7 @@
     "tsx": "^4.23.15"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
@@ -38,6 +39,7 @@
     "concurrently": "^9.1.0",
     "playwright-core": "^1.65.2",
     "typescript": "^5.7.2",
-    "vite": "^6.0.3"
+    "vite": "^6.0.3",
+    "wrangler": "^4.176.0"
   }
 }

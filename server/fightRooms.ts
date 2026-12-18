@@ -1,5 +1,4 @@
-import { randomInt } from 'node:crypto';
-import type { Namespace, Server, Socket } from 'socket.io';
+import type { Namespace, Server, Socket } from '../worker/src/socketShim';
 import type { MathOp } from '../shared/config';
 import { DEFAULT_FIGHT_SETTINGS, FEEDBACK_MS, FIGHTERS, FIGHT_MINUTE_MS, IMPACT_MS, LOCK_MS, SLOW, missingFightSetting, validFightSetting, type FightMode, type FightSettings, type FighterId } from '../src/games/fight/fightConfig';
 import { FIGHT_CODE, FIGHT_NAMESPACE, FIGHT_OPS, FIGHT_SIDES, type FightAttack, type FightClientEvents, type FightPair, type FightPlayer, type FightRoomReply, type FightRound, type FightServerEvents, type FightVitals, type OwnQuestion } from '../src/games/fight/fightOnlineProtocol';
@@ -37,7 +36,9 @@ type Room = {
 };
 
 const LOAD_TIMEOUT_MS = 180_000;
-const now = () => performance.timeOrigin + performance.now();
+const now = () => Date.now();
+// shortcut: modulo bias over 2^32 is negligible for a 5-digit room code
+const randomRoomCode = () => 10_000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90_000);
 const otherSide = (side: Side): Side => side === 0 ? 1 : 0;
 const validFighter = (value: unknown): value is FighterId => typeof value === 'string' && Object.hasOwn(FIGHTERS, value);
 const validOp = (value: unknown): value is MathOp => FIGHT_OPS.some((op) => op === value);
@@ -149,7 +150,7 @@ export function registerFightRooms(io: Server) {
       if (membership.has(socket) || rooms.size >= 90_000) return reply({ ok: false, error: 'busy' });
       let code: string;
       do {
-        code = String(randomInt(10_000, 100_000));
+        code = String(randomRoomCode());
       } while (rooms.has(code));
       const room: Room = {
         code, members: [null, null], ops: [], settings: DEFAULT_FIGHT_SETTINGS,

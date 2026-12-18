@@ -1,0 +1,18 @@
+name = "math-monsters-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+
+# Public values (same as VITE_SUPABASE_*). OPENAI_API_KEY is a secret: wrangler secret put / worker/.dev.vars
+[vars]
+SUPABASE_URL = "https://kscuqxrphepulrstcmsl.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_FlqA5ydq6epV0oZK2Us7BA_-8ZFog_9"
+OPENAI_TUTOR_MODEL = "gpt-5-mini"

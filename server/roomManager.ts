@@ -1,4 +1,4 @@
-import type { Server, Socket } from 'socket.io';
+import type { Server, Socket } from '../worker/src/socketShim';
 import {
   CONFIG,
   difficultyForScore,
@@ -16,7 +16,7 @@ import type {
   StandingEntry,
   TutorReview,
 } from '../shared/types';
-import { reviewMistake } from './mathTutor';
+import { reviewMistake, type TutorConfig } from './mathTutor';
 import {
   generateQuestion,
   toPublicQuestion,
@@ -48,8 +48,8 @@ interface Room {
   players: Map<string, InternalPlayer>;
   nextJoinOrder: number;
   quizEndsAt: number | null;
-  quizTimer: NodeJS.Timeout | null;
-  battleTimers: NodeJS.Timeout[];
+  quizTimer: ReturnType<typeof setTimeout> | null;
+  battleTimers: ReturnType<typeof setTimeout>[];
   battleState: BattlePublicState | null;
   standings: StandingEntry[];
   lastMistake?: { question: ServerQuestion; selectedAnswer: number };
@@ -82,9 +82,11 @@ export class RoomManager {
   private rooms = new Map<string, Room>();
   private socketToRoom = new Map<string, { code: string; playerId: string }>();
   private io: Server;
+  private tutor: TutorConfig;
 
-  constructor(io: Server) {
+  constructor(io: Server, tutor: TutorConfig) {
     this.io = io;
+    this.tutor = tutor;
   }
 
   private clearTimers(room: Room) {
@@ -623,7 +625,7 @@ export class RoomManager {
     const { room } = ctx;
     if (!room.lastMistake) return null;
 
-    room.tutorReview ??= reviewMistake(room.lastMistake.question, room.lastMistake.selectedAnswer);
+    room.tutorReview ??= reviewMistake(room.lastMistake.question, room.lastMistake.selectedAnswer, this.tutor);
     return room.tutorReview;
   }
 

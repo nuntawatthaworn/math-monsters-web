@@ -54,7 +54,7 @@ function rosterId(id: string) {
 async function run() {
   const http = createServer();
   const server = new Server(http);
-  registerFightRooms(server);
+  registerFightRooms(server as unknown as Parameters<typeof registerFightRooms>[0]); // socket.io stand-in; file is removed with socket.io
   http.listen(0, '127.0.0.1');
   await once(http, 'listening');
   const address = http.address();

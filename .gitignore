@@ -16,3 +16,7 @@ docs/idle/*.log
 docs/img/*.log
 docs/idle/*-out.md
 docs/img/*-out.md
+
+# wrangler local state and secrets
+.wrangler/
+.dev.vars

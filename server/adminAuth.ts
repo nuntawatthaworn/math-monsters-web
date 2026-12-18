@@ -1,17 +1,21 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.SUPABASE_URL?.trim();
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY?.trim();
+export interface AdminAuthConfig {
+  url?: string;
+  anonKey?: string;
+}
 
 /**
  * True when the token belongs to a user whose profile role is 'admin'.
  * Uses the public anon key plus the user's own token, so RLS limits the lookup
  * to that user's profile. No service-role key is needed.
  */
-export async function isAdminToken(token: unknown): Promise<boolean> {
-  if (typeof token !== 'string' || !token || !supabaseUrl || !supabaseAnonKey) return false;
+export async function isAdminToken(token: unknown, cfg: AdminAuthConfig): Promise<boolean> {
+  const url = cfg.url?.trim();
+  const anonKey = cfg.anonKey?.trim();
+  if (typeof token !== 'string' || !token || !url || !anonKey) return false;
   try {
-    const sb = createClient(supabaseUrl, supabaseAnonKey, {
+    const sb = createClient(url, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
