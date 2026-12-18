@@ -5,8 +5,8 @@ export interface Env {
   GAME_ROOM: DurableObjectNamespace;
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
-  OPENAI_API_KEY?: string;
-  OPENAI_TUTOR_MODEL?: string;
+  NVIDIA_API_KEY?: string;
+  TUTOR_MODEL?: string;
 }
 
 /**
@@ -20,8 +20,8 @@ export class GameRoom {
     registerGameHandlers(this.io, {
       admin: { url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY },
       tutor: {
-        apiKey: env.OPENAI_API_KEY?.trim() || undefined,
-        model: env.OPENAI_TUTOR_MODEL?.trim() || 'gpt-5-mini',
+        apiKey: env.NVIDIA_API_KEY?.trim() || undefined,
+        model: env.TUTOR_MODEL?.trim() || 'qwen/qwen4-35b-a3b',
       },
     });
   }

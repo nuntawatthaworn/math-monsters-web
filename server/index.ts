@@ -51,8 +51,8 @@ const io = new SocketIoServer(httpServer, {
 registerGameHandlers(io, {
   admin: { url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY },
   tutor: {
-    apiKey: process.env.OPENAI_API_KEY?.trim() || undefined,
-    model: process.env.OPENAI_TUTOR_MODEL?.trim() || 'gpt-5-mini',
+    apiKey: process.env.NVIDIA_API_KEY?.trim() || undefined,
+    model: process.env.TUTOR_MODEL?.trim() || 'qwen/qwen4-35b-a3b',
   },
 });
 
