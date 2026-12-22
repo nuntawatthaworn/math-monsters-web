@@ -1,4 +1,5 @@
 import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { useAnswerHighlight } from '../../components/useAnswerHighlight';
 import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { useMusic } from '../../engine/useMusic';
@@ -102,6 +103,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   const [now, setNow] = useState(0);
   const finished = match !== null && isFinished(match);
   const active = match !== null && !finished;
+  const { selected, highlight } = useAnswerHighlight<TugQuestion>(active);
   const teacherReveal = active ? match.teacherReveal : undefined;
   const dishwashingTarget = active
     ? (['blue', 'red'] as const).find((team) => isWashingDishes(match.teams[team], now))
@@ -245,6 +247,10 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   function answer(team: Team, round: Match, value?: number) {
     const time = Date.now();
     const expected = round.teams[team].question;
+    if (value !== undefined && time < round.deadline && !isWashingDishes(round.teams[team], time)) {
+      if (selected[team]) return;
+      highlight(team, expected, expected.choices.indexOf(value));
+    }
     const nextQuestion = makeTugQuestion(round.settings);
     setNow(time);
     setMatch((current) => {
@@ -317,11 +323,12 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
   // โจทย์ที่แสดงให้ทีมนั้นเห็น (ตรงกับเงื่อนไขใน renderTeam) ใช้วาดภาพประกอบโจทย์ทับครึ่งสนามของทีม
   function visibleQuestion(team: Team) {
     if (!active || !match || (team === 'red' && match.mode === 'solo')) return undefined;
-    return match.teams[team]?.question;
+    return selected[team]?.question ?? match.teams[team]?.question;
   }
 
   function renderTeam(team: Team) {
     const state = match?.teams[team];
+    const question = visibleQuestion(team);
     const opponent = team === 'red' && match?.mode === 'solo';
     const locked = dishwashingTarget === team;
     const opponentHasPoints = (match?.teams[OPPONENT[team]].score ?? 0) > 0;
@@ -379,21 +386,24 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
           </div>
           {opponent ? (
             <p className="tug-panel-note">คู่แข่งอัตโนมัติ</p>
-          ) : active && match && state ? (
+          ) : active && match && state && question ? (
             <>
-              <h3 className="tug-question">{state.question.label}</h3>
-              {state.question.table && (
+              <h3 className="tug-question">{question.label}</h3>
+              {question.table && (
                 <table className="tug-question-table">
-                  <thead><tr><th scope="col">{state.question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{state.question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
-                  <tbody>{state.question.table.map(([day, count]) => (
+                  <thead><tr><th scope="col">{question.tableHeaders?.[0] ?? 'วัน'}</th><th scope="col">{question.tableHeaders?.[1] ?? 'จำนวนเล่ม'}</th></tr></thead>
+                  <tbody>{question.table.map(([day, count]) => (
                     <tr key={day}><th scope="row">{day}</th><td>{count}</td></tr>
                   ))}</tbody>
                 </table>
               )}
               {match.mode === 'solo' && <small>เวลาข้อนี้ {Math.max(0, Math.ceil((Math.min(match.questionDeadline, match.deadline) - now) / 1000))} วิ</small>}
               <div className="tug-answers">
-                {state.question.choices.map((choice, i) => (
-                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{choiceLabel(i)} {tugChoiceLabel(state.question, choice)}</button>
+                {question.choices.map((choice, i) => (
+                  <button type="button" key={choice} data-selected={selected[team]?.index === i}
+                    disabled={locked || !!selected[team]} onClick={() => answer(team, match, choice)}>
+                    {choiceLabel(i)} {tugChoiceLabel(question, choice)}
+                  </button>
                 ))}
               </div>
             </>
@@ -459,7 +469,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         <h1>ชักเย่อคณิต</h1>
         {active && match && (
           <VoiceAnswers
-            questions={(['blue', 'red'] as const).map(team => dishwashingTarget === team ? null : visibleQuestion(team))}
+            questions={(['blue', 'red'] as const).map(team => selected[team] || dishwashingTarget === team ? null : visibleQuestion(team))}
             onAnswer={(team, index) => {
               const side = team === 1 ? 'blue' : 'red';
               answer(side, match, match.teams[side].question.choices[index]);

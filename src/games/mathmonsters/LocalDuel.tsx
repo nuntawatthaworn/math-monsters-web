@@ -1,4 +1,5 @@
 import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { useAnswerHighlight } from '../../components/useAnswerHighlight';
 import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { MONSTERS, getMonster } from '../../../shared/monsters';
@@ -52,6 +53,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
   const [now, setNow] = useState(0);
   const screenRef = useRef<HTMLElement | null>(null);
   const live = match !== null && match.winner === null;
+  const { selected, highlight } = useAnswerHighlight<TugQuestion>(live);
   useMusic(match === null ? 'monster-select' : null);
 
   useEffect(() => {
@@ -89,6 +91,8 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     const time = Date.now();
     if (!match || match.winner || time >= match.deadline || time < match.players[side].lockUntil) return;
     const p = match.players[side];
+    if (selected[side]) return;
+    highlight(side, p.question, p.question.choices.indexOf(value));
     const ok = value === p.question.answer;
     const streak = ok ? p.streak + 1 : 0;
     const power = ok ? 1 : 0;
@@ -151,24 +155,26 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
 
   function renderPanel(side: DuelSide) {
     const state = match?.players[side];
+    const question = selected[side]?.question ?? state?.question;
     return (
       <section className={`tug-panel ${side === 'left' ? 'tug-panel-blue' : 'tug-panel-red'}`} aria-label={LABEL[side]}>
         <div className="tug-team-heading">
           <h2>{nameOf(side)}</h2>
           <strong aria-label={`ตอบถูก ${state?.correct ?? 0} ข้อ`}>{state?.correct ?? 0}</strong>
         </div>
-        {live && state && match && (
+        {live && state && question && match && (
           <>
-            <h3 className="tug-question">{state.question.label}</h3>
-            {hasPicture(state.question) && (
+            <h3 className="tug-question">{question.label}</h3>
+            {hasPicture(question) && (
               <div className={`tug-picture-card tug-picture-card-${side === 'left' ? 'blue' : 'red'} duel-picture`} aria-hidden="true">
-                <QuestionPicture question={state.question} />
+                <QuestionPicture question={question} />
               </div>
             )}
             <div className="tug-answers">
-              {state.question.choices.map((choice, i) => (
-                <button type="button" key={choice} disabled={now < state.lockUntil} onClick={() => answer(side, choice)}>
-                  {choiceLabel(i)} {tugChoiceLabel(state.question, choice)}
+              {question.choices.map((choice, i) => (
+                <button type="button" key={choice} data-selected={selected[side]?.index === i}
+                  disabled={!!selected[side] || now < state.lockUntil} onClick={() => answer(side, choice)}>
+                  {choiceLabel(i)} {tugChoiceLabel(question, choice)}
                 </button>
               ))}
             </div>
@@ -197,7 +203,8 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clockText(seconds)}</span>}
         {live && (
           <VoiceAnswers
-            questions={[match.players.left, match.players.right].map(p => now < p.lockUntil ? null : p.question)}
+            questions={(['left', 'right'] as const).map(side =>
+              selected[side] || now < match.players[side].lockUntil ? null : match.players[side].question)}
             onAnswer={(team, index) => {
               const side = team === 1 ? 'left' : 'right';
               answer(side, match.players[side].question.choices[index]);

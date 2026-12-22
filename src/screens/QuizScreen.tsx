@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VoiceAnswers } from '../components/VoiceAnswers';
+import { useAnswerHighlight } from '../components/useAnswerHighlight';
 import { choiceLabel } from '../voiceAnswers';
 import { Clock, Flame, PlusCircle, Sparkles, Swords, Trophy } from 'lucide-react';
 import {
@@ -28,7 +29,7 @@ interface QuizScreenProps {
 export const QuizScreen: React.FC<QuizScreenProps> = ({
   room,
   myPlayerId,
-  question,
+  question: incoming,
   lastResult,
   onSubmitAnswer,
   onEndQuizEarly,
@@ -37,6 +38,15 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [evolveBanner, setEvolveBanner] = useState(false);
   const [answeredQuestionId, setAnsweredQuestionId] = useState<string | null>(null);
+  const { selected, highlight } = useAnswerHighlight<QuestionPublic>(true);
+  const question = selected[0]?.question ?? incoming;
+
+  function answer(index: number) {
+    if (!question || answeredQuestionId === question.id) return;
+    highlight(0, question, index);
+    setAnsweredQuestionId(question.id);
+    onSubmitAnswer(question.id, index);
+  }
   const stageRef = useRef<MonsterStageHandle | null>(null);
 
   const me = room.players.find((p) => p.id === myPlayerId);
@@ -91,8 +101,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       if (!question || answeredQuestionId === question.id) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx >= 0 && idx < question.choices.length) {
-        setAnsweredQuestionId(question.id);
-        onSubmitAnswer(question.id, idx);
+        answer(idx);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -298,10 +307,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
 
               <VoiceAnswers
                 questions={[answeredQuestionId === question.id ? null : question]}
-                onAnswer={(_, index) => {
-                  setAnsweredQuestionId(question.id);
-                  onSubmitAnswer(question.id, index);
-                }}
+                onAnswer={(_, index) => answer(index)}
               />
               <div className="question-box">{question.question}</div>
 
@@ -318,10 +324,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                       key={idx}
                       disabled={locked}
                       className={cls}
-                      onClick={() => {
-                        setAnsweredQuestionId(question.id);
-                        onSubmitAnswer(question.id, idx);
-                      }}
+                      data-selected={selected[0]?.index === idx}
+                      onClick={() => answer(idx)}
                     >
                       <span
                         style={{

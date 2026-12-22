@@ -16,3 +16,14 @@
 .voice-answers span { font-size: .95rem; color: white; }
 .voice-answers span:empty { display: none; }
 .tug-answers button { overflow-wrap: anywhere; }
+.voice-answers span { max-width: min(28ch, 75vw); overflow-wrap: anywhere; }
+.tug-answers button[data-selected="true"]:disabled,
+.choices-grid button[data-selected="true"]:disabled {
+  background: #ffdf56;
+  color: #231737;
+  border-color: #fff6b8;
+  box-shadow: 0 0 0 3px #ffb000, 0 0 18px #ffc629aa;
+  text-shadow: none;
+  transform: scale(.96);
+  opacity: 1;
+}

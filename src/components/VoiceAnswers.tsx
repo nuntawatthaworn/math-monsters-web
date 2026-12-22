@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 import { choiceLabel, parseVoiceAnswer } from '../voiceAnswers';
+import { soundManager } from '../engine/soundManager';
 import './voiceAnswers.css';
 
 interface Recognition {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives: number;
   onstart: () => void;
   onspeechstart: () => void;
   onresult: (event: { resultIndex: number; results: SpeechRecognitionResultList }) => void;
@@ -46,6 +48,8 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
 
     let stopped = false;
     let timer: number;
+    let pending: number;
+    soundManager.setVoiceListening(true);
     let recognition: Recognition | undefined;
     let emptyStarts = 0;
     function listen() {
@@ -55,23 +59,23 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
         recognition = mic;
         mic.lang = 'th-TH';
         mic.continuous = false;
-        mic.interimResults = false;
+        mic.interimResults = true;
+        mic.maxAlternatives = 4;
         let snapshot = current.current.questions;
         let received = false;
+        let candidate = '';
         mic.onstart = () => {
           if (!stopped) setMessage((previous) => previous === 'กำลังเปิดไมค์…' ? '' : previous);
         };
-        mic.onspeechstart = () => { snapshot = current.current.questions; };
-        mic.onresult = (event) => {
-          const result = event.results[event.resultIndex];
-          if (stopped || received || !result?.isFinal) return;
+        mic.onspeechstart = () => {
+          if (stopped || received) return;
+          snapshot = current.current.questions;
+          setMessage('กำลังฟัง…');
+        };
+        function submit(command: NonNullable<ReturnType<typeof parseVoiceAnswer>>) {
+          if (stopped || received || recognition !== mic) return;
           received = true;
           emptyStarts = 0;
-          const command = parseVoiceAnswer(result[0].transcript, english);
-          if (!command) {
-            setMessage('ฟังไม่ชัด ลองพูดอีกครั้ง');
-            return;
-          }
           const { team, index } = command;
           const question = current.current.questions[team - 1];
           const initial = snapshot[team - 1];
@@ -81,9 +85,43 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
           }
           current.current.onAnswer(team, index);
           setMessage(`ทีม ${team} ตอบ ${choiceLabel(index, english)}`);
+        }
+        mic.onresult = (event) => {
+          if (stopped || received || recognition !== mic) return;
+          const results = Array.from(event.results);
+          const transcript = results.map(result => result[0].transcript).join(' ').trim();
+          const final = results.every(result => result.isFinal);
+          let command = parseVoiceAnswer(transcript, english);
+          if (!command && final && results.length === 1) {
+            const matches = Array.from(results[0], alt => parseVoiceAnswer(alt.transcript, english)).filter(Boolean);
+            const first = matches[0];
+            if (first && matches.every(item => item?.team === first.team && item.index === first.index)) command = first;
+          }
+          const nextCandidate = command ? `${command.team}-${command.index}` : '';
+          if (!final && nextCandidate && candidate === nextCandidate) return;
+          window.clearTimeout(pending);
+          candidate = nextCandidate;
+          if (command && final) {
+            submit(command);
+            return;
+          }
+          setMessage(final ? `ได้ยิน “${transcript.slice(0, 38)}” ลองอีกครั้ง` : transcript.slice(0, 38));
+          // Background music can keep the speech service waiting for silence.
+          // Only accept a complete command that stays stable through the pause.
+          if (command) {
+            const stable = command;
+            pending = window.setTimeout(() => {
+              submit(stable);
+              mic.abort();
+            }, 500);
+          }
         };
         mic.onerror = ({ error }) => {
-          if (stopped || error === 'no-speech') return;
+          if (stopped || recognition !== mic || error === 'aborted') return;
+          if (error === 'no-speech') {
+            setMessage('ไม่ได้ยินเสียง ลองพูดใกล้ไมค์');
+            return;
+          }
           stopped = true;
           if (error === 'not-allowed' || error === 'service-not-allowed') fail('กรุณาอนุญาตใช้ไมโครโฟน');
           else if (error === 'network') fail('ตรวจสอบอินเทอร์เน็ตแล้วเปิดไมค์อีกครั้ง');
@@ -91,7 +129,8 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
         };
         const started = Date.now();
         mic.onend = () => {
-          if (stopped) return;
+          if (stopped || recognition !== mic) return;
+          window.clearTimeout(pending);
           emptyStarts = !received && Date.now() - started < 1000 ? emptyStarts + 1 : 0;
           if (emptyStarts >= 3) return fail('ไมค์หยุดทำงาน ลองเปิดอีกครั้ง');
           timer = window.setTimeout(listen, 200);
@@ -114,6 +153,8 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
       stopped = true;
       document.removeEventListener('visibilitychange', hide);
       window.clearTimeout(timer);
+      window.clearTimeout(pending);
+      soundManager.setVoiceListening(false);
       recognition?.abort();
     };
   }, [enabled, english]);

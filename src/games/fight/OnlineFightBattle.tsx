@@ -1,4 +1,5 @@
 import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { useAnswerHighlight } from '../../components/useAnswerHighlight';
 import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { soundManager } from '../../engine/soundManager';
@@ -110,13 +111,16 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
     shakeTimer.current = window.setTimeout(() => setShaking(false), 300);
   }
 
-  const question = round.phase === 'playing' && !round.exhausted ? round.question : null;
+  const incoming = round.phase === 'playing' && !round.exhausted ? round.question : null;
+  const { selected, highlight } = useAnswerHighlight<NonNullable<typeof incoming>>(!!incoming);
+  const question = selected[side]?.question ?? incoming;
   const deadline = round.phase === 'playing' ? round.deadline : 0;
   const disabled = !question || now >= deadline || question.lockUntil !== 0 || submitted === question.id;
 
   function answer(index: number) {
     if (!question || disabled || serverClock.current() >= deadline || !socket.connected) return;
     setSubmitted(question.id);
+    highlight(side, question, index);
     socket.emit('fight:answer', question.id, index);
   }
 
@@ -165,7 +169,8 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
             <h3 className="fight-question">{question.label}</h3>
             <div className="tug-answers">
               {question.choices.map((choice, i) => (
-                <button type="button" key={choice} disabled={disabled} onClick={() => answer(i)} aria-keyshortcuts={KEYS[0][i]}>
+                <button type="button" key={choice} data-selected={selected[side]?.index === i}
+                  disabled={disabled} onClick={() => answer(i)} aria-keyshortcuts={KEYS[0][i]}>
                 {choiceLabel(i, round.settings.mode === 'english')} {question.choiceLabels?.[i] ?? formatNumber(choice)}
                 </button>
               ))}

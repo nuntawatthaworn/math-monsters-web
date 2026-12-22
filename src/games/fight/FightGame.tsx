@@ -1,4 +1,5 @@
 import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { useAnswerHighlight } from '../../components/useAnswerHighlight';
 import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { useMusic } from '../../engine/useMusic';
@@ -86,6 +87,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const shellRef = useRef<HTMLDivElement | null>(null);
 
   const live = match !== null && match.winner === null;
+  const { selected, highlight } = useAnswerHighlight<GameQuestion>(live);
   const winner = match?.winner ?? null;
 
   // ทุกการเปลี่ยนแปลงผ่าน commit เพื่อให้ matchRef (ใช้ใน timer และ keyboard) ตรงกับหน้าจอเสมอ
@@ -140,7 +142,8 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     const t = Date.now();
     if (!m || m.winner !== null || m.exhausted || t >= m.deadline) return;
     const c = m.fighters[side];
-    if (t < c.lockUntil) return;
+    if (t < c.lockUntil || selected[side]) return;
+    highlight(side, c.question, value);
 
     if (value !== c.question.answerIndex) {
       soundManager.playWrong();
@@ -256,7 +259,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [selected]);
 
   const onShake = () => {
     setShaking(true);
@@ -276,7 +279,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
       {live && !match.exhausted && (
         <VoiceAnswers
           english={settings.mode === 'english'}
-          questions={match.fighters.map(c => now < c.lockUntil ? null : c.question)}
+          questions={match.fighters.map((c, side) => selected[side] || now < c.lockUntil ? null : c.question)}
           onAnswer={(team, index) => answer(team === 1 ? 0 : 1, index)}
         />
       )}
@@ -387,24 +390,26 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
   const panel = (side: Side) => {
     const c = match.fighters[side];
     const f = FIGHTERS[c.id];
-    const locked = now < c.lockUntil;
+    const question = selected[side]?.question ?? c.question;
+    const locked = !!selected[side] || now < c.lockUntil;
     const showing = now < c.feedbackUntil && c.tone !== undefined;
     return (
       <section className="fight-panel" style={vars(f.color)} aria-label={`แผง${SIDE_NAME[side]}`}>
         <h2>{SIDE_NAME[side]} · คอมโบ {c.streak}</h2>
         {live && !match.exhausted && (
           <>
-            <h3 className="fight-question">{c.question.label}</h3>
+            <h3 className="fight-question">{question.label}</h3>
             <div className="tug-answers">
-              {c.question.choices.map((choice, i) => (
+              {question.choices.map((choice, i) => (
                 <button
                   type="button"
                   key={choice}
+                  data-selected={selected[side]?.index === i}
                   disabled={locked}
                   onClick={() => answer(side, i)}
                   aria-keyshortcuts={KEYS[side][i]}
                 >
-                  {choiceLabel(i, settings.mode === 'english')} {c.question.choiceLabels?.[i] ?? formatNumber(choice)}
+                  {choiceLabel(i, settings.mode === 'english')} {question.choiceLabels?.[i] ?? formatNumber(choice)}
                 </button>
               ))}
             </div>
