@@ -97,26 +97,29 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
     const streak = ok ? p.streak + 1 : 0;
     const power = ok ? 1 : 0;
     const correct = p.correct + power;
-    const score = { left: match.players.left.correct, right: match.players.right.correct, [side]: correct };
-    const push = Math.max(-GOAL, Math.min(GOAL, score.left - score.right));
+    const nextPlayer: PlayerState = {
+      question: makeTugQuestion(match.settings),
+      correct, streak,
+      feedback: ok ? 'ตอบถูก! +1' : 'ตอบผิด · รอสักครู่',
+      tone: ok ? 'correct' : 'wrong',
+      lockUntil: ok ? 0 : time + LOCK_MS,
+      feedbackUntil: time + FEEDBACK_MS,
+    };
     ok ? soundManager.playCorrect(streak) : soundManager.playWrong();
     setNow(time);
-    setMatch({
-      ...match,
-      push,
-      shots: ok ? [...match.shots.slice(-7), { id: (match.shots.at(-1)?.id ?? 0) + 1, side }] : match.shots,
-      winner: match.target !== null && correct >= match.target ? side : null,
-      players: {
-        ...match.players,
-        [side]: {
-          question: makeTugQuestion(match.settings),
-          correct, streak,
-          feedback: ok ? `ตอบถูก! +1` : 'ตอบผิด · รอสักครู่',
-          tone: ok ? 'correct' : 'wrong',
-          lockUntil: ok ? 0 : time + LOCK_MS,
-          feedbackUntil: time + FEEDBACK_MS,
-        },
-      },
+    // Both teams can finish their gesture on the same camera frame.
+    setMatch(current => {
+      if (!current || current.players[side].question !== p.question) return current;
+      const players = { ...current.players, [side]: nextPlayer };
+      const difference = players.left.correct - players.right.correct;
+      const reached = current.target !== null && correct >= current.target;
+      return {
+        ...current,
+        players,
+        push: Math.max(-GOAL, Math.min(GOAL, difference)),
+        shots: ok ? [...current.shots.slice(-7), { id: (current.shots.at(-1)?.id ?? 0) + 1, side }] : current.shots,
+        winner: reached ? lead(players.left.correct, players.right.correct) : current.winner,
+      };
     });
   }
 

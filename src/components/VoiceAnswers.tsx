@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 import { answerColors, choiceLabel, parseVoiceAnswer } from '../voiceAnswers';
 import { soundManager } from '../engine/soundManager';
+import { CameraAnswers } from './CameraAnswers';
 import './voiceAnswers.css';
 
 interface Recognition {
@@ -19,13 +20,14 @@ interface Recognition {
 }
 
 type Constructor = new () => Recognition;
-type Props = {
+export type AnswerProps = {
+  singleTeam?: number;
   // One slot per team. A missing or locked question cannot receive an answer.
   questions: ({ choices: readonly number[]; id?: number | string } | null | undefined)[];
   onAnswer: (team: number, index: number) => void;
 };
 
-export function VoiceAnswers({ questions, onAnswer }: Props) {
+export function VoiceAnswers({ questions, onAnswer, singleTeam }: AnswerProps) {
   const [enabled, setEnabled] = useState(false);
   const [message, setMessage] = useState('');
   const current = useRef({ questions, onAnswer });
@@ -168,6 +170,7 @@ export function VoiceAnswers({ questions, onAnswer }: Props) {
         {enabled ? 'ปิดไมค์' : 'ตอบด้วยเสียง'}
       </button>
       <span role="status">{message || (enabled ? `ลองพูด “${example}”` : '')}</span>
+      <CameraAnswers questions={questions} onAnswer={onAnswer} singleTeam={singleTeam} />
     </div>
   );
 }

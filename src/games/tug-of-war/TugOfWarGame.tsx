@@ -469,6 +469,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         <h1>ชักเย่อคณิต</h1>
         {active && match && (
           <VoiceAnswers
+            singleTeam={match.mode === 'solo' ? 1 : undefined}
             questions={(['blue', 'red'] as const).map(team => selected[team] || dishwashingTarget === team ? null : visibleQuestion(team))}
             onAnswer={(team, index) => {
               const side = team === 1 ? 'blue' : 'red';

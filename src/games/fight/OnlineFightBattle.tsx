@@ -162,6 +162,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
           <section className="fight-panel fight-online-panel" style={vars(FIGHTERS[me.id].color)} aria-label={`แผง${SIDE_NAME[side]}`}>
             <h2>{SIDE_NAME[side]} (คุณ) · คอมโบ {me.streak}</h2>
             <VoiceAnswers
+              singleTeam={side + 1}
               questions={[0, 1].map(player => player === side && !disabled ? question : null)}
               onAnswer={(_, index) => answer(index)}
             />

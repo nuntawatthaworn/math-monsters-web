@@ -1,0 +1,29 @@
+.hand-preview {
+  position: fixed;
+  z-index: 30;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(280px, 40vw, 40dvh);
+  border: 2px solid #fff9;
+  border-radius: 14px;
+  background: #151a39;
+  color: white;
+  text-align: center;
+  font: 600 clamp(12px, 1.3vw, 16px)/1.6 Kanit, sans-serif;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hand-preview video { display: block; width: 100%; aspect-ratio: 4/3; object-fit: fill; transform: scaleX(-1); }
+.fight-game .hand-preview {
+  top: 20dvh;
+  bottom: auto;
+  width: min(220px, 38vw, 27dvh);
+}
+.quiz-layout .hand-preview { left: 10px; transform: none; width: min(220px, 25vw); }
+.hand-zones { position: absolute; inset: 0 0 auto; aspect-ratio: 4/3; display: flex; }
+.hand-zones > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.hand-zones > div + div { border-left: 2px dashed white; }
+.hand-zones :is(b,strong) { background: #10132acc; padding: 0 8px; border-radius: 6px; }
+.hand-zones strong { margin-top: auto; font-size: 1.15em; }
+.hand-zones progress { width: 90%; height: 12px; accent-color: #37eaa6; }
