@@ -1,0 +1,18 @@
+.voice-answers { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.voice-answers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  color: white;
+  background: #363276;
+  border: 1px solid #aaa8ed;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.voice-answers button[aria-pressed="true"] { background: #076453; border-color: #62efc9; }
+.voice-answers span { font-size: .95rem; color: white; }
+.voice-answers span:empty { display: none; }
+.tug-answers button { overflow-wrap: anywhere; }

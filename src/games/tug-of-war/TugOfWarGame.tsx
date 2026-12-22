@@ -1,3 +1,5 @@
+import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { useMusic } from '../../engine/useMusic';
 import { soundManager } from '../../engine/soundManager';
@@ -372,7 +374,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
       <section className={`tug-team tug-team-${team}`} aria-label={TEAM_NAMES[team]}>
         <div className={`tug-panel tug-panel-${team}`}>
           <div className="tug-team-heading">
-            <h2>{TEAM_NAMES[team]}</h2>
+            <h2>{team === 'blue' ? 'ทีม 1 · ฟ้า' : 'ทีม 2 · แดง'}</h2>
             <strong aria-label={`${state?.score ?? 0} คะแนน`}>{state?.score ?? 0}</strong>
           </div>
           {opponent ? (
@@ -390,8 +392,8 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
               )}
               {match.mode === 'solo' && <small>เวลาข้อนี้ {Math.max(0, Math.ceil((Math.min(match.questionDeadline, match.deadline) - now) / 1000))} วิ</small>}
               <div className="tug-answers">
-                {state.question.choices.map((choice) => (
-                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{tugChoiceLabel(state.question, choice)}</button>
+                {state.question.choices.map((choice, i) => (
+                  <button type="button" key={choice} disabled={locked} onClick={() => answer(team, match, choice)}>{choiceLabel(i)} {tugChoiceLabel(state.question, choice)}</button>
                 ))}
               </div>
             </>
@@ -455,6 +457,15 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
           <button type="button" className="btn-ghost" onClick={onExit}>เมนู</button>
         </nav>
         <h1>ชักเย่อคณิต</h1>
+        {active && match && (
+          <VoiceAnswers
+            questions={(['blue', 'red'] as const).map(team => dishwashingTarget === team ? null : visibleQuestion(team))}
+            onAnswer={(team, index) => {
+              const side = team === 1 ? 'blue' : 'red';
+              answer(side, match, match.teams[side].question.choices[index]);
+            }}
+          />
+        )}
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clock}</span>}
         <button className="btn-ghost" aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'}
           onClick={() => setMuted(soundManager.toggleMute())}>{muted ? '🔇' : '🔊'}</button>

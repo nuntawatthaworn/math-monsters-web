@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VoiceAnswers } from '../components/VoiceAnswers';
+import { choiceLabel } from '../voiceAnswers';
 import { Clock, Flame, PlusCircle, Sparkles, Swords, Trophy } from 'lucide-react';
 import {
   CONFIG,
@@ -294,6 +296,13 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                 </span>
               </div>
 
+              <VoiceAnswers
+                questions={[answeredQuestionId === question.id ? null : question]}
+                onAnswer={(_, index) => {
+                  setAnsweredQuestionId(question.id);
+                  onSubmitAnswer(question.id, index);
+                }}
+              />
               <div className="question-box">{question.question}</div>
 
               <div className="choices-grid">
@@ -323,7 +332,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                           borderRadius: 8,
                         }}
                       >
-                        {idx + 1}
+                        {choiceLabel(idx)}
                       </span>
                       {choice.toLocaleString('en-US')}
                     </button>

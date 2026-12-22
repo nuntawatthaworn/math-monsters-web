@@ -1,3 +1,5 @@
+import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { choiceLabel } from '../../voiceAnswers';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { MONSTERS, getMonster } from '../../../shared/monsters';
 import { DurationPicker } from '../../components/DurationPicker';
@@ -164,9 +166,9 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
               </div>
             )}
             <div className="tug-answers">
-              {state.question.choices.map((choice) => (
+              {state.question.choices.map((choice, i) => (
                 <button type="button" key={choice} disabled={now < state.lockUntil} onClick={() => answer(side, choice)}>
-                  {tugChoiceLabel(state.question, choice)}
+                  {choiceLabel(i)} {tugChoiceLabel(state.question, choice)}
                 </button>
               ))}
             </div>
@@ -193,6 +195,15 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
         <h1>Math Monsters · 2 ผู้เล่น</h1>
         {match?.target != null && <span className="tug-timer" style={{ marginRight: 8 }}>🎯 {match.target}</span>}
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clockText(seconds)}</span>}
+        {live && (
+          <VoiceAnswers
+            questions={[match.players.left, match.players.right].map(p => now < p.lockUntil ? null : p.question)}
+            onAnswer={(team, index) => {
+              const side = team === 1 ? 'left' : 'right';
+              answer(side, match.players[side].question.choices[index]);
+            }}
+          />
+        )}
         <FullscreenButton targetRef={screenRef} className="btn-ghost tug-fullscreen" />
         <button className="btn-ghost" aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} onClick={() => setMuted(soundManager.toggleMute())}>
           {muted ? '🔇' : '🔊'}
