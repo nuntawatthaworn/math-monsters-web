@@ -20,18 +20,17 @@ interface Recognition {
 
 type Constructor = new () => Recognition;
 type Props = {
-  english?: boolean;
   // One slot per team. A missing or locked question cannot receive an answer.
   questions: ({ choices: readonly number[]; id?: number | string } | null | undefined)[];
   onAnswer: (team: number, index: number) => void;
 };
 
-export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
+export function VoiceAnswers({ questions, onAnswer }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [message, setMessage] = useState('');
   const current = useRef({ questions, onAnswer });
   current.current = { questions, onAnswer };
-  const example = `ทีม ${questions.length === 2 && questions[0] == null && questions[1] != null ? 2 : 1} ตอบ ${english ? 'เอ' : 'กอไก่'}`;
+  const example = `ทีม ${questions.length === 2 && questions[0] == null && questions[1] != null ? 2 : 1} ตอบ เอ`;
 
   useEffect(() => {
     if (!enabled) return;
@@ -84,16 +83,16 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
             return;
           }
           current.current.onAnswer(team, index);
-          setMessage(`ทีม ${team} ตอบ ${choiceLabel(index, english)}`);
+          setMessage(`ทีม ${team} ตอบ ${choiceLabel(index)}`);
         }
         mic.onresult = (event) => {
           if (stopped || received || recognition !== mic) return;
           const results = Array.from(event.results);
           const transcript = results.map(result => result[0].transcript).join(' ').trim();
           const final = results.every(result => result.isFinal);
-          let command = parseVoiceAnswer(transcript, english);
+          let command = parseVoiceAnswer(transcript);
           if (!command && final && results.length === 1) {
-            const matches = Array.from(results[0], alt => parseVoiceAnswer(alt.transcript, english)).filter(Boolean);
+            const matches = Array.from(results[0], alt => parseVoiceAnswer(alt.transcript)).filter(Boolean);
             const first = matches[0];
             if (first && matches.every(item => item?.team === first.team && item.index === first.index)) command = first;
           }
@@ -157,7 +156,7 @@ export function VoiceAnswers({ english = false, questions, onAnswer }: Props) {
       soundManager.setVoiceListening(false);
       recognition?.abort();
     };
-  }, [enabled, english]);
+  }, [enabled]);
 
   return (
     <div className="voice-answers">

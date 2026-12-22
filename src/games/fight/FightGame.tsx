@@ -278,7 +278,6 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
       </div>
       {live && !match.exhausted && (
         <VoiceAnswers
-          english={settings.mode === 'english'}
           questions={match.fighters.map((c, side) => selected[side] || now < c.lockUntil ? null : c.question)}
           onAnswer={(team, index) => answer(team === 1 ? 0 : 1, index)}
         />
@@ -409,7 +408,7 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
                   onClick={() => answer(side, i)}
                   aria-keyshortcuts={KEYS[side][i]}
                 >
-                  {choiceLabel(i, settings.mode === 'english')} {question.choiceLabels?.[i] ?? formatNumber(choice)}
+                  {choiceLabel(i)} {question.choiceLabels?.[i] ?? formatNumber(choice)}
                 </button>
               ))}
             </div>

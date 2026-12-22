@@ -162,7 +162,6 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
           <section className="fight-panel fight-online-panel" style={vars(FIGHTERS[me.id].color)} aria-label={`แผง${SIDE_NAME[side]}`}>
             <h2>{SIDE_NAME[side]} (คุณ) · คอมโบ {me.streak}</h2>
             <VoiceAnswers
-              english={round.settings.mode === 'english'}
               questions={[0, 1].map(player => player === side && !disabled ? question : null)}
               onAnswer={(_, index) => answer(index)}
             />
@@ -171,7 +170,7 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
               {question.choices.map((choice, i) => (
                 <button type="button" key={choice} data-selected={selected[side]?.index === i}
                   disabled={disabled} onClick={() => answer(i)} aria-keyshortcuts={KEYS[0][i]}>
-                {choiceLabel(i, round.settings.mode === 'english')} {question.choiceLabels?.[i] ?? formatNumber(choice)}
+                {choiceLabel(i)} {question.choiceLabels?.[i] ?? formatNumber(choice)}
                 </button>
               ))}
             </div>
