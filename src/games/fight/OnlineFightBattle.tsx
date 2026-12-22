@@ -1,6 +1,6 @@
-import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { CameraAnswers } from '../../components/CameraAnswers';
 import { useAnswerHighlight } from '../../components/useAnswerHighlight';
-import { choiceLabel } from '../../voiceAnswers';
+import { choiceLabel } from '../../choiceLabel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { soundManager } from '../../engine/soundManager';
 import { FightArena, type FightArenaHandle } from './FightArena';
@@ -161,11 +161,6 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
         {question && (
           <section className="fight-panel fight-online-panel" style={vars(FIGHTERS[me.id].color)} aria-label={`แผง${SIDE_NAME[side]}`}>
             <h2>{SIDE_NAME[side]} (คุณ) · คอมโบ {me.streak}</h2>
-            <VoiceAnswers
-              singleTeam={side + 1}
-              questions={[0, 1].map(player => player === side && !disabled ? question : null)}
-              onAnswer={(_, index) => answer(index)}
-            />
             <h3 className="fight-question">{question.label}</h3>
             <div className="tug-answers">
               {question.choices.map((choice, i) => (
@@ -195,6 +190,13 @@ export function OnlineFightBattle({ round, side, socket, serverNow, onLeave }: P
           </div>
         )}
       </div>
+      {question && (
+        <CameraAnswers
+          singleTeam={side + 1}
+          questions={[0, 1].map(player => player === side && !disabled ? question : null)}
+          onAnswer={(_, index) => answer(index)}
+        />
+      )}
     </>
   );
 }

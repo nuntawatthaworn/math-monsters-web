@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { VoiceAnswers } from '../components/VoiceAnswers';
+import { CameraAnswers } from '../components/CameraAnswers';
 import { useAnswerHighlight } from '../components/useAnswerHighlight';
-import { choiceLabel } from '../voiceAnswers';
+import { choiceLabel } from '../choiceLabel';
 import { Clock, Flame, PlusCircle, Sparkles, Swords, Trophy } from 'lucide-react';
 import {
   CONFIG,
@@ -305,7 +305,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
                 </span>
               </div>
 
-              <VoiceAnswers
+              <CameraAnswers
                 questions={[answeredQuestionId === question.id ? null : question]}
                 onAnswer={(_, index) => answer(index)}
               />

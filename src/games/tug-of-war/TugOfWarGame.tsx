@@ -1,6 +1,6 @@
-import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { CameraAnswers } from '../../components/CameraAnswers';
 import { useAnswerHighlight } from '../../components/useAnswerHighlight';
-import { choiceLabel } from '../../voiceAnswers';
+import { choiceLabel } from '../../choiceLabel';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { useMusic } from '../../engine/useMusic';
 import { soundManager } from '../../engine/soundManager';
@@ -468,7 +468,7 @@ export const TugOfWarGame: FC<{ onExit: () => void }> = ({ onExit }) => {
         </nav>
         <h1>ชักเย่อคณิต</h1>
         {active && match && (
-          <VoiceAnswers
+          <CameraAnswers
             singleTeam={match.mode === 'solo' ? 1 : undefined}
             questions={(['blue', 'red'] as const).map(team => selected[team] || dishwashingTarget === team ? null : visibleQuestion(team))}
             onAnswer={(team, index) => {

@@ -1,6 +1,6 @@
-import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { CameraAnswers } from '../../components/CameraAnswers';
 import { useAnswerHighlight } from '../../components/useAnswerHighlight';
-import { choiceLabel } from '../../voiceAnswers';
+import { choiceLabel } from '../../choiceLabel';
 import { useEffect, useRef, useState, type FC } from 'react';
 import { useMusic } from '../../engine/useMusic';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
@@ -276,12 +276,6 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
         </button>
         {live && <button type="button" className="icon-pill" onClick={chooseFighters}>เลือกตัวละคร</button>}
       </div>
-      {live && !match.exhausted && (
-        <VoiceAnswers
-          questions={match.fighters.map((c, side) => selected[side] || now < c.lockUntil ? null : c.question)}
-          onAnswer={(team, index) => answer(team === 1 ? 0 : 1, index)}
-        />
-      )}
       <div className="fight-top-actions">
         <button type="button" className="icon-pill" onClick={toggleMute} aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} aria-pressed={muted}>
           {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -455,6 +449,12 @@ const LocalFight: FC<{ onExit: () => void }> = ({ onExit }) => {
           </div>
         )}
       </div>
+      {live && !match.exhausted && (
+        <CameraAnswers
+          questions={match.fighters.map((c, side) => selected[side] || now < c.lockUntil ? null : c.question)}
+          onAnswer={(team, index) => answer(team === 1 ? 0 : 1, index)}
+        />
+      )}
     </main>
   );
 };

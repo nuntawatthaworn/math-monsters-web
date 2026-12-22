@@ -420,6 +420,18 @@ input {
   gap: 14px;
 }
 
+.tug-answers button { overflow-wrap: anywhere; }
+.tug-answers > button[type="button"][data-selected="true"]:disabled,
+.choices-grid button[data-selected="true"]:disabled {
+  background: #ffdf56;
+  color: #231737;
+  border-color: #fff6b8;
+  box-shadow: 0 0 0 3px #ffb000, 0 0 18px #ffc629aa;
+  text-shadow: none;
+  transform: scale(.96);
+  opacity: 1;
+}
+
 .choice-btn {
   background: linear-gradient(180deg, rgba(49, 64, 126, 0.95) 0%, rgba(30, 41, 89, 0.95) 100%);
   color: #fff;
@@ -437,7 +449,6 @@ input {
 
 .choice-btn:hover:not(:disabled) {
   border-color: var(--gold);
-  background: linear-gradient(180deg, rgba(66, 86, 165, 0.95) 0%, rgba(39, 53, 114, 0.95) 100%);
 }
 
 .choice-btn.correct {

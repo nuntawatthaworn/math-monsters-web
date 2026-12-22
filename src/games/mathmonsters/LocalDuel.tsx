@@ -1,6 +1,6 @@
-import { VoiceAnswers } from '../../components/VoiceAnswers';
+import { CameraAnswers } from '../../components/CameraAnswers';
 import { useAnswerHighlight } from '../../components/useAnswerHighlight';
-import { choiceLabel } from '../../voiceAnswers';
+import { choiceLabel } from '../../choiceLabel';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { MONSTERS, getMonster } from '../../../shared/monsters';
 import { DurationPicker } from '../../components/DurationPicker';
@@ -205,7 +205,7 @@ export const LocalDuel: FC<{ onBack: () => void; onExit: () => void }> = ({ onBa
         {match?.target != null && <span className="tug-timer" style={{ marginRight: 8 }}>🎯 {match.target}</span>}
         {match && <span className="tug-timer" aria-label={`เหลือ ${seconds} วินาที`}>{clockText(seconds)}</span>}
         {live && (
-          <VoiceAnswers
+          <CameraAnswers
             questions={(['left', 'right'] as const).map(side =>
               selected[side] || now < match.players[side].lockUntil ? null : match.players[side].question)}
             onAnswer={(team, index) => {

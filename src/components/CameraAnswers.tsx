@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff } from 'lucide-react';
-import { choiceLabel } from '../voiceAnswers';
-import type { AnswerProps } from './VoiceAnswers';
+import { choiceLabel } from '../choiceLabel';
 import './cameraAnswers.css';
+
+type AnswerProps = {
+  singleTeam?: number;
+  questions: ({ choices: readonly number[]; id?: number | string } | null | undefined)[];
+  onAnswer: (team: number, index: number) => void;
+};
 
 type Point = { x: number; y: number };
 type Detector = Awaited<ReturnType<typeof import('./handDetector').createHandDetector>>;
@@ -155,7 +160,7 @@ export function CameraAnswers({ questions, onAnswer, singleTeam }: AnswerProps) 
   }, [open, solo]);
 
   return (
-    <>
+    <div className="camera-answers">
       <button type="button" aria-pressed={open} onClick={() => {
         setError('');
         setReadings([]);
@@ -180,6 +185,6 @@ export function CameraAnswers({ questions, onAnswer, singleTeam }: AnswerProps) 
           <div>{readings.length ? 'พับนิ้วโป้ง · ชู 1–4 นิ้ว ค้าง 1 วิ' : 'กำลังโหลดระบบนับนิ้ว…'}</div>
         </aside>
       )}
-    </>
+    </div>
   );
 }

@@ -58,16 +58,6 @@ class SoundManager {
   private master: GainNode | null = null;
   private resuming = false;
   private muted = false;
-  private listening = false;
-
-  private get outputVolume() {
-    return this.muted ? 0 : MASTER_VOLUME * (this.listening ? 0.15 : 1);
-  }
-
-  setVoiceListening(listening: boolean) {
-    this.listening = listening;
-    this.setMuted(this.muted);
-  }
   private evolutionNoise: AudioBuffer | null = null;
   private evolutionBus: GainNode | null = null;
   private impactNoise: AudioBuffer | null = null;
@@ -82,7 +72,7 @@ class SoundManager {
 
       const ctx = new AudioCtx();
       const master = ctx.createGain();
-      master.gain.value = this.outputVolume;
+      master.gain.value = this.muted ? 0 : MASTER_VOLUME;
       const compressor = ctx.createDynamicsCompressor();
       compressor.threshold.value = -12;
       compressor.ratio.value = 4;
@@ -116,7 +106,7 @@ class SoundManager {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.ctx && this.master) {
-      this.master.gain.setTargetAtTime(this.outputVolume, this.ctx.currentTime, 0.008);
+      this.master.gain.setTargetAtTime(m ? 0 : MASTER_VOLUME, this.ctx.currentTime, 0.008);
     }
   }
 

@@ -1,3 +1,19 @@
+.camera-answers { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.camera-answers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  color: white;
+  background: #363276;
+  border: 1px solid #aaa8ed;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.camera-answers button[aria-pressed="true"] { background: #076453; border-color: #62efc9; }
+.camera-answers [role="alert"] { max-width: min(28ch, 75vw); font-size: .95rem; color: white; }
 .hand-preview {
   position: fixed;
   z-index: 30;
@@ -15,11 +31,6 @@
   pointer-events: none;
 }
 .hand-preview video { display: block; width: 100%; aspect-ratio: 4/3; object-fit: fill; transform: scaleX(-1); }
-.fight-game .hand-preview {
-  top: 20dvh;
-  bottom: auto;
-  width: min(220px, 38vw, 27dvh);
-}
 .quiz-layout .hand-preview { left: 10px; transform: none; width: min(220px, 25vw); }
 .hand-zones { position: absolute; inset: 0 0 auto; aspect-ratio: 4/3; display: flex; }
 .hand-zones > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
