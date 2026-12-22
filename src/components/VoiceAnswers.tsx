@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff } from 'lucide-react';
-import { choiceLabel, parseVoiceAnswer } from '../voiceAnswers';
+import { answerColors, choiceLabel, parseVoiceAnswer } from '../voiceAnswers';
 import { soundManager } from '../engine/soundManager';
 import './voiceAnswers.css';
 
@@ -30,7 +30,7 @@ export function VoiceAnswers({ questions, onAnswer }: Props) {
   const [message, setMessage] = useState('');
   const current = useRef({ questions, onAnswer });
   current.current = { questions, onAnswer };
-  const example = `ทีม ${questions.length === 2 && questions[0] == null && questions[1] != null ? 2 : 1} ตอบ เอ`;
+  const example = `ทีม ${questions.length === 2 && questions[0] == null && questions[1] != null ? 2 : 1} แดง`;
 
   useEffect(() => {
     if (!enabled) return;
@@ -83,7 +83,7 @@ export function VoiceAnswers({ questions, onAnswer }: Props) {
             return;
           }
           current.current.onAnswer(team, index);
-          setMessage(`ทีม ${team} ตอบ ${choiceLabel(index)}`);
+          setMessage(`ทีม ${team} ตอบ ${choiceLabel(index)} สี${answerColors[index]}`);
         }
         mic.onresult = (event) => {
           if (stopped || received || recognition !== mic) return;
